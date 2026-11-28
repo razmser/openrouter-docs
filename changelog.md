@@ -8,6 +8,26 @@
 
 Entries on this page are generated automatically from [OpenAPI specification](api_reference/overview.md) diffs when releases ship. Breaking changes are reviewed by a human before publication. See [API Versioning](api_reference/versioning.md) for what counts as a breaking change and how deprecations are announced. Endpoint paths are shown relative to the API base URL (`https://openrouter.ai/api/v1`).
 
+**November 27, 2026**
+
+## New schemas
+
+* `ChatAnnotation`
+  * Used by [`GET /batches/{id}`](api/api-reference/batch/get-a-batch.md), [`GET /batches/{id}/results`](api/api-reference/batch/get-batch-results.md), [`POST /batches`](api/api-reference/batch/create-a-batch.md)
+* `ChatFileAnnotation`
+  * Used by [`GET /batches/{id}`](api/api-reference/batch/get-a-batch.md), [`GET /batches/{id}/results`](api/api-reference/batch/get-batch-results.md), [`POST /batches`](api/api-reference/batch/create-a-batch.md)
+* `ChatUrlCitationAnnotation`
+  * Used by [`GET /batches/{id}`](api/api-reference/batch/get-a-batch.md), [`GET /batches/{id}/results`](api/api-reference/batch/get-batch-results.md), [`POST /batches`](api/api-reference/batch/create-a-batch.md)
+* `ChatWebSearchCitationAnnotation`
+  * Used by [`GET /batches/{id}`](api/api-reference/batch/get-a-batch.md), [`GET /batches/{id}/results`](api/api-reference/batch/get-batch-results.md), [`POST /batches`](api/api-reference/batch/create-a-batch.md)
+
+## Modified schemas
+
+* `InputReference`: description updated
+  * Used by [`POST /videos`](api/api-reference/video-generation/submit-a-video-generation-request.md)
+* `VideoGenerationRequest`: description updated
+  * Used by [`POST /videos`](api/api-reference/video-generation/submit-a-video-generation-request.md)
+
 **November 25, 2026**
 
 ## Modified endpoints

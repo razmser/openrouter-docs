@@ -16,6 +16,7 @@ Submit, list, poll, and delete asynchronous batches of inference requests. See [
 * [create\_batches](#create_batches) - Create a batch
 * [delete](#delete) - Delete a batch
 * [get\_batches](#get_batches) - Get a batch
+* [get\_results](#get_results) - Get batch results
 
 ## list
 
@@ -230,7 +231,7 @@ with OpenRouter(
 | Error Type | Status Code | Content Type |
 | - | - | - |
 | errors.BatchErrorResponse | 401, 404, 409, 429 | application/json |
-| errors.BatchErrorResponse | 500, 502 | application/json |
+| errors.BatchErrorResponse | 500, 502, 503 | application/json |
 | errors.OpenRouterDefaultError | 4XX, 5XX | \*/\* |
 
 ## get\_batches
@@ -278,5 +279,57 @@ with OpenRouter(
 | - | - | - |
 | errors.BatchPaymentRequiredResponseError | 402 | application/json |
 | errors.BatchErrorResponse | 401, 404, 410, 429 | application/json |
+| errors.BatchErrorResponse | 500, 502 | application/json |
+| errors.OpenRouterDefaultError | 4XX, 5XX | \*/\* |
+
+## get\_results
+
+Returns a cursor-paginated page of normalized OpenRouter-format results for a finished batch. Pass the previous page's `next_cursor` as `cursor` to read the next page. Pages are stable across retries for the 30-day artifact retention window. See the [Batch API Quickstart](../../../../batch-quickstart.md).
+
+### Example Usage
+
+```python theme={null}
+from openrouter import OpenRouter
+import os
+
+
+with OpenRouter(
+    http_referer="<value>",
+    x_open_router_title="<value>",
+    x_open_router_categories="<value>",
+    api_key=os.getenv("OPENROUTER_API_KEY", ""),
+) as open_router:
+
+    res = open_router.batch.get_results(id="batch_abc123")
+
+    while res is not None:
+        # Handle items
+
+        res = res.next()
+
+```
+
+### Parameters
+
+| Parameter | Type | Required | Description | Example |
+| - | - | - | - | - |
+| `id` | *str* | ✔️ | The batch job id returned from submit. | batch\_abc123 |
+| `http_referer` | *Optional\[str]* | ➖ | The app identifier should be your app's URL and is used as the primary identifier for rankings. This is used to track API usage per application.  | |
+| `x_open_router_title` | *Optional\[str]* | ➖ | The app display name allows you to customize how your app appears in OpenRouter's dashboard.  | |
+| `x_open_router_categories` | *Optional\[str]* | ➖ | Comma-separated list of app categories (e.g. "cli-agent,cloud-agent"). Used for marketplace rankings.  | |
+| `limit` | *Optional\[int]* | ➖ | Maximum number of result items to return, from 1 through 1000. | 500 |
+| `cursor` | *Optional\[str]* | ➖ | Opaque pagination cursor from the previous page's `next_cursor`. Omit for the first page. | djE6YmF0Y2hfYWJjMTIzOjEwMjQ |
+| `retries` | [Optional\[utils.RetryConfig\]](https://openrouter.ai/docs/client-sdks/python/models/utils/retryconfig.mdx) | ➖ | Configuration to override the default retry behavior of the client. | |
+
+### Response
+
+**[operations.GetBatchResultsResponse](https://openrouter.ai/docs/client-sdks/python/operations/getbatchresultsresponse.mdx)**
+
+### Errors
+
+| Error Type | Status Code | Content Type |
+| - | - | - |
+| errors.BatchPaymentRequiredResponseError | 402 | application/json |
+| errors.BatchErrorResponse | 400, 401, 404, 409, 410, 413, 429 | application/json |
 | errors.BatchErrorResponse | 500, 502 | application/json |
 | errors.OpenRouterDefaultError | 4XX, 5XX | \*/\* |
