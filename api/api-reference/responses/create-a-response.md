@@ -3716,6 +3716,7 @@ components:
                 mcp_list_tools: '#/components/schemas/OutputItemMcpListTools'
                 message: '#/components/schemas/OutputMessage'
                 reasoning: '#/components/schemas/OutputItemReasoning'
+                tool_search_call: '#/components/schemas/OutputItemToolSearchCall'
                 web_search_call: '#/components/schemas/OutputItemWebSearchCall'
               propertyName: type
             oneOf:
@@ -3732,6 +3733,7 @@ components:
               - $ref: '#/components/schemas/OutputItemMcpListTools'
               - $ref: '#/components/schemas/OutputItemMcpCall'
               - $ref: '#/components/schemas/OutputItemMcpApprovalRequest'
+              - $ref: '#/components/schemas/OutputItemToolSearchCall'
           type: array
         output_text:
           type: string
@@ -9705,6 +9707,43 @@ components:
         - id
         - summary
       type: object
+    OutputItemToolSearchCall:
+      description: >-
+        A native client-executed tool_search_call item returned by OpenAI
+        Responses
+      example:
+        arguments:
+          query: weather
+        call_id: call_search_1
+        execution: client
+        status: completed
+        type: tool_search_call
+      properties:
+        arguments: {}
+        call_id:
+          type: string
+        execution:
+          default: client
+          enum:
+            - client
+          type: string
+        id:
+          type: string
+        status:
+          default: completed
+          enum:
+            - in_progress
+            - completed
+            - incomplete
+          type: string
+        type:
+          enum:
+            - tool_search_call
+          type: string
+      required:
+        - type
+        - call_id
+      type: object
     OutputItemWebSearchCall:
       additionalProperties: {}
       example:
@@ -13748,6 +13787,7 @@ components:
               mcp_list_tools: '#/components/schemas/OutputItemMcpListTools'
               message: '#/components/schemas/OutputMessage'
               reasoning: '#/components/schemas/OutputItemReasoning'
+              tool_search_call: '#/components/schemas/OutputItemToolSearchCall'
               web_search_call: '#/components/schemas/OutputItemWebSearchCall'
             propertyName: type
           oneOf:
@@ -13764,6 +13804,7 @@ components:
             - $ref: '#/components/schemas/OutputItemMcpListTools'
             - $ref: '#/components/schemas/OutputItemMcpCall'
             - $ref: '#/components/schemas/OutputItemMcpApprovalRequest'
+            - $ref: '#/components/schemas/OutputItemToolSearchCall'
         output_index:
           type: integer
         sequence_number:
@@ -13809,6 +13850,7 @@ components:
               mcp_list_tools: '#/components/schemas/OutputItemMcpListTools'
               message: '#/components/schemas/OutputMessage'
               reasoning: '#/components/schemas/OutputItemReasoning'
+              tool_search_call: '#/components/schemas/OutputItemToolSearchCall'
               web_search_call: '#/components/schemas/OutputItemWebSearchCall'
             propertyName: type
           oneOf:
@@ -13825,6 +13867,7 @@ components:
             - $ref: '#/components/schemas/OutputItemMcpListTools'
             - $ref: '#/components/schemas/OutputItemMcpCall'
             - $ref: '#/components/schemas/OutputItemMcpApprovalRequest'
+            - $ref: '#/components/schemas/OutputItemToolSearchCall'
         output_index:
           type: integer
         sequence_number:
@@ -14691,6 +14734,7 @@ components:
             mcp_list_tools: '#/components/schemas/OutputItemMcpListTools'
             message: '#/components/schemas/OutputMessage'
             reasoning: '#/components/schemas/OutputItemReasoning'
+            tool_search_call: '#/components/schemas/OutputItemToolSearchCall'
             web_search_call: '#/components/schemas/OutputItemWebSearchCall'
           propertyName: type
         oneOf:
@@ -14707,6 +14751,7 @@ components:
           - $ref: '#/components/schemas/OutputItemMcpListTools'
           - $ref: '#/components/schemas/OutputItemMcpCall'
           - $ref: '#/components/schemas/OutputItemMcpApprovalRequest'
+          - $ref: '#/components/schemas/OutputItemToolSearchCall'
       type: array
     OpenResponsesLogProbs:
       description: Log probability information for a token

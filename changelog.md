@@ -8,6 +8,42 @@
 
 Entries on this page are generated automatically from [OpenAPI specification](api_reference/overview.md) diffs when releases ship. Breaking changes are reviewed by a human before publication. See [API Versioning](api_reference/versioning.md) for what counts as a breaking change and how deprecations are announced. Endpoint paths are shown relative to the API base URL (`https://openrouter.ai/api/v1`).
 
+**November 29, 2026**
+
+## New schemas
+
+* `OutputItemToolSearchCall`
+
+  **4 endpoints using this schema**
+
+  * [`GET /batches/{id}`](api/api-reference/batch/get-a-batch.md)
+  * [`GET /batches/{id}/results`](api/api-reference/batch/get-batch-results.md)
+  * [`POST /batches`](api/api-reference/batch/create-a-batch.md)
+  * [`POST /responses`](api/api-reference/responses/create-a-response.md)
+
+## Modified schemas
+
+* `AlignmentResponsesRejected`: new union variant added
+
+  **4 endpoints using this schema**
+
+  * [`GET /batches/{id}`](api/api-reference/batch/get-a-batch.md)
+  * [`GET /batches/{id}/results`](api/api-reference/batch/get-batch-results.md)
+  * [`POST /batches`](api/api-reference/batch/create-a-batch.md)
+  * [`POST /responses`](api/api-reference/responses/create-a-response.md)
+* `BaseResponsesResult`: new union variant added
+
+  **4 endpoints using this schema**
+
+  * [`GET /batches/{id}`](api/api-reference/batch/get-a-batch.md)
+  * [`GET /batches/{id}/results`](api/api-reference/batch/get-batch-results.md)
+  * [`POST /batches`](api/api-reference/batch/create-a-batch.md)
+  * [`POST /responses`](api/api-reference/responses/create-a-response.md)
+* `OutputItemAddedEvent`: new union variant added
+  * Used by [`POST /responses`](api/api-reference/responses/create-a-response.md)
+* `OutputItemDoneEvent`: new union variant added
+  * Used by [`POST /responses`](api/api-reference/responses/create-a-response.md)
+
 **November 27, 2026**
 
 ## New schemas
