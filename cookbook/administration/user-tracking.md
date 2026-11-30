@@ -4,7 +4,7 @@
 
 # User Tracking
 
-The OpenRouter API supports **User Tracking** through the optional `user` parameter. Supplying a stable per-end-user identifier helps isolate abuse blocks and improves your application's reporting.
+The OpenRouter API supports **User Tracking** through the optional `user` parameter. Supplying a stable per-end-user identifier improves your application's reporting. On endpoints that require a user identity it also becomes part of the upstream identity a provider sees, which lets that provider scope its own abuse blocks to that end user.
 
 ## What is User Tracking?
 
@@ -12,7 +12,7 @@ User tracking enables you to specify an arbitrary string identifier for your end
 
 ## How It Works
 
-Include a `user` parameter in [Responses API](../../api_reference/responses/overview.md), chat-completions, or image-generation requests with a stable identifier for your end user. This can be a user ID, client-side hash, pseudonym, or another stable identifier. OpenRouter folds it into the hashed identity sent upstream and never forwards it raw.
+Include a `user` parameter in [Responses API](../../api_reference/responses/overview.md), chat-completions, or image-generation requests with a stable identifier for your end user. This can be a user ID, client-side hash, pseudonym, or another stable identifier. On endpoints whose data policy requires user IDs, OpenRouter folds it into the hashed identity sent upstream and never forwards it raw. Elsewhere the value stays on our side, so it does not separate end users at the provider.
 
 ```json lines theme={null}
 {
@@ -196,7 +196,7 @@ What city or ZIP code should I use for today’s weather?
 
 ## Per-User Abuse Isolation
 
-Send a stable per-end-user identifier with every request as `user` on chat completions, image generation, and the Responses API. On the Responses API, `safety_identifier` sets only the upstream abuse-isolation identity. A client-side hash or pseudonym works — when a provider requires a user identity, OpenRouter folds it into the hashed identity sent upstream and never forwards the raw value. Requests that include neither field share a single account-level identity upstream, so a provider policy block triggered by one end user can affect your whole account.
+Send a stable per-end-user identifier with every request as `user` on chat completions, image generation, and the Responses API. On the Responses API, `safety_identifier` sets only the upstream abuse-isolation identity. A client-side hash or pseudonym works — when a provider requires a user identity, OpenRouter folds it into the hashed identity sent upstream and never forwards the raw value. On those endpoints, requests that include neither field share a single account-level identity upstream, so a provider policy block triggered by one end user can affect your whole account. On endpoints that do not require a user identity, neither field reaches the provider, so there is no per-end-user identity for a block to land on.
 
 ## Best Practices
 
