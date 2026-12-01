@@ -298,7 +298,13 @@ paths:
                         workspace_id: 0df9e665-d932-5740-b2c7-b52af166bc11
                       properties:
                         byok_usage:
-                          description: Total external BYOK usage (in USD) for the API key
+                          description: >-
+                            Total external BYOK usage (in USD) for the API key.
+                            This is the inference cost OpenRouter records for
+                            requests served through your own provider keys,
+                            computed from token counts and configured prices,
+                            not the amount your provider invoices you. It is not
+                            included in the `usage*` fields.
                           example: 17.38
                           format: double
                           type: number
@@ -308,7 +314,9 @@ paths:
                           format: double
                           type: number
                         byok_usage_monthly:
-                          description: External BYOK usage (in USD) for current UTC month
+                          description: >-
+                            External BYOK usage (in USD) for the current UTC
+                            calendar month, resetting at 00:00 UTC on the 1st.
                           example: 17.38
                           format: double
                           type: number
@@ -359,8 +367,9 @@ paths:
                           type: string
                         include_byok_in_limit:
                           description: >-
-                            Whether to include external BYOK usage in the credit
-                            limit
+                            Whether external BYOK usage counts toward this key's
+                            limit. When false, only credit usage is checked
+                            against `limit`.
                           example: false
                           type: boolean
                         label:
@@ -385,7 +394,10 @@ paths:
                             - number
                             - 'null'
                         limit_remaining:
-                          description: Remaining spending limit in USD
+                          description: >-
+                            Remaining spending limit in USD. Credit usage always
+                            counts toward `limit`; BYOK usage counts only when
+                            `include_byok_in_limit` is true.
                           example: 74.5
                           format: double
                           type:
@@ -412,28 +424,35 @@ paths:
                         usage:
                           description: >-
                             Total OpenRouter credit usage (in USD) for the API
-                            key
+                            key: the spend allocated to this key, including
+                            requests funded from a credit pool. It is not a
+                            debit total for the account balance. It excludes
+                            external BYOK inference cost, which is reported
+                            separately in `byok_usage`, but a BYOK platform fee,
+                            where charged, is credit spend and is included here.
                           example: 25.5
                           format: double
                           type: number
                         usage_daily:
                           description: >-
                             OpenRouter credit usage (in USD) for the current UTC
-                            day
+                            day. Excludes external BYOK inference cost.
                           example: 25.5
                           format: double
                           type: number
                         usage_monthly:
                           description: >-
                             OpenRouter credit usage (in USD) for the current UTC
-                            month
+                            calendar month, resetting at 00:00 UTC on the 1st.
+                            Excludes external BYOK inference cost.
                           example: 25.5
                           format: double
                           type: number
                         usage_weekly:
                           description: >-
                             OpenRouter credit usage (in USD) for the current UTC
-                            week (Monday-Sunday)
+                            week (Monday-Sunday). Excludes external BYOK
+                            inference cost.
                           example: 25.5
                           format: double
                           type: number

@@ -41,7 +41,7 @@ You can also append `:online` to `:free` model variants like so:
 }
 ```
 
-The web search plugin is powered by native search for Anthropic, Google, OpenAI, Perplexity, and SpaceXSI models. See the [server tools web search docs](../server-tools/web-search.md#native-search-providers) for the full list of supported model families per provider.
+The web search plugin is powered by native search for Anthropic, OpenAI, Perplexity, and SpaceXSI models. Gemini models use Exa unless you set `"engine": "native"` for Google Search grounding. See the [server tools web search docs](../server-tools/web-search.md#native-search-providers) for the full list of supported model families per provider.
 
 > [!NOTE]
 >
@@ -211,13 +211,14 @@ The web search plugin supports the following options for the `engine` parameter:
 * **`firecrawl`**: Uses [Firecrawl](https://firecrawl.dev)'s search API
 * **`parallel`**: Uses [Parallel](https://parallel.ai)'s search API for web results
 * **`perplexity`**: Uses the [Perplexity](https://docs.perplexity.ai/api-reference/search-post) Search API for ranked web results
-* **`undefined` (not specified)**: Uses native search if available for the provider, otherwise falls back to Exa
+* **`undefined` (not specified)**: Uses native search if available for the provider, otherwise falls back to Exa. Gemini models use Exa
 
 ### Default Behavior
 
 When the `engine` parameter is not specified:
 
-* **Native search is used by default** for OpenAI, Anthropic, Google, Perplexity, and SpaceXSI models that support it
+* **Native search is used by default** for OpenAI, Anthropic, Perplexity, and SpaceXSI models that support it
+* **Gemini models use Exa by default**; set `"engine": "native"` to use Google Search grounding
 * **Exa search is used** for all other models or when native search is not supported
 
 Specifying `"engine": "native"` sends the provider's own search tool and substitutes no other engine. The engine list on the Server Tools page governs `openrouter:web_search` requests, not this plugin's `engine` setting; see [Engine Selection](../server-tools/web-search.md#engine-selection) for that path.

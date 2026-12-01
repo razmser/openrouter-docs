@@ -2,7 +2,7 @@
 
 Markdown mirror of [OpenRouter's documentation](https://openrouter.ai/docs/quickstart).
 
-Contains **565 pages**, discovered from the [page index](https://openrouter.ai/docs/llms.txt) and [supplementary index](https://openrouter.ai/docs/sitemap.xml).
+Contains **576 pages**, discovered from the [page index](https://openrouter.ai/docs/llms.txt) and [supplementary index](https://openrouter.ai/docs/sitemap.xml).
 
 Links to mirrored pages point to local files; external links and images remain online. Code examples and OpenAPI blocks are preserved.
 
@@ -161,17 +161,23 @@ Generated files are replaced by the next successful sync. Original content belon
 - [List private providers](api/api-reference/private-providers/list-private-providers.md)
 - [Update a private provider](api/api-reference/private-providers/update-a-private-provider.md)
 - [List all providers](api/api-reference/providers/list-all-providers.md)
+- [List all rerank models](api/api-reference/rerank/list-all-rerank-models.md)
 - [Submit a rerank request](api/api-reference/rerank/submit-a-rerank-request.md)
 - [Create a response](api/api-reference/responses/create-a-response.md)
 - [Create a SCIM group mapping](api/api-reference/scim/create-a-scim-group-mapping.md)
+- [Create a SCIM organization role mapping](api/api-reference/scim/create-a-scim-organization-role-mapping.md)
 - [Delete a SCIM group mapping](api/api-reference/scim/delete-a-scim-group-mapping.md)
+- [Delete a SCIM organization role mapping](api/api-reference/scim/delete-a-scim-organization-role-mapping.md)
 - [Get a SCIM group mapping](api/api-reference/scim/get-a-scim-group-mapping.md)
 - [Get SCIM directory sync status](api/api-reference/scim/get-scim-directory-sync-status.md)
 - [List SCIM group mappings](api/api-reference/scim/list-scim-group-mappings.md)
 - [List SCIM groups](api/api-reference/scim/list-scim-groups.md)
+- [List SCIM organization role mappings](api/api-reference/scim/list-scim-organization-role-mappings.md)
 - [Start a SCIM directory sync](api/api-reference/scim/start-a-scim-directory-sync.md)
 - [Update a SCIM group mapping](api/api-reference/scim/update-a-scim-group-mapping.md)
 - [Create transcription](api/api-reference/stt/create-transcription.md)
+- [Get a speech-to-text model](api/api-reference/stt/get-a-speech-to-text-model.md)
+- [List speech-to-text models](api/api-reference/stt/list-speech-to-text-models.md)
 - [Submit a System One request](api/api-reference/systemone/submit-a-system-one-request.md)
 - [Get a server tool](api/api-reference/tools/get-a-server-tool.md)
 - [List server tools](api/api-reference/tools/list-server-tools.md)
@@ -204,6 +210,7 @@ Generated files are replaced by the next successful sync. Original content belon
 - [List workspaces](api/api-reference/workspaces/list-workspaces.md)
 - [Update a workspace](api/api-reference/workspaces/update-a-workspace.md)
 - [Authentication](api_reference/authentication.md)
+- [Debugging Requests](api_reference/debugging.md)
 - [Embeddings](api_reference/embeddings.md)
 - [Errors and Debugging](api_reference/errors-and-debugging.md)
 - [Limits](api_reference/limits.md)
@@ -365,6 +372,7 @@ Generated files are replaced by the next successful sync. Original content belon
 - [Build Your Own Agent TUI](cookbook/building-agents/create-agent-harness-tui.md)
 - [Build Your Own Headless Agent](cookbook/building-agents/create-headless-agent.md)
 - [Detect Stuck and Looping Agents with ScaleDown Classify](cookbook/building-agents/detect-agent-loops-with-scaledown.md)
+- [Wire the Jev Gate into an Agent SDK Agent](cookbook/building-agents/gate-tool-calls-with-jev-agent.md)
 - [Gate Agent Tool Calls with Jev](cookbook/building-agents/gate-tool-calls-with-jev.md)
 - [Add Human-in-the-Loop Controls to an Agent SDK Agent](cookbook/building-agents/hitl-tools.md)
 - [Build a Long-Horizon Agent](cookbook/building-agents/long-horizon-agents.md)
@@ -399,8 +407,10 @@ Generated files are replaced by the next successful sync. Original content belon
 - [GPT-6 Migration Guide](cookbook/evaluate-and-optimize/model-migrations/gpt-6.md)
 - [Claude Opus 5 Migration Guide](cookbook/evaluate-and-optimize/model-migrations/opus-5.md)
 - [Claude 5 Sonnet Migration Guide](cookbook/evaluate-and-optimize/model-migrations/sonnet-5.md)
+- [Complete RAG Pipeline](cookbook/evaluate-and-optimize/rag-complete-example.md)
 - [RAG with Embeddings & Rerank](cookbook/evaluate-and-optimize/rag.md)
 - [Red Teaming](cookbook/evaluate-and-optimize/red-teaming.md)
+- [Test a New Model on Your Production Prompts](cookbook/evaluate-and-optimize/replay-production-prompts.md)
 - [Enterprise Onboarding Journey](cookbook/get-started/enterprise-onboarding-journey.md)
 - [Enterprise Quickstart](cookbook/get-started/enterprise-quickstart.md)
 - [Free Models Router](cookbook/get-started/free-models-router-playground.md)
@@ -514,6 +524,7 @@ Generated files are replaced by the next successful sync. Original content belon
 - [Sovereign AI](guides/features/sovereign-ai.md)
 - [Single Sign-On (SSO)](guides/features/sso.md)
 - [Structured Outputs](guides/features/structured-outputs.md)
+- [Tool Calling Best Practices](guides/features/tool-calling-best-practices.md)
 - [Client Tools](guides/features/tool-calling.md)
 - [Workspaces](guides/features/workspaces.md)
 - [Switching Workspaces](guides/features/workspaces/switching.md)

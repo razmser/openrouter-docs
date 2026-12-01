@@ -198,10 +198,24 @@ paths:
                       - /api/v1/embeddings
                     expiration_date: null
                     id: openai/text-embedding-3-small
+                    input_modalities:
+                      - supported_inputs:
+                          max_context_length:
+                            unit: token
+                            value: 8192
+                        type: text
                     knowledge_cutoff: null
                     links:
                       details: /api/v1/models/openai/text-embedding-3-small/endpoints
                     name: Text Embedding 3 Small
+                    output_modalities:
+                      - supported_parameters:
+                          encoding_format:
+                            type: enum
+                            values:
+                              - float
+                              - base64
+                        type: embeddings
                     per_request_limits: null
                     pricing:
                       completion: '0'
@@ -215,7 +229,7 @@ paths:
                       is_moderated: false
                       max_completion_tokens: null
               schema:
-                $ref: '#/components/schemas/ModelsListResponse'
+                $ref: '#/components/schemas/EmbeddingsModelsListResponse'
           description: Returns a list of embeddings models
         '400':
           content:
@@ -239,6 +253,111 @@ paths:
           description: Internal Server Error - Unexpected server error
 components:
   schemas:
+    EmbeddingsModelsListResponse:
+      allOf:
+        - $ref: '#/components/schemas/ModelsListResponse'
+        - properties:
+            data:
+              description: List of embeddings models
+              items:
+                $ref: '#/components/schemas/EmbeddingsModel'
+              type: array
+          type: object
+      description: List of embeddings models available through the embeddings API
+      example:
+        data:
+          - architecture:
+              input_modalities:
+                - text
+              instruct_type: null
+              modality: text->embeddings
+              output_modalities:
+                - embeddings
+              tokenizer: GPT
+            canonical_slug: openai/text-embedding-3-small
+            context_length: 8192
+            created: 1692901234
+            default_parameters: null
+            description: OpenAI text embedding model optimized for performance.
+            endpoints:
+              - /api/v1/embeddings
+            expiration_date: null
+            id: openai/text-embedding-3-small
+            input_modalities:
+              - supported_inputs:
+                  max_context_length:
+                    unit: token
+                    value: 8192
+                type: text
+            knowledge_cutoff: null
+            links:
+              details: /api/v1/models/openai/text-embedding-3-small/endpoints
+            name: Text Embedding 3 Small
+            output_modalities:
+              - supported_parameters:
+                  encoding_format:
+                    type: enum
+                    values:
+                      - float
+                      - base64
+                type: embeddings
+            per_request_limits: null
+            pricing:
+              completion: '0'
+              image: '0'
+              prompt: '0.00000002'
+              request: '0'
+            supported_parameters: []
+            supported_voices: null
+            top_provider:
+              context_length: 8192
+              is_moderated: false
+              max_completion_tokens: null
+        links:
+          next: null
+        total_count: 1
+    BadRequestResponse:
+      description: Bad Request - Invalid request parameters or malformed input
+      example:
+        error:
+          code: 400
+          message: Invalid request parameters
+      properties:
+        error:
+          $ref: '#/components/schemas/BadRequestResponseErrorData'
+        openrouter_metadata:
+          additionalProperties: {}
+          type:
+            - object
+            - 'null'
+        user_id:
+          type:
+            - string
+            - 'null'
+      required:
+        - error
+      type: object
+    InternalServerResponse:
+      description: Internal Server Error - Unexpected server error
+      example:
+        error:
+          code: 500
+          message: Internal Server Error
+      properties:
+        error:
+          $ref: '#/components/schemas/InternalServerResponseErrorData'
+        openrouter_metadata:
+          additionalProperties: {}
+          type:
+            - object
+            - 'null'
+        user_id:
+          type:
+            - string
+            - 'null'
+      required:
+        - error
+      type: object
     ModelsListResponse:
       description: List of available models
       example:
@@ -310,47 +429,113 @@ components:
         - total_count
         - links
       type: object
-    BadRequestResponse:
-      description: Bad Request - Invalid request parameters or malformed input
+    EmbeddingsModel:
+      allOf:
+        - $ref: '#/components/schemas/Model'
+        - properties:
+            input_modalities:
+              description: >-
+                Typed inputs the model accepts, following the Models API V2
+                document. The text input carries the context length.
+              items:
+                $ref: '#/components/schemas/ModelInputModalityV2'
+              minItems: 1
+              type: array
+            output_modalities:
+              description: >-
+                Typed outputs with the request fields each accepts, following
+                the Models API V2 document. Pricing stays in `pricing`.
+              items:
+                $ref: '#/components/schemas/ModelOutputModalityV2'
+              minItems: 1
+              type: array
+          type: object
+      description: An embeddings model available on OpenRouter
       example:
-        error:
-          code: 400
-          message: Invalid request parameters
+        architecture:
+          input_modalities:
+            - text
+          instruct_type: null
+          modality: text->embeddings
+          output_modalities:
+            - embeddings
+          tokenizer: GPT
+        canonical_slug: openai/text-embedding-3-small
+        context_length: 8192
+        created: 1692901234
+        default_parameters: null
+        description: OpenAI text embedding model optimized for performance.
+        endpoints:
+          - /api/v1/embeddings
+        expiration_date: null
+        id: openai/text-embedding-3-small
+        input_modalities:
+          - supported_inputs:
+              max_context_length:
+                unit: token
+                value: 8192
+            type: text
+        knowledge_cutoff: null
+        links:
+          details: /api/v1/models/openai/text-embedding-3-small/endpoints
+        name: Text Embedding 3 Small
+        output_modalities:
+          - supported_parameters:
+              encoding_format:
+                type: enum
+                values:
+                  - float
+                  - base64
+            type: embeddings
+        per_request_limits: null
+        pricing:
+          completion: '0'
+          image: '0'
+          prompt: '0.00000002'
+          request: '0'
+        supported_parameters: []
+        supported_voices: null
+        top_provider:
+          context_length: 8192
+          is_moderated: false
+          max_completion_tokens: null
+    BadRequestResponseErrorData:
+      description: Error data for BadRequestResponse
+      example:
+        code: 400
+        message: Invalid request parameters
       properties:
-        error:
-          $ref: '#/components/schemas/BadRequestResponseErrorData'
-        openrouter_metadata:
+        code:
+          type: integer
+        message:
+          type: string
+        metadata:
           additionalProperties: {}
           type:
             - object
             - 'null'
-        user_id:
-          type:
-            - string
-            - 'null'
       required:
-        - error
+        - code
+        - message
       type: object
-    InternalServerResponse:
-      description: Internal Server Error - Unexpected server error
+    InternalServerResponseErrorData:
+      description: Error data for InternalServerResponse
       example:
-        error:
-          code: 500
-          message: Internal Server Error
+        code: 500
+        message: Internal Server Error
       properties:
-        error:
-          $ref: '#/components/schemas/InternalServerResponseErrorData'
-        openrouter_metadata:
+        code:
+          type: integer
+        message:
+          type: string
+        metadata:
           additionalProperties: {}
           type:
             - object
             - 'null'
-        user_id:
-          type:
-            - string
-            - 'null'
       required:
-        - error
+        - code
+        - message
       type: object
     ModelsListResponseData:
       description: List of available models
@@ -394,44 +579,6 @@ components:
       items:
         $ref: '#/components/schemas/Model'
       type: array
-    BadRequestResponseErrorData:
-      description: Error data for BadRequestResponse
-      example:
-        code: 400
-        message: Invalid request parameters
-      properties:
-        code:
-          type: integer
-        message:
-          type: string
-        metadata:
-          additionalProperties: {}
-          type:
-            - object
-            - 'null'
-      required:
-        - code
-        - message
-      type: object
-    InternalServerResponseErrorData:
-      description: Error data for InternalServerResponse
-      example:
-        code: 500
-        message: Internal Server Error
-      properties:
-        code:
-          type: integer
-        message:
-          type: string
-        metadata:
-          additionalProperties: {}
-          type:
-            - object
-            - 'null'
-      required:
-        - code
-        - message
-      type: object
     Model:
       description: Information about an AI model available on OpenRouter
       example:
@@ -593,6 +740,663 @@ components:
         - links
         - endpoints
       type: object
+    ModelInputModalityV2:
+      oneOf:
+        - additionalProperties: false
+          properties:
+            passthrough_parameters:
+              additionalProperties:
+                $ref: '#/components/schemas/ParameterDescriptor'
+              type: object
+            supported_inputs:
+              additionalProperties: false
+              properties:
+                max_context_length:
+                  additionalProperties: false
+                  properties:
+                    unit:
+                      enum:
+                        - second
+                        - pixel
+                        - byte
+                        - token
+                        - character
+                      type: string
+                    value:
+                      minimum: 1
+                      type: integer
+                  required:
+                    - value
+                  type: object
+                max_prompt_length:
+                  additionalProperties: false
+                  properties:
+                    unit:
+                      enum:
+                        - second
+                        - pixel
+                        - byte
+                        - token
+                        - character
+                      type: string
+                    value:
+                      minimum: 1
+                      type: integer
+                  required:
+                    - value
+                  type: object
+              type: object
+            type:
+              enum:
+                - text
+              type: string
+          required:
+            - type
+          type: object
+        - additionalProperties: false
+          properties:
+            passthrough_parameters:
+              additionalProperties:
+                $ref: '#/components/schemas/ParameterDescriptor'
+              type: object
+            supported_inputs:
+              additionalProperties: false
+              properties:
+                detail_levels:
+                  additionalProperties: false
+                  properties:
+                    type:
+                      enum:
+                        - enum
+                      type: string
+                    values:
+                      items:
+                        enum:
+                          - auto
+                          - low
+                          - high
+                          - original
+                        type: string
+                      type: array
+                  required:
+                    - type
+                    - values
+                  type: object
+                formats:
+                  additionalProperties: false
+                  properties:
+                    type:
+                      enum:
+                        - enum
+                      type: string
+                    values:
+                      items:
+                        enum:
+                          - image/png
+                          - image/jpeg
+                          - image/webp
+                          - image/gif
+                        type: string
+                      type: array
+                  required:
+                    - type
+                    - values
+                  type: object
+                max_content_size_bytes:
+                  additionalProperties: false
+                  properties:
+                    unit:
+                      enum:
+                        - second
+                        - pixel
+                        - byte
+                        - token
+                        - character
+                      type: string
+                    value:
+                      minimum: 1
+                      type: integer
+                  required:
+                    - value
+                  type: object
+                references:
+                  additionalProperties: false
+                  properties:
+                    max:
+                      type: integer
+                    min:
+                      type: integer
+                    type:
+                      enum:
+                        - integer
+                      type: string
+                    unit:
+                      enum:
+                        - second
+                        - pixel
+                        - byte
+                        - token
+                        - character
+                      type: string
+                  required:
+                    - type
+                  type: object
+                role:
+                  additionalProperties: false
+                  properties:
+                    type:
+                      enum:
+                        - enum
+                      type: string
+                    values:
+                      items:
+                        enum:
+                          - reference
+                          - first_frame
+                          - last_frame
+                        type: string
+                      type: array
+                  required:
+                    - type
+                    - values
+                  type: object
+                sources:
+                  additionalProperties: false
+                  properties:
+                    type:
+                      enum:
+                        - enum
+                      type: string
+                    values:
+                      items:
+                        enum:
+                          - url
+                          - base64
+                        type: string
+                      type: array
+                  required:
+                    - type
+                    - values
+                  type: object
+              type: object
+            type:
+              enum:
+                - image
+              type: string
+          required:
+            - type
+          type: object
+        - additionalProperties: false
+          properties:
+            passthrough_parameters:
+              additionalProperties:
+                $ref: '#/components/schemas/ParameterDescriptor'
+              type: object
+            supported_inputs:
+              additionalProperties: false
+              properties:
+                formats:
+                  additionalProperties: false
+                  properties:
+                    type:
+                      enum:
+                        - enum
+                      type: string
+                    values:
+                      items:
+                        enum:
+                          - video/mp4
+                          - video/webm
+                        type: string
+                      type: array
+                  required:
+                    - type
+                    - values
+                  type: object
+                max_content_size_bytes:
+                  additionalProperties: false
+                  properties:
+                    unit:
+                      enum:
+                        - second
+                        - pixel
+                        - byte
+                        - token
+                        - character
+                      type: string
+                    value:
+                      minimum: 1
+                      type: integer
+                  required:
+                    - value
+                  type: object
+                max_duration_seconds:
+                  additionalProperties: false
+                  properties:
+                    unit:
+                      enum:
+                        - second
+                        - pixel
+                        - byte
+                        - token
+                        - character
+                      type: string
+                    value:
+                      exclusiveMinimum: 0
+                      minimum: 0
+                      type: number
+                  required:
+                    - value
+                  type: object
+                sources:
+                  additionalProperties: false
+                  properties:
+                    type:
+                      enum:
+                        - enum
+                      type: string
+                    values:
+                      items:
+                        enum:
+                          - url
+                          - base64
+                        type: string
+                      type: array
+                  required:
+                    - type
+                    - values
+                  type: object
+              type: object
+            type:
+              enum:
+                - video
+              type: string
+          required:
+            - type
+          type: object
+        - additionalProperties: false
+          properties:
+            passthrough_parameters:
+              additionalProperties:
+                $ref: '#/components/schemas/ParameterDescriptor'
+              type: object
+            supported_inputs:
+              additionalProperties: false
+              properties:
+                formats:
+                  additionalProperties: false
+                  properties:
+                    type:
+                      enum:
+                        - enum
+                      type: string
+                    values:
+                      items:
+                        enum:
+                          - audio/wav
+                          - audio/mpeg
+                        type: string
+                      type: array
+                  required:
+                    - type
+                    - values
+                  type: object
+                max_content_size_bytes:
+                  additionalProperties: false
+                  properties:
+                    unit:
+                      enum:
+                        - second
+                        - pixel
+                        - byte
+                        - token
+                        - character
+                      type: string
+                    value:
+                      minimum: 1
+                      type: integer
+                  required:
+                    - value
+                  type: object
+                max_duration_seconds:
+                  additionalProperties: false
+                  properties:
+                    unit:
+                      enum:
+                        - second
+                        - pixel
+                        - byte
+                        - token
+                        - character
+                      type: string
+                    value:
+                      exclusiveMinimum: 0
+                      minimum: 0
+                      type: number
+                  required:
+                    - value
+                  type: object
+                sources:
+                  additionalProperties: false
+                  properties:
+                    type:
+                      enum:
+                        - enum
+                      type: string
+                    values:
+                      items:
+                        enum:
+                          - url
+                          - base64
+                        type: string
+                      type: array
+                  required:
+                    - type
+                    - values
+                  type: object
+              type: object
+            type:
+              enum:
+                - audio
+              type: string
+          required:
+            - type
+          type: object
+        - additionalProperties: false
+          properties:
+            passthrough_parameters:
+              additionalProperties:
+                $ref: '#/components/schemas/ParameterDescriptor'
+              type: object
+            supported_inputs:
+              additionalProperties: false
+              properties:
+                formats:
+                  additionalProperties: false
+                  properties:
+                    type:
+                      enum:
+                        - enum
+                      type: string
+                    values:
+                      items:
+                        enum:
+                          - application/pdf
+                          - text/plain
+                          - text/markdown
+                          - text/html
+                          - text/csv
+                          - application/json
+                        type: string
+                      type: array
+                  required:
+                    - type
+                    - values
+                  type: object
+                max_content_size_bytes:
+                  additionalProperties: false
+                  properties:
+                    unit:
+                      enum:
+                        - second
+                        - pixel
+                        - byte
+                        - token
+                        - character
+                      type: string
+                    value:
+                      minimum: 1
+                      type: integer
+                  required:
+                    - value
+                  type: object
+                references:
+                  additionalProperties: false
+                  properties:
+                    max:
+                      type: integer
+                    min:
+                      type: integer
+                    type:
+                      enum:
+                        - integer
+                      type: string
+                    unit:
+                      enum:
+                        - second
+                        - pixel
+                        - byte
+                        - token
+                        - character
+                      type: string
+                  required:
+                    - type
+                  type: object
+                sources:
+                  additionalProperties: false
+                  properties:
+                    type:
+                      enum:
+                        - enum
+                      type: string
+                    values:
+                      items:
+                        enum:
+                          - url
+                          - base64
+                        type: string
+                      type: array
+                  required:
+                    - type
+                    - values
+                  type: object
+              type: object
+            type:
+              enum:
+                - file
+              type: string
+          required:
+            - type
+          type: object
+    ModelOutputModalityV2:
+      oneOf:
+        - additionalProperties: false
+          properties:
+            max_length:
+              additionalProperties: false
+              properties:
+                unit:
+                  enum:
+                    - second
+                    - pixel
+                    - byte
+                    - token
+                    - character
+                  type: string
+                value:
+                  minimum: 1
+                  type: integer
+              required:
+                - value
+              type: object
+            passthrough_parameters:
+              additionalProperties:
+                $ref: '#/components/schemas/ParameterDescriptor'
+              type: object
+            streaming:
+              type: boolean
+            supported_parameters:
+              additionalProperties:
+                $ref: '#/components/schemas/ParameterDescriptor'
+              type: object
+            type:
+              enum:
+                - text
+              type: string
+          required:
+            - type
+            - supported_parameters
+          type: object
+        - additionalProperties: false
+          properties:
+            passthrough_parameters:
+              additionalProperties:
+                $ref: '#/components/schemas/ParameterDescriptor'
+              type: object
+            streaming:
+              type: boolean
+            supported_parameters:
+              additionalProperties:
+                $ref: '#/components/schemas/ParameterDescriptor'
+              type: object
+            type:
+              enum:
+                - image
+              type: string
+          required:
+            - type
+            - supported_parameters
+          type: object
+        - additionalProperties: false
+          properties:
+            passthrough_parameters:
+              additionalProperties:
+                $ref: '#/components/schemas/ParameterDescriptor'
+              type: object
+            streaming:
+              type: boolean
+            supported_parameters:
+              additionalProperties:
+                $ref: '#/components/schemas/ParameterDescriptor'
+              type: object
+            type:
+              enum:
+                - video
+              type: string
+          required:
+            - type
+            - supported_parameters
+          type: object
+        - additionalProperties: false
+          properties:
+            passthrough_parameters:
+              additionalProperties:
+                $ref: '#/components/schemas/ParameterDescriptor'
+              type: object
+            streaming:
+              type: boolean
+            supported_parameters:
+              additionalProperties:
+                $ref: '#/components/schemas/ParameterDescriptor'
+              type: object
+            type:
+              enum:
+                - speech
+              type: string
+          required:
+            - type
+            - supported_parameters
+          type: object
+        - additionalProperties: false
+          properties:
+            passthrough_parameters:
+              additionalProperties:
+                $ref: '#/components/schemas/ParameterDescriptor'
+              type: object
+            streaming:
+              type: boolean
+            supported_parameters:
+              additionalProperties:
+                $ref: '#/components/schemas/ParameterDescriptor'
+              type: object
+            type:
+              enum:
+                - transcription
+              type: string
+          required:
+            - type
+            - supported_parameters
+          type: object
+        - additionalProperties: false
+          properties:
+            passthrough_parameters:
+              additionalProperties:
+                $ref: '#/components/schemas/ParameterDescriptor'
+              type: object
+            supported_parameters:
+              additionalProperties:
+                $ref: '#/components/schemas/ParameterDescriptor'
+              type: object
+            type:
+              enum:
+                - embeddings
+              type: string
+          required:
+            - type
+            - supported_parameters
+          type: object
+        - additionalProperties: false
+          properties:
+            passthrough_parameters:
+              additionalProperties:
+                $ref: '#/components/schemas/ParameterDescriptor'
+              type: object
+            supported_parameters:
+              additionalProperties:
+                $ref: '#/components/schemas/ParameterDescriptor'
+              type: object
+            type:
+              enum:
+                - rerank
+              type: string
+          required:
+            - type
+            - supported_parameters
+          type: object
+        - additionalProperties: false
+          properties:
+            max_choice_options:
+              minimum: 1
+              type: integer
+            max_score_levels:
+              minimum: 1
+              type: integer
+            passthrough_parameters:
+              additionalProperties:
+                $ref: '#/components/schemas/ParameterDescriptor'
+              type: object
+            supported_parameters:
+              additionalProperties:
+                $ref: '#/components/schemas/ParameterDescriptor'
+              type: object
+            type:
+              enum:
+                - decisions
+              type: string
+          required:
+            - type
+            - supported_parameters
+          type: object
+        - additionalProperties: false
+          properties:
+            passthrough_parameters:
+              additionalProperties:
+                $ref: '#/components/schemas/ParameterDescriptor'
+              type: object
+            streaming:
+              type: boolean
+            supported_parameters:
+              additionalProperties:
+                $ref: '#/components/schemas/ParameterDescriptor'
+              type: object
+            type:
+              enum:
+                - audio
+              type: string
+          required:
+            - type
+            - supported_parameters
+          type: object
     ModelAliasTarget:
       description: Concrete model targeted by this tilde-latest alias, when applicable
       example:
@@ -833,7 +1637,13 @@ components:
           description: Price in USD per token for prompt (input) processing
           type: string
         request:
-          description: Price in USD per request
+          description: >-
+            Price in USD per request. For rerank endpoints priced by search
+            unit, this is the price in USD per search unit. How search units are
+            counted depends on the provider. For Amazon Bedrock rerank,
+            OpenRouter counts 500-token chunks based on the estimated token
+            count of each query-document pair, with up to 100 chunks per search
+            unit.
           type: string
         web_search:
           description: Price in USD per web search
@@ -953,6 +1763,57 @@ components:
             - 'null'
       required:
         - is_moderated
+      type: object
+    ParameterDescriptor:
+      additionalProperties: false
+      description: >-
+        A request parameter descriptor: `type` is range, integer, boolean, enum,
+        array, object or unknown, with the constraint fields of that type.
+      properties:
+        default:
+          oneOf:
+            - type: string
+            - type: number
+            - type: boolean
+        items:
+          $ref: '#/components/schemas/ParameterDescriptor'
+        max:
+          type: number
+        max_items:
+          minimum: 1
+          type: integer
+        min:
+          type: number
+        properties:
+          additionalProperties:
+            $ref: '#/components/schemas/ParameterDescriptor'
+          type: object
+        type:
+          enum:
+            - range
+            - integer
+            - boolean
+            - enum
+            - array
+            - object
+            - unknown
+          type: string
+        unit:
+          enum:
+            - second
+            - pixel
+            - byte
+            - token
+            - character
+          type: string
+        values:
+          items:
+            oneOf:
+              - type: string
+              - type: number
+          type: array
+      required:
+        - type
       type: object
     InputModality:
       enum:

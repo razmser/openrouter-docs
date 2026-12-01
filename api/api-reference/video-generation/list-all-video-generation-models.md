@@ -164,7 +164,49 @@ paths:
                     generate_audio: true
                     hugging_face_id: null
                     id: google/veo-3.1
+                    input_modalities:
+                      - type: text
+                      - supported_inputs:
+                          role:
+                            type: enum
+                            values:
+                              - first_frame
+                              - last_frame
+                        type: image
                     name: 'Google: Veo 3.1'
+                    output_modalities:
+                      - supported_parameters:
+                          aspect_ratio:
+                            type: enum
+                            values:
+                              - '16:9'
+                              - '9:16'
+                          duration:
+                            type: enum
+                            values:
+                              - 4
+                              - 6
+                              - 8
+                          generate_audio:
+                            type: boolean
+                          resolution:
+                            type: enum
+                            values:
+                              - 720p
+                              - 1080p
+                              - 4K
+                          seed:
+                            type: integer
+                          size:
+                            type: enum
+                            values:
+                              - 1280x720
+                              - 1080x1920
+                              - 1920x1080
+                              - 720x1280
+                              - 3840x2160
+                              - 2160x3840
+                        type: video
                     pricing_skus:
                       duration_seconds_with_audio: '0.40'
                       duration_seconds_with_audio_4k: '0.60'
@@ -234,7 +276,49 @@ components:
             generate_audio: true
             hugging_face_id: null
             id: google/veo-3.1
+            input_modalities:
+              - type: text
+              - supported_inputs:
+                  role:
+                    type: enum
+                    values:
+                      - first_frame
+                      - last_frame
+                type: image
             name: 'Google: Veo 3.1'
+            output_modalities:
+              - supported_parameters:
+                  aspect_ratio:
+                    type: enum
+                    values:
+                      - '16:9'
+                      - '9:16'
+                  duration:
+                    type: enum
+                    values:
+                      - 4
+                      - 6
+                      - 8
+                  generate_audio:
+                    type: boolean
+                  resolution:
+                    type: enum
+                    values:
+                      - 720p
+                      - 1080p
+                      - 4K
+                  seed:
+                    type: integer
+                  size:
+                    type: enum
+                    values:
+                      - 1280x720
+                      - 1080x1920
+                      - 1920x1080
+                      - 720x1280
+                      - 3840x2160
+                      - 2160x3840
+                type: video
             pricing_skus:
               duration_seconds_with_audio: '0.40'
               duration_seconds_with_audio_4k: '0.60'
@@ -328,7 +412,49 @@ components:
         generate_audio: true
         hugging_face_id: null
         id: google/veo-3.1
+        input_modalities:
+          - type: text
+          - supported_inputs:
+              role:
+                type: enum
+                values:
+                  - first_frame
+                  - last_frame
+            type: image
         name: 'Google: Veo 3.1'
+        output_modalities:
+          - supported_parameters:
+              aspect_ratio:
+                type: enum
+                values:
+                  - '16:9'
+                  - '9:16'
+              duration:
+                type: enum
+                values:
+                  - 4
+                  - 6
+                  - 8
+              generate_audio:
+                type: boolean
+              resolution:
+                type: enum
+                values:
+                  - 720p
+                  - 1080p
+                  - 4K
+              seed:
+                type: integer
+              size:
+                type: enum
+                values:
+                  - 1280x720
+                  - 1080x1920
+                  - 1920x1080
+                  - 720x1280
+                  - 3840x2160
+                  - 2160x3840
+            type: video
         pricing_skus:
           duration_seconds_with_audio: '0.40'
           duration_seconds_with_audio_4k: '0.60'
@@ -401,10 +527,26 @@ components:
           description: Unique identifier for the model
           example: openai/gpt-4
           type: string
+        input_modalities:
+          description: >-
+            Typed inputs the model accepts, following the Models API V2
+            document. An image input lists the frame roles it may take.
+          items:
+            $ref: '#/components/schemas/ModelInputModalityV2'
+          minItems: 1
+          type: array
         name:
           description: Display name of the model
           example: GPT-4
           type: string
+        output_modalities:
+          description: >-
+            Typed outputs with the request fields each accepts, following the
+            Models API V2 document. Pricing stays in `pricing_skus`.
+          items:
+            $ref: '#/components/schemas/ModelOutputModalityV2'
+          minItems: 1
+          type: array
         pricing_skus:
           additionalProperties:
             type: string
@@ -637,6 +779,714 @@ components:
       required:
         - code
         - message
+      type: object
+    ModelInputModalityV2:
+      oneOf:
+        - additionalProperties: false
+          properties:
+            passthrough_parameters:
+              additionalProperties:
+                $ref: '#/components/schemas/ParameterDescriptor'
+              type: object
+            supported_inputs:
+              additionalProperties: false
+              properties:
+                max_context_length:
+                  additionalProperties: false
+                  properties:
+                    unit:
+                      enum:
+                        - second
+                        - pixel
+                        - byte
+                        - token
+                        - character
+                      type: string
+                    value:
+                      minimum: 1
+                      type: integer
+                  required:
+                    - value
+                  type: object
+                max_prompt_length:
+                  additionalProperties: false
+                  properties:
+                    unit:
+                      enum:
+                        - second
+                        - pixel
+                        - byte
+                        - token
+                        - character
+                      type: string
+                    value:
+                      minimum: 1
+                      type: integer
+                  required:
+                    - value
+                  type: object
+              type: object
+            type:
+              enum:
+                - text
+              type: string
+          required:
+            - type
+          type: object
+        - additionalProperties: false
+          properties:
+            passthrough_parameters:
+              additionalProperties:
+                $ref: '#/components/schemas/ParameterDescriptor'
+              type: object
+            supported_inputs:
+              additionalProperties: false
+              properties:
+                detail_levels:
+                  additionalProperties: false
+                  properties:
+                    type:
+                      enum:
+                        - enum
+                      type: string
+                    values:
+                      items:
+                        enum:
+                          - auto
+                          - low
+                          - high
+                          - original
+                        type: string
+                      type: array
+                  required:
+                    - type
+                    - values
+                  type: object
+                formats:
+                  additionalProperties: false
+                  properties:
+                    type:
+                      enum:
+                        - enum
+                      type: string
+                    values:
+                      items:
+                        enum:
+                          - image/png
+                          - image/jpeg
+                          - image/webp
+                          - image/gif
+                        type: string
+                      type: array
+                  required:
+                    - type
+                    - values
+                  type: object
+                max_content_size_bytes:
+                  additionalProperties: false
+                  properties:
+                    unit:
+                      enum:
+                        - second
+                        - pixel
+                        - byte
+                        - token
+                        - character
+                      type: string
+                    value:
+                      minimum: 1
+                      type: integer
+                  required:
+                    - value
+                  type: object
+                references:
+                  additionalProperties: false
+                  properties:
+                    max:
+                      type: integer
+                    min:
+                      type: integer
+                    type:
+                      enum:
+                        - integer
+                      type: string
+                    unit:
+                      enum:
+                        - second
+                        - pixel
+                        - byte
+                        - token
+                        - character
+                      type: string
+                  required:
+                    - type
+                  type: object
+                role:
+                  additionalProperties: false
+                  properties:
+                    type:
+                      enum:
+                        - enum
+                      type: string
+                    values:
+                      items:
+                        enum:
+                          - reference
+                          - first_frame
+                          - last_frame
+                        type: string
+                      type: array
+                  required:
+                    - type
+                    - values
+                  type: object
+                sources:
+                  additionalProperties: false
+                  properties:
+                    type:
+                      enum:
+                        - enum
+                      type: string
+                    values:
+                      items:
+                        enum:
+                          - url
+                          - base64
+                        type: string
+                      type: array
+                  required:
+                    - type
+                    - values
+                  type: object
+              type: object
+            type:
+              enum:
+                - image
+              type: string
+          required:
+            - type
+          type: object
+        - additionalProperties: false
+          properties:
+            passthrough_parameters:
+              additionalProperties:
+                $ref: '#/components/schemas/ParameterDescriptor'
+              type: object
+            supported_inputs:
+              additionalProperties: false
+              properties:
+                formats:
+                  additionalProperties: false
+                  properties:
+                    type:
+                      enum:
+                        - enum
+                      type: string
+                    values:
+                      items:
+                        enum:
+                          - video/mp4
+                          - video/webm
+                        type: string
+                      type: array
+                  required:
+                    - type
+                    - values
+                  type: object
+                max_content_size_bytes:
+                  additionalProperties: false
+                  properties:
+                    unit:
+                      enum:
+                        - second
+                        - pixel
+                        - byte
+                        - token
+                        - character
+                      type: string
+                    value:
+                      minimum: 1
+                      type: integer
+                  required:
+                    - value
+                  type: object
+                max_duration_seconds:
+                  additionalProperties: false
+                  properties:
+                    unit:
+                      enum:
+                        - second
+                        - pixel
+                        - byte
+                        - token
+                        - character
+                      type: string
+                    value:
+                      exclusiveMinimum: 0
+                      minimum: 0
+                      type: number
+                  required:
+                    - value
+                  type: object
+                sources:
+                  additionalProperties: false
+                  properties:
+                    type:
+                      enum:
+                        - enum
+                      type: string
+                    values:
+                      items:
+                        enum:
+                          - url
+                          - base64
+                        type: string
+                      type: array
+                  required:
+                    - type
+                    - values
+                  type: object
+              type: object
+            type:
+              enum:
+                - video
+              type: string
+          required:
+            - type
+          type: object
+        - additionalProperties: false
+          properties:
+            passthrough_parameters:
+              additionalProperties:
+                $ref: '#/components/schemas/ParameterDescriptor'
+              type: object
+            supported_inputs:
+              additionalProperties: false
+              properties:
+                formats:
+                  additionalProperties: false
+                  properties:
+                    type:
+                      enum:
+                        - enum
+                      type: string
+                    values:
+                      items:
+                        enum:
+                          - audio/wav
+                          - audio/mpeg
+                        type: string
+                      type: array
+                  required:
+                    - type
+                    - values
+                  type: object
+                max_content_size_bytes:
+                  additionalProperties: false
+                  properties:
+                    unit:
+                      enum:
+                        - second
+                        - pixel
+                        - byte
+                        - token
+                        - character
+                      type: string
+                    value:
+                      minimum: 1
+                      type: integer
+                  required:
+                    - value
+                  type: object
+                max_duration_seconds:
+                  additionalProperties: false
+                  properties:
+                    unit:
+                      enum:
+                        - second
+                        - pixel
+                        - byte
+                        - token
+                        - character
+                      type: string
+                    value:
+                      exclusiveMinimum: 0
+                      minimum: 0
+                      type: number
+                  required:
+                    - value
+                  type: object
+                sources:
+                  additionalProperties: false
+                  properties:
+                    type:
+                      enum:
+                        - enum
+                      type: string
+                    values:
+                      items:
+                        enum:
+                          - url
+                          - base64
+                        type: string
+                      type: array
+                  required:
+                    - type
+                    - values
+                  type: object
+              type: object
+            type:
+              enum:
+                - audio
+              type: string
+          required:
+            - type
+          type: object
+        - additionalProperties: false
+          properties:
+            passthrough_parameters:
+              additionalProperties:
+                $ref: '#/components/schemas/ParameterDescriptor'
+              type: object
+            supported_inputs:
+              additionalProperties: false
+              properties:
+                formats:
+                  additionalProperties: false
+                  properties:
+                    type:
+                      enum:
+                        - enum
+                      type: string
+                    values:
+                      items:
+                        enum:
+                          - application/pdf
+                          - text/plain
+                          - text/markdown
+                          - text/html
+                          - text/csv
+                          - application/json
+                        type: string
+                      type: array
+                  required:
+                    - type
+                    - values
+                  type: object
+                max_content_size_bytes:
+                  additionalProperties: false
+                  properties:
+                    unit:
+                      enum:
+                        - second
+                        - pixel
+                        - byte
+                        - token
+                        - character
+                      type: string
+                    value:
+                      minimum: 1
+                      type: integer
+                  required:
+                    - value
+                  type: object
+                references:
+                  additionalProperties: false
+                  properties:
+                    max:
+                      type: integer
+                    min:
+                      type: integer
+                    type:
+                      enum:
+                        - integer
+                      type: string
+                    unit:
+                      enum:
+                        - second
+                        - pixel
+                        - byte
+                        - token
+                        - character
+                      type: string
+                  required:
+                    - type
+                  type: object
+                sources:
+                  additionalProperties: false
+                  properties:
+                    type:
+                      enum:
+                        - enum
+                      type: string
+                    values:
+                      items:
+                        enum:
+                          - url
+                          - base64
+                        type: string
+                      type: array
+                  required:
+                    - type
+                    - values
+                  type: object
+              type: object
+            type:
+              enum:
+                - file
+              type: string
+          required:
+            - type
+          type: object
+    ModelOutputModalityV2:
+      oneOf:
+        - additionalProperties: false
+          properties:
+            max_length:
+              additionalProperties: false
+              properties:
+                unit:
+                  enum:
+                    - second
+                    - pixel
+                    - byte
+                    - token
+                    - character
+                  type: string
+                value:
+                  minimum: 1
+                  type: integer
+              required:
+                - value
+              type: object
+            passthrough_parameters:
+              additionalProperties:
+                $ref: '#/components/schemas/ParameterDescriptor'
+              type: object
+            streaming:
+              type: boolean
+            supported_parameters:
+              additionalProperties:
+                $ref: '#/components/schemas/ParameterDescriptor'
+              type: object
+            type:
+              enum:
+                - text
+              type: string
+          required:
+            - type
+            - supported_parameters
+          type: object
+        - additionalProperties: false
+          properties:
+            passthrough_parameters:
+              additionalProperties:
+                $ref: '#/components/schemas/ParameterDescriptor'
+              type: object
+            streaming:
+              type: boolean
+            supported_parameters:
+              additionalProperties:
+                $ref: '#/components/schemas/ParameterDescriptor'
+              type: object
+            type:
+              enum:
+                - image
+              type: string
+          required:
+            - type
+            - supported_parameters
+          type: object
+        - additionalProperties: false
+          properties:
+            passthrough_parameters:
+              additionalProperties:
+                $ref: '#/components/schemas/ParameterDescriptor'
+              type: object
+            streaming:
+              type: boolean
+            supported_parameters:
+              additionalProperties:
+                $ref: '#/components/schemas/ParameterDescriptor'
+              type: object
+            type:
+              enum:
+                - video
+              type: string
+          required:
+            - type
+            - supported_parameters
+          type: object
+        - additionalProperties: false
+          properties:
+            passthrough_parameters:
+              additionalProperties:
+                $ref: '#/components/schemas/ParameterDescriptor'
+              type: object
+            streaming:
+              type: boolean
+            supported_parameters:
+              additionalProperties:
+                $ref: '#/components/schemas/ParameterDescriptor'
+              type: object
+            type:
+              enum:
+                - speech
+              type: string
+          required:
+            - type
+            - supported_parameters
+          type: object
+        - additionalProperties: false
+          properties:
+            passthrough_parameters:
+              additionalProperties:
+                $ref: '#/components/schemas/ParameterDescriptor'
+              type: object
+            streaming:
+              type: boolean
+            supported_parameters:
+              additionalProperties:
+                $ref: '#/components/schemas/ParameterDescriptor'
+              type: object
+            type:
+              enum:
+                - transcription
+              type: string
+          required:
+            - type
+            - supported_parameters
+          type: object
+        - additionalProperties: false
+          properties:
+            passthrough_parameters:
+              additionalProperties:
+                $ref: '#/components/schemas/ParameterDescriptor'
+              type: object
+            supported_parameters:
+              additionalProperties:
+                $ref: '#/components/schemas/ParameterDescriptor'
+              type: object
+            type:
+              enum:
+                - embeddings
+              type: string
+          required:
+            - type
+            - supported_parameters
+          type: object
+        - additionalProperties: false
+          properties:
+            passthrough_parameters:
+              additionalProperties:
+                $ref: '#/components/schemas/ParameterDescriptor'
+              type: object
+            supported_parameters:
+              additionalProperties:
+                $ref: '#/components/schemas/ParameterDescriptor'
+              type: object
+            type:
+              enum:
+                - rerank
+              type: string
+          required:
+            - type
+            - supported_parameters
+          type: object
+        - additionalProperties: false
+          properties:
+            max_choice_options:
+              minimum: 1
+              type: integer
+            max_score_levels:
+              minimum: 1
+              type: integer
+            passthrough_parameters:
+              additionalProperties:
+                $ref: '#/components/schemas/ParameterDescriptor'
+              type: object
+            supported_parameters:
+              additionalProperties:
+                $ref: '#/components/schemas/ParameterDescriptor'
+              type: object
+            type:
+              enum:
+                - decisions
+              type: string
+          required:
+            - type
+            - supported_parameters
+          type: object
+        - additionalProperties: false
+          properties:
+            passthrough_parameters:
+              additionalProperties:
+                $ref: '#/components/schemas/ParameterDescriptor'
+              type: object
+            streaming:
+              type: boolean
+            supported_parameters:
+              additionalProperties:
+                $ref: '#/components/schemas/ParameterDescriptor'
+              type: object
+            type:
+              enum:
+                - audio
+              type: string
+          required:
+            - type
+            - supported_parameters
+          type: object
+    ParameterDescriptor:
+      additionalProperties: false
+      description: >-
+        A request parameter descriptor: `type` is range, integer, boolean, enum,
+        array, object or unknown, with the constraint fields of that type.
+      properties:
+        default:
+          oneOf:
+            - type: string
+            - type: number
+            - type: boolean
+        items:
+          $ref: '#/components/schemas/ParameterDescriptor'
+        max:
+          type: number
+        max_items:
+          minimum: 1
+          type: integer
+        min:
+          type: number
+        properties:
+          additionalProperties:
+            $ref: '#/components/schemas/ParameterDescriptor'
+          type: object
+        type:
+          enum:
+            - range
+            - integer
+            - boolean
+            - enum
+            - array
+            - object
+            - unknown
+          type: string
+        unit:
+          enum:
+            - second
+            - pixel
+            - byte
+            - token
+            - character
+          type: string
+        values:
+          items:
+            oneOf:
+              - type: string
+              - type: number
+          type: array
+      required:
+        - type
       type: object
   securitySchemes:
     apiKey:

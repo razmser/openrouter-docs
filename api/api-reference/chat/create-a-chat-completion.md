@@ -2405,6 +2405,15 @@ components:
             The sorting strategy to use for this request, if "order" is not
             specified. When set, no load balancing is performed.
           example: price
+        tee:
+          description: >-
+            Whether to restrict routing to TEE endpoints, where the request is
+            encrypted to a key held inside the provider enclave. When true, only
+            TEE endpoints will be used.
+          example: true
+          type:
+            - boolean
+            - 'null'
         zdr:
           description: >-
             Whether to restrict routing to only ZDR (Zero Data Retention)
@@ -7008,6 +7017,7 @@ components:
         - unknown
         - openai-responses-v1
         - azure-openai-responses-v1
+        - bedrock-amazon-responses-v1
         - bedrock-openai-responses-v1
         - bedrock-xai-responses-v1
         - xai-responses-v1

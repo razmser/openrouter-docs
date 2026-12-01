@@ -4,7 +4,7 @@
 
 # Create a SCIM group mapping
 
-> Create a SCIM group-to-workspace role mapping. Creating a mapping that already exists with the same role succeeds and re-applies the mapping to the group members. Requesting a different role for an existing mapping returns 409. Assigning the `admin` role is dashboard-only and returns 403 for management keys. [Management key](../../../guides/overview/auth/management-api-keys.md) required.
+> Create a SCIM group-to-workspace role mapping. Creating a mapping that already exists with the same role succeeds and re-applies the mapping to the group members. Requesting a different role for an existing mapping returns 409. [Management key](../../../guides/overview/auth/management-api-keys.md) required.
 
 
 
@@ -145,8 +145,7 @@ paths:
         Create a SCIM group-to-workspace role mapping. Creating a mapping that
         already exists with the same role succeeds and re-applies the mapping to
         the group members. Requesting a different role for an existing mapping
-        returns 409. Assigning the `admin` role is dashboard-only and returns
-        403 for management keys. [Management
+        returns 409. [Management
         key](/docs/guides/overview/auth/management-api-keys) required.
       operationId: createScimGroupMapping
       requestBody:

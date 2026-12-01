@@ -4,7 +4,7 @@
 
 # Delete a SCIM group mapping
 
-> Delete a SCIM group-to-workspace mapping. For an `admin` mapping, `keep_members=true` returns `403` and leaves the mapping in place — preserving members as workspace admins is dashboard-only. Deleting a mapping that has guardrail policies attached returns `403`; remove those policies in the dashboard first. [Management key](../../../guides/overview/auth/management-api-keys.md) required.
+> Delete a SCIM group-to-workspace mapping. Deleting a mapping that has guardrail policies attached returns `403` unless the organization has guardrail policy management enabled and the key also has guardrail-update authority, in which case deleting the mapping releases its attached guardrail assignments. [Management key](../../../guides/overview/auth/management-api-keys.md) required.
 
 
 
@@ -142,11 +142,11 @@ paths:
         - SCIM
       summary: Delete a SCIM group mapping
       description: >-
-        Delete a SCIM group-to-workspace mapping. For an `admin` mapping,
-        `keep_members=true` returns `403` and leaves the mapping in place —
-        preserving members as workspace admins is dashboard-only. Deleting a
-        mapping that has guardrail policies attached returns `403`; remove those
-        policies in the dashboard first. [Management
+        Delete a SCIM group-to-workspace mapping. Deleting a mapping that has
+        guardrail policies attached returns `403` unless the organization has
+        guardrail policy management enabled and the key also has
+        guardrail-update authority, in which case deleting the mapping releases
+        its attached guardrail assignments. [Management
         key](/docs/guides/overview/auth/management-api-keys) required.
       operationId: deleteScimGroupMapping
       parameters:
@@ -158,16 +158,19 @@ paths:
             type: string
         - description: >-
             Required. Whether to keep workspace members after deleting the
-            mapping. `false` **removes** the members this mapping granted access
-            to; `true` deletes the mapping while leaving membership intact as
-            manually-managed. Exception: for an `admin` mapping,
-            `keep_members=true` returns `403` and leaves the mapping in place —
-            management keys cannot preserve members as workspace admins, so do
-            not plan an admin mapping rotation around preserving members through
-            this endpoint (use the dashboard instead). There is deliberately no
-            default — omitting it returns `400` so the destructive path cannot
-            be reached by accident. Mirrors the dashboard, whose
-            `DeleteMappingSchema.keepMembers` is likewise required.
+            mapping. `false` **removes** SCIM-managed workspace memberships that
+            no surviving mapping grants (including members of this group and any
+            stale SCIM-managed memberships outside it); `true` deletes the
+            mapping while converting current members of an active mapped group
+            to manually-managed (retaining the lower of their stored role and
+            the deleted mapping's role) if no other mapping grants them access
+            to the workspace (surviving mappings to the same workspace take
+            precedence and keep the member SCIM-managed with their remaining
+            role; orphaned SCIM memberships and members of a soft-deleted group
+            are still revoked). There is deliberately no default — omitting it
+            returns `400` so the destructive path cannot be reached by accident.
+            Mirrors the dashboard, whose `DeleteMappingSchema.keepMembers` is
+            likewise required.
           in: query
           name: keep_members
           required: true
@@ -180,17 +183,19 @@ paths:
               - type: boolean
             description: >-
               Required. Whether to keep workspace members after deleting the
-              mapping. `false` **removes** the members this mapping granted
-              access to; `true` deletes the mapping while leaving membership
-              intact as manually-managed. Exception: for an `admin` mapping,
-              `keep_members=true` returns `403` and leaves the mapping in place
-              — management keys cannot preserve members as workspace admins, so
-              do not plan an admin mapping rotation around preserving members
-              through this endpoint (use the dashboard instead). There is
-              deliberately no default — omitting it returns `400` so the
-              destructive path cannot be reached by accident. Mirrors the
-              dashboard, whose `DeleteMappingSchema.keepMembers` is likewise
-              required.
+              mapping. `false` **removes** SCIM-managed workspace memberships
+              that no surviving mapping grants (including members of this group
+              and any stale SCIM-managed memberships outside it); `true` deletes
+              the mapping while converting current members of an active mapped
+              group to manually-managed (retaining the lower of their stored
+              role and the deleted mapping's role) if no other mapping grants
+              them access to the workspace (surviving mappings to the same
+              workspace take precedence and keep the member SCIM-managed with
+              their remaining role; orphaned SCIM memberships and members of a
+              soft-deleted group are still revoked). There is deliberately no
+              default — omitting it returns `400` so the destructive path cannot
+              be reached by accident. Mirrors the dashboard, whose
+              `DeleteMappingSchema.keepMembers` is likewise required.
             example: false
       responses:
         '200':

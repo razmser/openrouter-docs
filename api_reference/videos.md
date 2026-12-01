@@ -23,7 +23,7 @@ The Video Generation API consists of four endpoints:
 
 Video generation follows three sequential steps:
 
-1. **Submit**: Send a generation request with a video model and prompt to `POST /api/v1/videos`. Receive a job ID (`id`) and relative polling URL (`polling_url`).
+1. **Submit**: Send a generation request with a video model and prompt to `POST /api/v1/videos`. Receive a job ID (`id`) and an absolute polling URL (`polling_url`) on the job's regional host; use it as returned.
 2. **Poll**: Query `GET /api/v1/videos/{jobId}` at regular intervals (recommended: every 10–30 seconds) until `status` reaches a terminal value: `completed`, `failed`, `cancelled` or `expired`. Alternatively, supply a `callback_url` to receive a webhook notification upon completion.
 3. **Download**: Once completed, retrieve the generated video using either the signed storage URL (`urls[0]`) or the authenticated content proxy endpoint (`unsigned_urls[0]`).
 
@@ -282,13 +282,13 @@ When a job reaches `status: "completed"`, the response payload provides two dist
   "id": "gen-vid-1789480874-Ab3dEf9hIjKlMnOpQrSt",
   "generation_id": "gen-vid-1789480874-Ab3dEf9hIjKlMnOpQrSt",
   "status": "completed",
-  "polling_url": "/api/v1/videos/gen-vid-1789480874-Ab3dEf9hIjKlMnOpQrSt",
+  "polling_url": "https://openrouter.ai/api/v1/videos/gen-vid-1789480874-Ab3dEf9hIjKlMnOpQrSt",
   "urls": [
-    "https://storage.openrouter.ai/generated-media/video-sample.mp4?token=..."
+    "https://openrouter.ai/api/v1/videos/media/<token>"
   ],
   "expires_at": 1789567274,
   "unsigned_urls": [
-    "/api/v1/videos/gen-vid-1789480874-Ab3dEf9hIjKlMnOpQrSt/content?index=0"
+    "https://openrouter.ai/api/v1/videos/gen-vid-1789480874-Ab3dEf9hIjKlMnOpQrSt/content?index=0"
   ],
   "usage": {
     "cost": 0.5,
@@ -297,12 +297,15 @@ When a job reaches `status: "completed"`, the response payload provides two dist
 }
 ```
 
+Each URL in the response is absolute and points at the job's regional host; use it as returned instead of joining it to your own API origin.
+
 ### 1. Pre-signed storage URLs (`urls`)
 
 * **Authentication**: No `Authorization` header required.
 * **Validity**: Temporary, valid until the Unix timestamp in `expires_at`.
+* **Redirects**: Each entry is a `/api/v1/videos/media/<token>` link that answers with `302 Found` and a `Location` header pointing at a short-lived signed storage URL. The `302` is not an error: your client must follow the redirect to download the video (check the final response's `Content-Type` for its format, usually `video/mp4`), for example `curl -L`, `fetch` (follows by default) or Python `requests.get(url, allow_redirects=True)`. If your client can't follow redirects, download from the authenticated content endpoint below instead.
 * **Use case**: Safe for direct client browser playback (`<video src={urls[0]}>`) or direct download links without exposing your OpenRouter API key.
-* **Availability**: Present when OpenRouter's edge media storage has cached the output. Because these URLs grant direct read access while valid, treat them as bearer secrets.
+* **Availability**: May be present when OpenRouter's edge media storage has cached the output, but can be omitted even then (for example if signing fails). Check that `urls` exists before reading it, and use `unsigned_urls` when it doesn't. Because these URLs grant direct read access while valid, treat them as bearer secrets.
 * **Multi-user apps**: Your API key can read every job your app created, so before returning `urls` to an end user, check that the requested job belongs to that user. Otherwise one user can play another user's video by passing its job ID.
 
 ### 2. Authenticated content endpoint (`unsigned_urls`)
@@ -439,6 +442,26 @@ Each model entry includes capability matrices and pricing units:
         "negativePrompt",
         "conditioningScale",
         "enhancePrompt"
+      ],
+      "input_modalities": [
+        { "type": "text" },
+        {
+          "type": "image",
+          "supported_inputs": {
+            "role": { "type": "enum", "values": ["first_frame", "last_frame"] }
+          }
+        }
+      ],
+      "output_modalities": [
+        {
+          "type": "video",
+          "supported_parameters": {
+            "resolution": { "type": "enum", "values": ["720p", "1080p", "4K"] },
+            "aspect_ratio": { "type": "enum", "values": ["16:9", "9:16"] },
+            "duration": { "type": "enum", "values": [4, 6, 8] },
+            "generate_audio": { "type": "boolean" }
+          }
+        }
       ]
     }
   ]
@@ -447,7 +470,7 @@ Each model entry includes capability matrices and pricing units:
 
 ### Parameter support by model
 
-Use the model's entry in `GET /api/v1/videos/models` to choose parameter values before you submit. Each entry describes one endpoint for the model, so treat the lists as discovery hints rather than a guarantee for every provider: if you pin a different provider with `provider`, it can reject a listed value or accept an unlisted one. Unsupported values are usually rejected with `400`, either by OpenRouter before the job is sent or by the provider. Some providers instead ignore a setting they can't apply, for example an `aspect_ratio` on image-to-video that follows the first frame's geometry, so a successful job doesn't guarantee every parameter was used.
+Use the model's entry in `GET /api/v1/videos/models` to choose parameter values before you submit. Each entry includes the flat fields below and may also include optional typed Models V2 `input_modalities` and `output_modalities` descriptors. Keys under `output_modalities[].supported_parameters` match request field names, whereas `input_modalities` descriptor keys do not always match request fields directly (for example, pass values from `image` `supported_inputs.role` as `frame_images[].frame_type`). Each entry describes one endpoint for the model, so treat the lists as discovery hints rather than a guarantee for every provider: if you pin a different provider with `provider`, it can reject a listed value or accept an unlisted one. Unsupported values are usually rejected with `400`, either by OpenRouter before the job is sent or by the provider. Some providers instead ignore a setting they can't apply, for example an `aspect_ratio` on image-to-video that follows the first frame's geometry, so a successful job doesn't guarantee every parameter was used.
 
 | Request parameter | Model field | Rule |
 | - | - | - |
@@ -515,6 +538,14 @@ A job that the provider accepted but couldn't finish ends with `status: "failed"
 
 ## Billing
 
+### How video is priced
+
+Each model's prices are in `pricing_skus` on `GET /api/v1/videos/models`, taken from one representative endpoint per model; a request pinned to another provider (for example with `provider.only`) can use a different rate. The model page shows the main rates but may leave out SKUs such as a per-generation minimum, so check `pricing_skus` for the full list. Values are strings in US dollars, except keys that contain `cents` (such as `cents_per_second_output` or `minimum_cents_per_generation`), which are in US cents. Most video models charge per second of output video, with a different rate per resolution or for output with and without audio (for example `duration_seconds_with_audio_720p`). Some charge per output video token (`video_tokens`), per input image or reference (`cents_per_image_input`), or set a minimum per generation. For example, a 4-second 720p job without audio on a model that charges `0.03` per second costs `$0.12`. Add any other SKUs that apply to your request, such as an input-image charge, and check whether a per-generation minimum is higher than your total. Some providers also bill a minimum duration that isn't listed in `pricing_skus`, so a job shorter than that minimum is charged as if it ran for the minimum. Some duration SKUs also count the seconds of an input or reference video, within the provider's limits. This gives an estimate: some providers settle on their own reported cost or credits, so the final charge is `usage.cost` on the poll response.
+
+No video generation model is free. Jobs billed at OpenRouter's listed rates are charged to your credits, and your balance and key limit must cover the credit hold placed when you submit it. The hold can be higher than the estimate above (some requests, such as those with a reference video, use a fixed authorization amount), so a balance that covers the expected bill can still be rejected at submit time. With [BYOK](../guides/overview/auth/byok.md), the provider bills you directly and OpenRouter charges only its BYOK fee, which can be zero within your monthly allowance.
+
+### Holds and charges
+
 * Requests rejected by `POST /api/v1/videos` with a `4xx` are not billed. A `5xx` from submit can leave the outcome unknown: the job may still have started and can complete and bill. Don't blindly resubmit after a `5xx`, because a retry can create a second paid job.
 * When a job is accepted, OpenRouter places a hold for its estimated cost against your balance and key limit. The hold counts toward your spend while the job runs.
 * A job is billed when it completes with a usable video. The final cost is in `usage.cost` on the poll response.
@@ -526,6 +557,8 @@ When `callback_url` is configured on the request (or set as the workspace defaul
 
 ### Webhook payload example
 
+A completed webhook carries `unsigned_urls`, which need your API key to download. It has no signed `urls`; if you need a signed link, poll the job's `polling_url` from the submit response on the same host you submitted to.
+
 ```json theme={null}
 {
   "type": "video.generation.completed",
@@ -535,12 +568,8 @@ When `callback_url` is configured on the request (or set as the workspace defaul
     "generation_id": "gen-vid-1789480874-Ab3dEf9hIjKlMnOpQrSt",
     "model": "google/veo-3.1",
     "status": "completed",
-    "urls": [
-      "https://storage.openrouter.ai/generated-media/video-sample.mp4?token=..."
-    ],
-    "expires_at": 1789567274,
     "unsigned_urls": [
-      "/api/v1/videos/gen-vid-1789480874-Ab3dEf9hIjKlMnOpQrSt/content?index=0"
+      "https://openrouter.ai/api/v1/videos/gen-vid-1789480874-Ab3dEf9hIjKlMnOpQrSt/content?index=0"
     ],
     "usage": {
       "cost": 0.5,

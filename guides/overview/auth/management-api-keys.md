@@ -88,9 +88,16 @@ Organizations choose a management key's access level when creating it, under **A
 | Workspace members | List explicit members of a non-default workspace in scope. | Add and remove members in a non-default workspace in scope. Adding inherits the member's organization role; changing workspace roles is not included. |
 | Skills | Read skills in scope. | Create, update, delete, and record usage for skills in scope. |
 | Activity | Read activity in scope. Filtering by API key hash also needs API key read access. Filtering by user ID requires access to the applicable member directory; a workspace-member grant does not expose the organization directory. | None. |
-| Analytics | Read analytics metadata and run analytics queries with an organization-scoped key. Grouping or filtering by key ID or tag also needs API key read access; Custom keys cannot group or filter by user because organization member read access is not available as a Custom grant. | None. |
+| Analytics | Read analytics metadata and run analytics queries with an organization-scoped key. Grouping or filtering by key ID or tag also needs API key read access; grouping or filtering by user also needs **Organization members → Read Only**. | None. |
+| Datasets | Read benchmarks, rankings, and dataset endpoints with an organization-scoped key. | None. |
+| External users | List and read external users with an organization-scoped key. | Create, update, and delete external users with an organization-scoped key. |
+| Generations | Read generation metadata (`GET /api/v1/generation`) and poll or download organization video jobs (`GET /api/v1/videos/*`) with an organization-scoped key. Generation content (`GET /api/v1/generation/content`) also requires a key with a recorded creator; organization keys issued without a creator return `403`. | Submit generation feedback with an organization-scoped key. |
 | Models | Read the personalized model and endpoint catalog, parameter metadata, and tool metadata with an organization-scoped key. Listing the workspace’s presets also requires **Presets → Read Only**. Public catalog data remains public. | None; metadata access does not run a model or tool. |
-| SCIM | List SCIM groups, list and read SCIM group mappings, and read SCIM sync job status with an organization-scoped key. | Create, update, and delete SCIM group mappings and start SCIM directory syncs with an organization-scoped key. Creating, updating, or reapplying a mapping with `role: "admin"` — or deleting an `admin` mapping with `keep_members=true` — now returns `403` for all management keys (including existing organization Read/Write keys); integrations that manage workspace `admin` mappings must move those actions to the dashboard. |
+| Organization members | List organization members (and filter activity/analytics by organization member) with an organization-scoped key. | None. |
+| Organization settings | Read organization settings with an organization-scoped key. | Update organization settings with an organization-scoped key. |
+| Private endpoints | List and read private endpoints with an organization-scoped key. | Create drafts, update, delete, activate already-validated drafts, enable, and disable private endpoints with an organization-scoped key. Updating live retention declarations does not require revalidation and can affect zero-data-retention eligibility. Validating drafts and creating with `activate` require a full organization Read/write key. |
+| Private providers | List and read private providers with an organization-scoped key. | Create, update, and delete private providers with an organization-scoped key. |
+| SCIM | List SCIM groups, list and read SCIM group mappings and SCIM organization role mappings, and read SCIM sync job status with an organization-scoped key. | Create, update, and delete SCIM group mappings (including workspace `admin` mappings and `keep_members=true`), create and delete SCIM organization role mappings (`admin` or `member`), and start SCIM directory syncs with an organization-scoped key. |
 
 Use read-only keys for monitoring, reporting and auditing: listing API keys and their usage, reading activity and analytics, checking guardrails, budgets and BYOK credentials, and listing workspaces and their members.
 
@@ -127,6 +134,8 @@ Common scenarios for programmatic key management include:
 ## Example Usage
 
 All key management endpoints are under `/api/v1/keys` and require a Management API key in the Authorization header.
+
+`include_byok_in_limit` controls whether external BYOK inference cost counts toward a key's spending limit. On create it defaults to `false`. On update, omitting it keeps the value already stored on the key, so renaming a key that has it set to `true` leaves BYOK inside the limit; pass `false` explicitly to take it back out.
 
 ```typescript title="TypeScript SDK" expandable lines theme={null}
 import { OpenRouter } from '@openrouter/sdk';
@@ -530,6 +539,9 @@ The following documented routes reject regular API keys and must be called with 
 | `DELETE` | `/api/v1/scim/group-mappings/{id}` | [Delete a SCIM group mapping](../../../api/api-reference/scim/delete-a-scim-group-mapping.md) |
 | `PATCH` | `/api/v1/scim/group-mappings/{id}` | [Update a SCIM group mapping](../../../api/api-reference/scim/update-a-scim-group-mapping.md) |
 | `GET` | `/api/v1/scim/groups` | [List SCIM groups](../../../api/api-reference/scim/list-scim-groups.md) |
+| `GET` | `/api/v1/scim/organization-role-mappings` | [List SCIM organization role mappings](../../../api/api-reference/scim/list-scim-organization-role-mappings.md) |
+| `POST` | `/api/v1/scim/organization-role-mappings` | [Create a SCIM organization role mapping](../../../api/api-reference/scim/create-a-scim-organization-role-mapping.md) |
+| `DELETE` | `/api/v1/scim/organization-role-mappings/{id}` | [Delete a SCIM organization role mapping](../../../api/api-reference/scim/delete-a-scim-organization-role-mapping.md) |
 | `POST` | `/api/v1/scim/sync-jobs` | [Start a SCIM directory sync](../../../api/api-reference/scim/start-a-scim-directory-sync.md) |
 | `GET` | `/api/v1/scim/sync-jobs/{id}` | [Get SCIM directory sync status](../../../api/api-reference/scim/get-scim-directory-sync-status.md) |
 

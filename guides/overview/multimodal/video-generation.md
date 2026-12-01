@@ -97,6 +97,31 @@ The response returns a `data` array where each model includes:
         "negativePrompt",
         "conditioningScale",
         "enhancePrompt"
+      ],
+      "input_modalities": [
+        { "type": "text" },
+        {
+          "type": "image",
+          "supported_inputs": {
+            "role": { "type": "enum", "values": ["first_frame", "last_frame"] }
+          }
+        }
+      ],
+      "output_modalities": [
+        {
+          "type": "video",
+          "supported_parameters": {
+            "resolution": { "type": "enum", "values": ["720p", "1080p", "4K"] },
+            "aspect_ratio": { "type": "enum", "values": ["16:9", "9:16"] },
+            "size": {
+              "type": "enum",
+              "values": ["1280x720", "1080x1920", "1920x1080", "720x1280", "3840x2160", "2160x3840"]
+            },
+            "duration": { "type": "enum", "values": [4, 6, 8] },
+            "generate_audio": { "type": "boolean" },
+            "seed": { "type": "integer" }
+          }
+        }
       ]
     }
   ]
@@ -122,6 +147,8 @@ The response returns a `data` array where each model includes:
 | `creativity` | Supported `creativity` levels (upscaling models), or `null` |
 | `pricing_skus` | Pricing information per SKU |
 | `allowed_passthrough_parameters` | Provider-specific parameters that can be passed through via the `provider` option |
+| `input_modalities` | Optional typed Models V2 input descriptors (`text`, `image` with `supported_inputs.role` values sent as `frame_images[].frame_type`, `video`, `audio`) |
+| `output_modalities` | Optional typed Models V2 `video` output descriptor with request-keyed `supported_parameters` (`resolution`, `aspect_ratio`, `size`, `duration`, `creativity`, `upscale_factor`, `generate_audio`, `seed`) |
 
 The catalog reports current capabilities and prices from one selected provider endpoint per model variant. If you explicitly route to a different provider, its capabilities and prices may differ. The example above shows the response format, not a fixed price or capability guarantee.
 
@@ -537,7 +564,13 @@ curl "https://openrouter.ai/api/v1/videos/{jobId}/content?index=0" \
 
 The `index` query parameter defaults to `0` and can be used if the model generates multiple video outputs.
 
-When OpenRouter holds a stored copy of the outputs, the completed response also includes `urls`: one signed download URL per output that works without an API key until `expires_at`. Use it where you cannot set headers, such as a `<video>` tag, `ffmpeg`, or a tool that only accepts a URL. Anyone holding one of these URLs can download that output until it expires, so do not log or share them. `unsigned_urls` keeps working with your API key for as long as the output is available, including when `urls` is absent.
+When OpenRouter holds a stored copy of the outputs, the completed response may also include `urls` (check that the field is present before using it): one signed download URL per output that works without an API key until `expires_at`. Use it where you cannot set headers, such as a `<video>` tag, `ffmpeg`, or a tool that only accepts a URL. Anyone holding one of these URLs can download that output until it expires, so do not log or share them. Each `urls` entry returns a `302` redirect to a short-lived signed storage URL, so follow redirects when you download it:
+
+```bash lines theme={null}
+curl --fail -L "$SIGNED_URL" --output video
+```
+
+If your client can't follow redirects, download the matching `unsigned_urls` entry (same position as the `urls` entry) as returned, with your API key, instead; it returns the video bytes directly. Don't rebuild that URL yourself: it points at the job's regional host and carries the output's `index`. `unsigned_urls` keeps working with your API key for as long as the output is available, including when `urls` is absent.
 
 ## Webhooks
 

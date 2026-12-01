@@ -269,7 +269,16 @@ paths:
                   type: integer
                 metrics:
                   items:
-                    description: Metric name
+                    description: >-
+                      Metric name. Spend metrics are in USD: `total_usage` is
+                      credit spend plus BYOK spend, `credits_usage` is credit
+                      spend only, and `byok_usage` is BYOK spend only. /meta
+                      lists the public metric catalog, and a few metrics in it
+                      are unavailable to workspace-scoped keys. A raw-only
+                      metric such as `p50_throughput` moves the query to raw
+                      generations, where `byok_usage` and `total_usage` omit
+                      external inference cost for rows without a provider key
+                      ID, such as on-prem gateway traffic.
                     example: request_count
                     type: string
                   minItems: 1

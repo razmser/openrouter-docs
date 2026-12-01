@@ -8,7 +8,7 @@
 
 OpenRouter supports audio through dedicated speech endpoints and through multimodal chat models. Choose the API that matches your use case:
 
-* **Dedicated Speech-to-Text (`POST /api/v1/audio/transcriptions`)**: Transcribe audio files with Whisper, GPT-4o Transcribe, Deepgram, ElevenLabs Scribe, and other STT models. See the [Speech-to-Text guide](stt.md) and discover STT models with `GET /api/v1/models?output_modalities=transcription`.
+* **Dedicated Speech-to-Text (`POST /api/v1/audio/transcriptions`)**: Transcribe audio files with Whisper, GPT-4o Transcribe, Deepgram, ElevenLabs Scribe, and other STT models. See the [Speech-to-Text guide](stt.md) and discover STT models and supported parameters with `GET /api/v1/audio/transcriptions/models`.
 * **Dedicated Text-to-Speech (`POST /api/v1/audio/speech`)**: Generate speech audio (`mp3` or `pcm`) from text with OpenAI, Gemini, ElevenLabs, Fish Audio, Voxtral, and other TTS models. See the [Text-to-Speech guide](tts.md) and discover TTS models and voices with `GET /api/v1/audio/speech/models`.
 * **Multimodal chat models (this page)**: Send audio alongside text prompts for analysis, Q\&A, or reasoning, or receive conversational audio responses from audio-capable chat models.
 

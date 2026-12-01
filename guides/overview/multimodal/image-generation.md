@@ -74,9 +74,29 @@ Each entry in the `data` array includes:
       },
       "supported_parameters": {
         "resolution": { "type": "enum", "values": ["1K", "2K", "4K"] },
+        "input_references": { "type": "range", "min": 0, "max": 14 },
         "seed": { "type": "boolean" }
       },
       "supports_streaming": false,
+      "input_modalities": [
+        { "type": "text" },
+        {
+          "type": "image",
+          "supported_inputs": {
+            "references": { "type": "integer", "min": 0, "max": 14 }
+          }
+        }
+      ],
+      "output_modalities": [
+        {
+          "type": "image",
+          "supported_parameters": {
+            "resolution": { "type": "enum", "values": ["1K", "2K", "4K"] },
+            "seed": { "type": "integer" }
+          },
+          "streaming": false
+        }
+      ],
       "endpoints": "/api/v1/images/models/bytedance-seed/seedream-4.5/endpoints"
     }
   ]
@@ -89,6 +109,8 @@ Each entry in the `data` array includes:
 | `architecture` | Input and output modalities the model accepts |
 | `supported_parameters` | Union of capabilities across all endpoints. Each key is a request field name; the value is a [capability descriptor](#capability-descriptors) |
 | `supports_streaming` | Whether any endpoint supports native SSE streaming (`stream: true`) |
+| `input_modalities` | Typed Models V2 input descriptors (`text`, and `image` with `supported_inputs.references` min/max when reference images are accepted) |
+| `output_modalities` | Typed Models V2 `image` output descriptor with request-keyed `supported_parameters` and `streaming` |
 | `endpoints` | URL to the full per-endpoint records for this model |
 
 ### Per-Endpoint Records
@@ -133,12 +155,32 @@ fmt.Println(string(body))
       "provider_tag": "bytedance",
       "supported_parameters": {
         "resolution": { "type": "enum", "values": ["1K", "2K", "4K"] },
+        "input_references": { "type": "range", "min": 0, "max": 14 },
         "seed": { "type": "boolean" }
       },
       "allowed_passthrough_parameters": [],
       "supports_streaming": false,
       "pricing": [
         { "billable": "output_image", "unit": "image", "cost_usd": 0.05 }
+      ],
+      "input_modalities": [
+        { "type": "text" },
+        {
+          "type": "image",
+          "supported_inputs": {
+            "references": { "type": "integer", "min": 0, "max": 14 }
+          }
+        }
+      ],
+      "output_modalities": [
+        {
+          "type": "image",
+          "supported_parameters": {
+            "resolution": { "type": "enum", "values": ["1K", "2K", "4K"] },
+            "seed": { "type": "integer" }
+          },
+          "streaming": false
+        }
       ]
     }
   ]
@@ -153,6 +195,8 @@ fmt.Println(string(body))
 | `allowed_passthrough_parameters` | Provider-specific keys accepted under `provider.options[provider_slug]` |
 | `supports_streaming` | Whether *this* endpoint supports native SSE streaming |
 | `pricing` | Billable pricing lines for this endpoint. Each entry has `billable` (e.g. `output_image`, `input_image`, `input_reference`), `unit` (`image`, `megapixel`, or `token`), `cost_usd`, and an optional `variant` tier (e.g. `2k`, `4k` for resolution-tiered pricing) |
+| `input_modalities` | Typed Models V2 input descriptors for *this* endpoint (`text`, and `image` with `supported_inputs.references` when supported) |
+| `output_modalities` | Typed Models V2 `image` output descriptor for *this* endpoint with request-keyed `supported_parameters` and `streaming` |
 
 ### Capability Descriptors
 
@@ -415,7 +459,7 @@ Set `response_format` to `url` to receive a signed download URL for each image i
 
 ### Inline Base64
 
-Omit `response_format` (or set it to `b64_json`) to receive base64-encoded image bytes inline instead of a signed URL. Streaming responses and zero-data-retention requests also return `b64_json`.
+Omit `response_format` (or set it to `b64_json`) to receive base64-encoded image bytes inline instead of a signed URL. Streaming responses and zero-data-retention requests also return `b64_json`, even when you ask for `url`; see [Signed URLs for Generated Media](../../features/zdr.md#signed-urls-for-generated-media).
 
 ```json lines theme={null}
 {
@@ -605,7 +649,15 @@ Pass provider-specific parameters through `provider.options`, keyed by the provi
 }
 ```
 
-The `allowed_passthrough_parameters` field in each endpoint record lists which keys are accepted.
+The `allowed_passthrough_parameters` field in each endpoint record lists which keys are accepted for a given model:
+
+```bash lines theme={null}
+curl -s "https://openrouter.ai/api/v1/images/models/black-forest-labs/flux.2-pro/endpoints" | jq '[.endpoints[] | {provider_slug, allowed_passthrough_parameters}]'
+```
+
+> [!NOTE]
+>
+> **No `watermark` provider option:** No Image API model currently exposes a `watermark` key in `allowed_passthrough_parameters` (for example, ByteDance Seedream endpoints default to `watermark: false` upstream without a request-side toggle). Check `allowed_passthrough_parameters` on the endpoints API for the current allowlist on any model.
 
 ## Streaming Image Generation
 

@@ -8,6 +8,141 @@
 
 Entries on this page are generated automatically from [OpenAPI specification](api_reference/overview.md) diffs when releases ship. Breaking changes are reviewed by a human before publication. See [API Versioning](api_reference/versioning.md) for what counts as a breaking change and how deprecations are announced. Endpoint paths are shown relative to the API base URL (`https://openrouter.ai/api/v1`).
 
+**December 1, 2026**
+
+## New endpoints
+
+* [`GET /audio/transcriptions/models`](api/api-reference/stt/list-speech-to-text-models.md): List speech-to-text models
+* [`GET /audio/transcriptions/models/{author}/{slug}`](api/api-reference/stt/get-a-speech-to-text-model.md): Get a speech-to-text model
+* [`GET /rerank/models`](api/api-reference/rerank/list-all-rerank-models.md): List all rerank models
+
+## Modified endpoints
+
+* [`POST /credits/purchases`](https://openrouter.ai/docs/api/api-reference/credits/buy-credits-with-a-machine-payment): extension `x-payment-info` modified; description updated
+* [`GET /images/models`](api/api-reference/images/list-image-generation-models.md): response schema updated
+* [`GET /images/models/{author}/{slug}/endpoints`](api/api-reference/images/list-endpoints-for-an-image-model.md): response schema updated
+* [`GET /organization/members`](api/api-reference/organization/list-organization-members.md): response schema updated; response now always includes `external_id`
+* [`GET /videos/models`](api/api-reference/video-generation/list-all-video-generation-models.md): response schema updated
+* [`GET /embeddings/models`](api/api-reference/embeddings/list-all-embeddings-models.md): response schema updated
+* [`POST /scim/group-mappings`](api/api-reference/scim/create-a-scim-group-mapping.md): description updated
+* [`DELETE /scim/group-mappings/{id}`](api/api-reference/scim/delete-a-scim-group-mapping.md): description updated
+* [`PATCH /scim/group-mappings/{id}`](api/api-reference/scim/update-a-scim-group-mapping.md): description updated
+
+## New schemas
+
+* `ModelInputModalityV2`
+  * Used by [`GET /images/models`](api/api-reference/images/list-image-generation-models.md), [`GET /images/models/{author}/{slug}/endpoints`](api/api-reference/images/list-endpoints-for-an-image-model.md), [`GET /videos/models`](api/api-reference/video-generation/list-all-video-generation-models.md)
+* `ModelOutputModalityV2`
+  * Used by [`GET /images/models`](api/api-reference/images/list-image-generation-models.md), [`GET /images/models/{author}/{slug}/endpoints`](api/api-reference/images/list-endpoints-for-an-image-model.md), [`GET /videos/models`](api/api-reference/video-generation/list-all-video-generation-models.md)
+* `ParameterDescriptor`
+  * Used by [`GET /images/models`](api/api-reference/images/list-image-generation-models.md), [`GET /images/models/{author}/{slug}/endpoints`](api/api-reference/images/list-endpoints-for-an-image-model.md), [`GET /videos/models`](api/api-reference/video-generation/list-all-video-generation-models.md)
+* `EmbeddingsModel`
+  * Used by [`GET /embeddings/models`](api/api-reference/embeddings/list-all-embeddings-models.md)
+* `EmbeddingsModelsListResponse`
+  * Used by [`GET /embeddings/models`](api/api-reference/embeddings/list-all-embeddings-models.md)
+* `RerankModel`
+  * Used by [`GET /rerank/models`](api/api-reference/rerank/list-all-rerank-models.md)
+* `RerankModelsListResponse`
+  * Used by [`GET /rerank/models`](api/api-reference/rerank/list-all-rerank-models.md)
+* `TranscriptionModel`
+  * Used by [`GET /audio/transcriptions/models`](api/api-reference/stt/list-speech-to-text-models.md), [`GET /audio/transcriptions/models/{author}/{slug}`](api/api-reference/stt/get-a-speech-to-text-model.md)
+* `TranscriptionModelEndpoint`
+  * Used by [`GET /audio/transcriptions/models`](api/api-reference/stt/list-speech-to-text-models.md), [`GET /audio/transcriptions/models/{author}/{slug}`](api/api-reference/stt/get-a-speech-to-text-model.md)
+* `TranscriptionModelsListResponse`
+  * Used by [`GET /audio/transcriptions/models`](api/api-reference/stt/list-speech-to-text-models.md)
+
+## Modified schemas
+
+* `Pricing`: description updated
+  * Used by [`GET /endpoints/zdr`](api/api-reference/endpoints/preview-the-impact-of-zdr-on-the-available-endpoints.md), [`GET /models/{author}/{slug}/endpoints`](api/api-reference/endpoints/list-all-endpoints-for-a-model.md)
+* `PublicPricing`: description updated
+
+  **4 endpoints using this schema**
+
+  * [`GET /embeddings/models`](api/api-reference/embeddings/list-all-embeddings-models.md)
+  * [`GET /model/{author}/{slug}`](api/api-reference/models/get-a-model-by-its-slug.md)
+  * [`GET /models`](api/api-reference/models/list-all-models-and-their-properties.md)
+  * [`GET /models/user`](api/api-reference/models/list-models-filtered-by-user-provider-preferences-privacy-settings-and-guardrails.md)
+* `ReasoningFormat`: enum property\_added
+
+  **7 endpoints using this schema**
+
+  * [`GET /batches/{id}`](api/api-reference/batch/get-a-batch.md)
+  * [`GET /batches/{id}/results`](api/api-reference/batch/get-batch-results.md)
+  * [`POST /batches`](api/api-reference/batch/create-a-batch.md)
+  * [`POST /chat/completions`](api/api-reference/chat/create-a-chat-completion.md)
+  * [`POST /presets/{slug}/chat/completions`](api/api-reference/presets/create-a-preset-from-a-chat-completions-request-body.md)
+  * [`POST /presets/{slug}/responses`](api/api-reference/presets/create-a-preset-from-a-responses-request-body.md)
+  * [`POST /responses`](api/api-reference/responses/create-a-response.md)
+* `ImageEndpoint`: example modified; new property `input_modalities`; new property `output_modalities`
+  * Used by [`GET /images/models/{author}/{slug}/endpoints`](api/api-reference/images/list-endpoints-for-an-image-model.md)
+* `ImageModelEndpointsResponse`: example modified
+  * Used by [`GET /images/models/{author}/{slug}/endpoints`](api/api-reference/images/list-endpoints-for-an-image-model.md)
+* `ImageModelListItem`: example modified; new property `input_modalities`; new property `output_modalities`
+  * Used by [`GET /images/models`](api/api-reference/images/list-image-generation-models.md)
+* `ImageModelsListResponse`: example modified
+  * Used by [`GET /images/models`](api/api-reference/images/list-image-generation-models.md)
+* `VideoModel`: example modified; new property `input_modalities`; new property `output_modalities`
+  * Used by [`GET /videos/models`](api/api-reference/video-generation/list-all-video-generation-models.md)
+* `VideoModelsListResponse`: example modified
+  * Used by [`GET /videos/models`](api/api-reference/video-generation/list-all-video-generation-models.md)
+* `ProviderPreferences`: new property `tee`
+
+  **11 endpoints using this schema**
+
+  * [`POST /api/alpha/decisions`](api/api-reference/alphadecisions/submit-a-decisions-request.md)
+  * [`POST /api/alpha/extractions`](api/api-reference/alphaextractions/submit-an-extractions-request.md)
+  * [`POST /chat/completions`](api/api-reference/chat/create-a-chat-completion.md)
+  * [`POST /embeddings`](api/api-reference/embeddings/submit-an-embedding-request.md)
+  * [`POST /messages`](api/api-reference/anthropic-messages/create-a-message.md)
+  * [`POST /presets/{slug}/chat/completions`](api/api-reference/presets/create-a-preset-from-a-chat-completions-request-body.md)
+  * [`POST /presets/{slug}/messages`](api/api-reference/presets/create-a-preset-from-a-messages-request-body.md)
+  * [`POST /presets/{slug}/responses`](api/api-reference/presets/create-a-preset-from-a-responses-request-body.md)
+  * [`POST /rerank`](api/api-reference/rerank/submit-a-rerank-request.md)
+  * [`POST /responses`](api/api-reference/responses/create-a-response.md)
+  * [`POST /systemone`](api/api-reference/systemone/submit-a-system-one-request.md)
+* `BatchImageGenerationResponse`: new property `id`
+  * Used by [`GET /batches/{id}`](api/api-reference/batch/get-a-batch.md), [`GET /batches/{id}/results`](api/api-reference/batch/get-batch-results.md), [`POST /batches`](api/api-reference/batch/create-a-batch.md)
+
+**November 30, 2026**
+
+## Modified endpoints
+
+* [`GET /activity`](api/api-reference/analytics/get-user-activity-grouped-by-endpoint.md): description updated
+* [`POST /analytics/query`](api/api-reference/analytics/query-analytics-data.md): description updated
+* [`GET /keys`](api/api-reference/api-keys/list-api-keys.md): description updated
+* [`POST /keys`](api/api-reference/api-keys/create-a-new-api-key.md): description updated
+* [`GET /keys/{hash}`](api/api-reference/api-keys/get-a-single-api-key.md): description updated
+* [`PATCH /keys/{hash}`](api/api-reference/api-keys/update-an-api-key.md): description updated; response schema updated
+* [`POST /private-endpoints`](api/api-reference/private-endpoints/create-a-private-endpoint.md): description updated
+* [`POST /batches`](api/api-reference/batch/create-a-batch.md): description updated
+
+## New schemas
+
+* `BatchImageGenerationImage`
+  * Used by [`GET /batches/{id}`](api/api-reference/batch/get-a-batch.md), [`GET /batches/{id}/results`](api/api-reference/batch/get-batch-results.md), [`POST /batches`](api/api-reference/batch/create-a-batch.md)
+* `BatchImageGenerationResponse`
+  * Used by [`GET /batches/{id}`](api/api-reference/batch/get-a-batch.md), [`GET /batches/{id}/results`](api/api-reference/batch/get-batch-results.md), [`POST /batches`](api/api-reference/batch/create-a-batch.md)
+
+## Modified schemas
+
+* `SpeechOutputModality`: new property `languages`
+  * Used by [`GET /audio/speech/models`](api/api-reference/tts/list-text-to-speech-models.md), [`GET /audio/speech/models/{author}/{slug}`](api/api-reference/tts/get-a-text-to-speech-model.md)
+* `BatchResult`: new union variant added
+  * Used by [`GET /batches/{id}`](api/api-reference/batch/get-a-batch.md), [`GET /batches/{id}/results`](api/api-reference/batch/get-batch-results.md), [`POST /batches`](api/api-reference/batch/create-a-batch.md)
+* `BatchSubmitBody`: enum property\_added
+  * Used by [`POST /batches`](api/api-reference/batch/create-a-batch.md)
+* `Pricing`: description updated
+  * Used by [`GET /endpoints/zdr`](api/api-reference/endpoints/preview-the-impact-of-zdr-on-the-available-endpoints.md), [`GET /models/{author}/{slug}/endpoints`](api/api-reference/endpoints/list-all-endpoints-for-a-model.md)
+* `PublicPricing`: description updated
+
+  **4 endpoints using this schema**
+
+  * [`GET /embeddings/models`](api/api-reference/embeddings/list-all-embeddings-models.md)
+  * [`GET /model/{author}/{slug}`](api/api-reference/models/get-a-model-by-its-slug.md)
+  * [`GET /models`](api/api-reference/models/list-all-models-and-their-properties.md)
+  * [`GET /models/user`](api/api-reference/models/list-models-filtered-by-user-provider-preferences-privacy-settings-and-guardrails.md)
+
 **November 29, 2026**
 
 ## New schemas

@@ -107,6 +107,7 @@ Each model carries its inputs and its speech output parameters, merged across ev
 | `response_format` | Output audio formats the model can return. |
 | `speed` | Published playback speed range. When `speed` is missing, no range is published, which doesn't always mean the model ignores `speed`. |
 | `instructions` | Present when the model accepts free-text delivery instructions. |
+| `languages` | Sibling of `supported_parameters`: BCP 47 tags of the languages the provider documents, for example `["en", "hi", "pt-BR"]`. On the model, the union of its endpoints' lists; missing when any endpoint lists none. It isn't a request field: each model picks the language from the text, the voice, or a provider option. |
 
 Endpoint values can be narrower than the model's merged values, and `endpoints` shows what each provider supports. To limit a request to providers that support your voice and format, set `provider.only` or exclude others with `provider.ignore`. `provider.order` only sets a preference, so fallback can still route to another provider.
 
@@ -337,7 +338,7 @@ Generation ID: gen-tts-1795432965-I0l4lmqIVyoTcf5pkYi0
 | `voice` | string | Provider-dependent | Voice identifier. Available voices vary by model, so check each model's page on the [Models page](../models.md) for supported voices. Omit this parameter only when the selected provider documents a default voice; otherwise an explicit voice is required. |
 | `instructions` | string | No | Delivery instructions such as tone, pacing, or emotion, for example `Speak in a warm and friendly tone.` Supported by OpenAI `gpt-4o-mini-tts`, Gemini TTS, and Fish Audio models. Ignored by other providers |
 | `response_format` | string | No | Audio output format: `mp3`, `pcm`, or `wav`. Defaults to `pcm`. `wav` is supported only by Gemini TTS (24 kHz mono, up to 32 MiB of audio); other models return a 400 for it. HeyGen Voice and Gemini TTS don't support `mp3` and return a 400 for it. MiniMax returns `pcm` only after the whole clip is synthesized, while its `mp3` streams; MiniMax `pcm` clips longer than about 2.5 minutes return a 502, so use `mp3` or shorter inputs for long clips |
-| `output_delivery` | string | No | Audio delivery mode: `stream` (default) returns a raw audio byte stream; `url` stores the generated audio and returns a JSON response with a signed download `url` (expires after 24 hours), `expires_at`, and `media_type`. Falls back to raw audio streaming when zero-data-retention applies |
+| `output_delivery` | string | No | Audio delivery mode: `stream` (default) returns a raw audio byte stream; `url` stores the generated audio and returns a JSON response with a signed download `url` (expires after 24 hours), `expires_at`, and `media_type`. Falls back to raw audio streaming when zero-data-retention applies or the request has no workspace |
 | `speed` | number | No | Playback speed multiplier. Honored by models that support it (e.g., OpenAI TTS). Other providers either ignore it or return a 400 for a non-default value when the model has no speed control. Defaults to `1.0` |
 | `input_references` | array | No | Reference content for stateless voice cloning or voice design: one to three `input_audio` parts (each optionally paired with a `text` transcript), optionally plus one `image_url` scene image on providers that support it, or exactly one `image_url` part on its own. See [Voice Cloning](#voice-cloning) below |
 | `provider` | object | No | Provider routing preferences (`order`, `only`, `ignore`, `allow_fallbacks`), data policy routing preferences (`zdr`, `data_collection`), and provider-specific passthrough options under `provider.options`. With `zdr: true`, the request only routes to [Zero Data Retention](../../features/zdr.md) endpoints |
@@ -346,6 +347,44 @@ Generation ID: gen-tts-1795432965-I0l4lmqIVyoTcf5pkYi0
 | `trace` | object | No | Observability and tracing metadata forwarded to configured Broadcast destinations. Named fields (`trace_id`, `trace_name`, `span_name`, `generation_name`, `parent_span_id`) are optional strings; custom keys may hold other JSON value types |
 
 When `voice` is omitted, OpenRouter only forwards the request to providers whose adapter supports a provider-side default voice. For other providers, the request is rejected with a validation error.
+
+### Supported Languages
+
+Language support depends on the model, and for some models on the voice. TTS requests have no top-level `language` field. Each model picks the language in one of three ways:
+
+* **From the text:** the model detects the language of `input`. Write the text in the language you want spoken.
+* **From the voice:** each voice speaks one language or locale, often shown in its ID (for example `de-DE-Klaus:MAI-Voice-2`, `aura-2-agathe-fr`, or `fr_marie_neutral`). Pick a voice for the language you want.
+* **From a provider option:** pass the language in [`provider.options`](#provider-specific-options) under the provider's own field name. Without it, the provider detects the language or uses the voice's language.
+
+The table lists the languages each provider publishes for each model. Providers update these lists, so the linked documentation is the source of truth.
+
+| Model | Languages | How the language is chosen |
+| - | - | - |
+| `elevenlabs/eleven-v4`, `elevenlabs/eleven-v4-turbo` | 90+, including Hindi and Slovenian ([list](https://elevenlabs.io/docs/overview/models#supported-languages)) | Detected from the text, or `provider.options.elevenlabs.language_code` (ISO 639-1) |
+| `elevenlabs/eleven-v3`, `elevenlabs/eleven-v3-conversational` | 70+, including Hindi and Slovenian ([list](https://elevenlabs.io/docs/overview/models#supported-languages-2)) | Detected from the text, or `provider.options.elevenlabs.language_code` |
+| `elevenlabs/eleven-multilingual-v2` | 29 ([list](https://elevenlabs.io/docs/overview/models#multilingual-v2)) | Detected from the text. `language_code` is accepted but ignored |
+| `elevenlabs/eleven-flash-v2.5`, `elevenlabs/eleven-turbo-v2.5` | 32: the Multilingual v2 languages plus Hungarian, Norwegian, and Vietnamese | Detected from the text, or `provider.options.elevenlabs.language_code` |
+| `elevenlabs/eleven-flash-v2`, `elevenlabs/eleven-turbo-v2` | English | Not applicable |
+| `google/gemini-3.8-flash-tts` | 130+, including Hindi and Slovenian ([list](https://ai.google.dev/gemini-api/docs/speech-generation#languages)) | Detected from the text |
+| `google/gemini-3.8-flash-lite-tts` | 100+, including Hindi ([list](https://ai.google.dev/gemini-api/docs/speech-generation#languages)) | Detected from the text |
+| `google/gemini-2.5-flash-tts`, `google/gemini-2.5-pro-tts`, `google/gemini-3.1-flash-tts-preview` | 24 generally available locales, including Hindi, plus 60+ preview locales, including Slovenian ([list](https://docs.cloud.google.com/text-to-speech/docs/gemini-tts)) | Detected from the text |
+| `microsoft/mai-voice-2.1`, `microsoft/mai-voice-2.1-flash` | 23: Chinese, Czech, Danish, Dutch, English, Finnish, French, German, Hindi, Hungarian, Indonesian, Italian, Korean, Norwegian Bokmål, Polish, Portuguese, Romanian, Russian, Spanish, Swedish, Thai, Turkish, Vietnamese | The voice's locale prefix |
+| `microsoft/mai-voice-2`, `microsoft/mai-voice-2-flash` | English (US), French (France), German, Spanish (Mexico) through the listed voices | The voice's locale prefix |
+| `x-ai/grok-voice-tts-1.0` | 20, including Hindi ([list](https://docs.x.ai/developers/model-capabilities/audio/text-to-speech#supported-languages)). Every voice speaks every language | Detected from the text, or `provider.options.xai.language` (BCP 47 or `auto`) |
+| `speechify/simba-3.5` | 48 ([list](https://docs.speechify.ai/docs/language-support)). Every voice speaks every language | `provider.options.speechify.language` (BCP 47). Without it, the voice's locale applies |
+| `heygen/heygen-voice-1`, `heygen/heygen-voice-1-turbo` | 39, including Hindi and Slovenian | Detected from the text, or `provider.options.heygen.language`. With `input_references`, the same option also sets the recording's language for the temporary voice; without it, HeyGen detects the recording's language |
+| `assemblyai/assemblyai-tts-1` | English, French, German, Italian, Portuguese, Spanish | The voice, or `provider.options.assemblyai.language`. Without either, English |
+| `mistralai/voxtral-mini-tts-3-0` | 35, with preset voices in 22, including Hindi ([list](https://docs.mistral.ai/studio/audio/specs-and-limits/languages)) | The voice. For languages without a preset voice, create a cloned voice with Mistral first and pass its ID in `voice`; Voxtral endpoints don't accept `input_references` |
+| `mistralai/voxtral-mini-tts-2603` | English (US and UK) and French through the listed voices | The voice's prefix (`en_`, `gb_`, `fr_`) |
+| `fish-audio/s2.1-pro`, `fish-audio/s2-pro` | 83 for S2.1 Pro, 80+ for S2 Pro ([list](https://docs.fish.audio/developer-guide/models-pricing/models-overview#supported-languages)) | Detected from the text |
+| `fish-audio/s1` | 13: Arabic, Chinese, Dutch, English, French, German, Italian, Japanese, Korean, Polish, Portuguese, Russian, Spanish | Detected from the text |
+| `deepgram/aura-2` | Dutch, English, French, German, Italian, Japanese, Spanish | The voice's suffix (for example `-en`, `-fr`) |
+| `deepgram/flux-tts` | English | Not applicable |
+| `hexgrad/kokoro-82m` | English (US and UK), Chinese, French, Hindi, Italian, Japanese, Portuguese (Brazil), Spanish | The voice's first letter: `a` US English, `b` UK English, `e` Spanish, `f` French, `h` Hindi, `i` Italian, `j` Japanese, `p` Portuguese, `z` Chinese |
+| `qwen/qwen3-tts-1.7b` | 10: Chinese, English, French, German, Italian, Japanese, Korean, Portuguese, Russian, Spanish | Detected from the text |
+| `sesame/csm-1b`, `canopylabs/orpheus-3b-0.1-ft` | English | Not applicable |
+
+`bytedance-seed/seed-tts-3-0`, `bytedance-seed/seed-audio-1-0`, `fish-audio/drama-3`, `qwen/qwen-audio-3.0-tts-flash`, and `qwen/qwen-audio-3.0-tts-plus` don't have a per-language list published by their providers. Test them with a short request in your target language before relying on them.
 
 ### Multi-Speaker Input
 
@@ -597,9 +636,11 @@ By default (`output_delivery` omitted or set to `stream`), the TTS endpoint retu
 
 Set `output_delivery` to `url` to store the generated audio and receive a JSON response with a signed download URL instead of raw audio bytes. `response_format` still selects the audio codec (`mp3`, `pcm`, or `wav`).
 
-URLs expire after 24 hours, with the expiry timestamp reported in `expires_at`. Treat the URL as a bearer link: anyone holding it can download the audio until it expires, and the stored copy is deleted within the following day. When zero-data-retention applies (account settings, guardrails, `provider.zdr: true`, or a ZDR endpoint), OpenRouter does not store the audio and falls back to streaming raw audio bytes, so check the response `Content-Type` header if your requests may use ZDR.
+URLs expire after 24 hours, with the expiry timestamp reported in `expires_at`. Treat the URL as a bearer link: anyone holding it can download the audio until it expires, and the stored copy is deleted within the following day. When zero-data-retention applies (account settings, guardrails, `provider.zdr: true`, or a ZDR endpoint) or the request has no workspace, OpenRouter does not store the audio and falls back to streaming raw audio bytes (see [Signed URLs for Generated Media](../../features/zdr.md#signed-urls-for-generated-media)), so check the response `Content-Type` header before parsing the body as JSON. If OpenRouter can't store the audio or create the signed URL, audio up to 10 MiB (10,485,760 bytes) comes back as raw bytes instead; larger audio returns a 502 error.
 
 ```typescript title="TypeScript (fetch)" lines theme={null}
+import fs from 'fs';
+
 const response = await fetch('https://openrouter.ai/api/v1/audio/speech', {
   method: 'POST',
   headers: {
@@ -620,8 +661,14 @@ if (!response.ok) {
   throw new Error(`TTS error ${response.status}: ${JSON.stringify(err)}`);
 }
 
-const result = await response.json();
-console.log('Audio URL:', result.url, 'expires at:', result.expires_at);
+if (response.headers.get('content-type')?.startsWith('application/json')) {
+  const result = await response.json();
+  console.log('Audio URL:', result.url, 'expires at:', result.expires_at);
+} else {
+  // No URL was stored (zero-data-retention or no workspace): the body is the audio itself
+  const buffer = Buffer.from(await response.arrayBuffer());
+  await fs.promises.writeFile('output.mp3', buffer);
+}
 ```
 
 ```python title="Python" lines theme={null}
@@ -643,8 +690,13 @@ response = requests.post(
 )
 response.raise_for_status()
 
-result = response.json()
-print("Audio URL:", result["url"], "expires at:", result["expires_at"])
+if response.headers.get("Content-Type", "").startswith("application/json"):
+  result = response.json()
+  print("Audio URL:", result["url"], "expires at:", result["expires_at"])
+else:
+  # No URL was stored (zero-data-retention or no workspace): the body is the audio itself
+  with open("output.mp3", "wb") as f:
+    f.write(response.content)
 ```
 
 ```bash title="cURL" lines theme={null}

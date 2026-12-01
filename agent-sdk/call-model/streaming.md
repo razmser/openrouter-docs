@@ -1806,6 +1806,13 @@ event: delta
 data: {"delta":" pour"}
 
 event: delta
+data: {"delta":" like"}
+
+event: delta
+data: {"delta":" rain"}
+
+event: done
+data: {"done":true}
 ```
 
 ## Next Steps

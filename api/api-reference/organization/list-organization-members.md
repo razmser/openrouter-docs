@@ -177,6 +177,7 @@ paths:
               example:
                 data:
                   - email: jane.doe@example.com
+                    external_id: scim_usr_3J9P6a5UiLQcpRMGx4bdOVrKceF
                     first_name: Jane
                     id: user_2dHFtVWx2n56w6HkM0000000000
                     last_name: Doe
@@ -192,6 +193,23 @@ paths:
                           description: Email address of the member
                           example: jane.doe@example.com
                           type: string
+                        external_id:
+                          description: >-
+                            The member's SCIM user ID, which your identity
+                            provider stores for their OpenRouter account (Okta
+                            shows it as External ID); not the SCIM `externalId`
+                            attribute. Set when your organization's SCIM
+                            directory provisions, updates or syncs the member.
+                            Null when this organization's directory did not
+                            provision the member (for example, they were
+                            invited, signed up directly, or provisioned by
+                            another organization's directory) or has not synced
+                            them yet. Members can keep their last synced value
+                            after the directory is removed.
+                          example: scim_usr_3J9P6a5UiLQcpRMGx4bdOVrKceF
+                          type:
+                            - string
+                            - 'null'
                         first_name:
                           description: First name of the member
                           example: Jane
@@ -228,6 +246,7 @@ paths:
                         - last_name
                         - email
                         - role
+                        - external_id
                       type: object
                     type: array
                   total_count:
