@@ -6,7 +6,7 @@
 
 > Submit a batch, get notified when it finishes, read the results, and clean up
 
-This guide submits a batch, waits for it with a webhook or by polling, reads the results, and deletes the batch. For what batch is and when to use it, see the [Batch API overview](guides/features/batch-api.md).
+This guide submits a batch, waits for it with a webhook or by polling, reads the results, cancels a running batch, and deletes the batch. For what batch is and when to use it, see the [Batch API overview](guides/features/batch-api.md).
 
 Before you start, you need:
 
@@ -346,7 +346,7 @@ OpenRouter sends one `POST` when the batch reaches a final status:
 | `batch.completed` | The batch finished. Some requests in it can still have errors. |
 | `batch.failed` | A check failed, or the provider rejected the batch. |
 | `batch.expired` | The provider did not finish before `expires_at`. |
-| `batch.cancelled` | The provider cancelled the batch. |
+| `batch.cancelled` | The provider cancelled the batch, after [your cancel request](#cancel-the-batch) or a cancel made in the provider's own console. |
 
 ```json title="Webhook body" lines theme={null}
 {
@@ -558,7 +558,7 @@ func main() {
 }
 ```
 
-Batches are listed newest first. Every API key in a workspace sees the same batches, including batches submitted with other keys. The exception is a key created by a member who is limited to their own activity in that workspace, or by someone who has since left the organization: that key lists, retrieves, and deletes only the batches attributed to its creator, and other batches in the workspace return `404`. If you pass one of those other batches as `after`, the list returns `400`; start again from the first page.
+Batches are listed newest first. Every API key in a workspace sees the same batches, including batches submitted with other keys. The exception is a key created by a member who is limited to their own activity in that workspace, or by someone who has since left the organization: that key lists, retrieves, cancels, and deletes only the batches attributed to its creator, and other batches in the workspace return `404`. A key whose creator is still in the organization but no longer in the workspace also cancels only its creator's batches. A key whose creator has left the organization can be refused every submit, cancel, and delete with `403`, its creator's batches included. If you pass one of those other batches as `after`, the list returns `400`; start again from the first page.
 
 > [!NOTE]
 >
@@ -568,13 +568,16 @@ Batches are listed newest first. Every API key in a workspace sees the same batc
 
 ## Read the results
 
-When the status is `completed`, `GET /api/v1/batches/{id}` includes `results` inline with one entry per request. For large outputs or batches submitted with a caller-owned `input` file or table, [paginate results](#paginating-large-batch-results) with `GET /api/v1/batches/{id}/results` instead of downloading the full inline array. Each entry has either a `response` or an `error`. Results are not in input order, so match them on `custom_id`.
+When the status is `completed`, `GET /api/v1/batches/{id}` includes `results` inline with one entry per request. A `cancelled` batch can also have `results`. See [Cancel the batch](#cancel-the-batch). For large outputs or batches submitted with a caller-owned `input` file or table, [paginate results](#paginating-large-batch-results) with `GET /api/v1/batches/{id}/results` instead of downloading the full inline array. Each entry has either a `response` or an `error`. Results are not in input order, so match them on `custom_id`.
 
 For smaller inline batches, read `batch.results` directly from `GET /api/v1/batches/{id}`:
 
 ```typescript title="Read the results" lines theme={null}
 const batch = await waitForBatch(batchId);
-if (batch.status !== 'completed') {
+// A cancelled batch has results when the provider kept the requests that finished.
+const isReadable =
+  batch.status === 'completed' || (batch.status === 'cancelled' && batch.results !== null);
+if (!isReadable) {
   throw new Error(batch.error?.message ?? `Batch ended as ${batch.status}`);
 }
 
@@ -599,6 +602,11 @@ for (const result of batch.results) {
     continue;
   }
   save(result.custom_id, text);
+}
+// A cancelled batch can have no entry for a request. Retry those too.
+const returned = new Set(batch.results.map((result: { custom_id: string }) => result.custom_id));
+for (const review of reviews) {
+  if (!returned.has(review.id)) retry.push(review.id);
 }
 console.log(`Cost $${batch.usage.cost}. ${retry.length} requests to retry.`);
 ```
@@ -893,9 +901,95 @@ To list many batches (including in-flight batches), `GET /api/v1/batches` uses I
 
 ***
 
+## Cancel the batch
+
+> [!NOTE]
+>
+> OpenRouter enables cancellation one organization at a time. Organizations without access receive `403`. Other account and workspace rules can also return `403`, so read `error.message` for the reason. If your organization has access and a request still returns `403` for the rollout check, OpenRouter could not confirm the rollout list. OpenRouter sent nothing to the provider, so send the request again after a few seconds.
+
+Send `POST /api/v1/batches/{id}/cancel` with no request body to stop a running batch. OpenRouter supports cancellation on OpenAI and on Google Vertex batches that run as a Vertex batch job. Use the ID of a running OpenAI batch or Google Vertex batch job, because the Anthropic batch created earlier in this guide returns `409`.
+
+```shell title="Shell" lines theme={null}
+curl -X POST https://openrouter.ai/api/v1/batches/batch_123/cancel \
+  -H "Authorization: Bearer $OPENROUTER_API_KEY"
+```
+
+```typescript title="TypeScript (fetch)" lines theme={null}
+const response = await fetch(`https://openrouter.ai/api/v1/batches/${batchId}/cancel`, {
+  method: 'POST',
+  headers: {
+    Authorization: `Bearer ${process.env.OPENROUTER_API_KEY}`,
+  },
+});
+
+if (!response.ok) {
+  throw new Error((await response.json()).error.message);
+}
+const batch = await response.json();
+```
+
+```python title="Python" lines theme={null}
+import os
+import requests
+
+response = requests.post(
+    f"https://openrouter.ai/api/v1/batches/{batch_id}/cancel",
+    headers={"Authorization": f"Bearer {os.environ['OPENROUTER_API_KEY']}"},
+)
+if not response.ok:
+    raise RuntimeError(response.json()["error"]["message"])
+batch = response.json()
+```
+
+### What happens after you send a cancel request
+
+A `200` response returns the batch in its current status. It means the provider accepted the request, or the batch already ended at the provider. OpenRouter updates the status only after the provider confirms the final state.
+
+* **Status stays `in_progress` until confirmation.**
+  * OpenAI can take up to 10 minutes to finish cancelling a batch.
+  * Repeating the cancel call while the batch is `in_progress` is safe and returns the current batch.
+  * Once the batch reaches a final status, a repeat call returns `409`.
+* **Wait for any final status.**
+  * Keep [polling](#option-b-poll) or wait for the [webhook](#option-a-wait-with-a-webhook).
+  * Stop on `completed`, `failed`, `expired`, or `cancelled`.
+  * If the provider finished the batch before it processed your cancel request, the batch ends as `completed` with normal results.
+
+### Results and billing on a cancelled batch
+
+What a `cancelled` batch returns and bills depends on the provider.
+
+* **OpenAI.**
+  * Finished requests stay in `results` when OpenAI returns them, and you read them the same way as a `completed` batch.
+  * OpenRouter charges the batch price for finished requests. With BYOK, OpenAI charges your OpenAI account and OpenRouter charges its BYOK fee when that fee applies.
+  * Requests that did not run have no charge and count in `request_counts.failed`.
+  * Requests that OpenAI lists in its error file appear in `results` with `error.type` set to `batch_cancelled`.
+  * Other unrun requests have no entry in `results`, so compare `results` against the `custom_id` values you submitted. A missing entry does not prove a request never ran, because OpenAI can omit a finished request.
+  * If OpenAI returns no output or error files, `results` is `null`. If no request finished and OpenAI returns an error file, `results` holds only the `batch_cancelled` entries.
+* **Google Vertex and every other provider.**
+  * OpenRouter returns no results (`results` is `null`), including for requests that finished before the cancellation.
+  * The provider still charges for requests that finished. With BYOK, that charge goes to your provider account.
+  * Requests that did not run have no charge.
+  * If the batch wrote output to your own Cloud Storage bucket or BigQuery table, `GET /api/v1/batches/{id}` can still return `output.uri` so you can read the rows the provider wrote there.
+
+### When cancel returns an error
+
+| Status | Cause | What to do |
+| - | - | - |
+| `403` | Cancellation is not enabled for your organization, the rollout list could not be confirmed, or the key cannot cancel this batch. | Read `error.message`. If your organization has access and the error names the rollout check, retry after a few seconds. |
+| `404` | The batch does not exist, was deleted, or is not visible to this key. | Check the batch ID and API key. |
+| `409` | The batch already ended (`completed`, `failed`, `expired`, or `cancelled`). | Read the batch for its final status. A batch the provider just completed can read `finalizing` briefly while results prepare, so keep polling and do not cancel again. |
+| `409` | The batch is still `validating` and has not reached the provider yet. | Retry once the status is `in_progress`. OpenRouter does not save the first cancel request. |
+| `409` | The provider has no cancel API, or the Vertex batch does not run as a Vertex batch job. | Wait for the batch to finish. |
+| `409` | The batch ran on a disabled BYOK provider key. | Enable the key again and retry, or cancel in the provider's console. |
+| `409` | The batch ran on a deleted BYOK provider key. | Cancel in the provider's console. OpenRouter can no longer use a deleted key. |
+| `502` | The upstream provider cancel call failed. | Retry the request. |
+| `503` | OpenRouter could not check caller cancel access. OpenRouter sent nothing to the provider. | Retry the request. |
+
+***
+
 ## Delete the batch
 
-To remove the stored requests and results sooner, delete the batch after you save the results. You can only delete a finished batch. A batch that is still running returns `409`. There is no cancel endpoint yet.
+To remove the stored requests and results sooner, delete the batch after you save the results. You can only delete a finished batch. A batch that is still running returns `409`. [Cancel it](#cancel-the-batch) first if you do not want to wait.
 
 ```shell title="Shell" lines theme={null}
 curl -X DELETE https://openrouter.ai/api/v1/batches/batch_123 \
@@ -1094,16 +1188,38 @@ A model covered by an exclusive key (`is_exclusive`) runs only on a covering exc
 >
 > The same field takes a BigQuery table: `"input": { "uri": "bq://your-project.your_dataset.your_table" }`. The URI names one table by project, dataset, and table: no wildcard. The same account enablement, the same three endpoints (chat completions, responses, and messages), and the same account-level limits apply as for an input file. The project ID, dataset ID, and table ID can hold only the characters Google documents for unquoted names: a table name with other Unicode characters is refused. These rules replace the file rules above:
 >
-> * The table is in Vertex's own Gemini batch table format (a `request` column per row), with a `custom_id` column that is unique per row.
+> * The table has a `request` column, in Vertex's own Gemini batch table format (one request per row), and a `custom_id` column. Every row has its own non-empty `custom_id`. The example after this list shows how to add one.
+> * The table has no column named `response` or `status`. Google reserves both for the output table.
+> * OpenRouter checks the column names before the job is created, not the rows. A table with no `request` or `custom_id` column, or with a `response` or `status` column, ends the batch `failed` without creating a Vertex job, and `error.message` names the column.
 > * The table's dataset is in the region the batch job runs in, and is not a multi-region dataset. Google requires this for a table job. When the dataset is in a different single region, the batch ends `failed` without creating a Vertex job. Other mismatches fail in Vertex.
 > * The service account of your provider key can read the table's metadata (`bigquery.tables.get`). OpenRouter uses it to check, before the job is created, that the table exists and that the row count BigQuery reports for it is within Google's limit on requests in one batch job (200,000 rows when this page was written). A table that is missing, unreadable, or reports more rows than the limit ends the batch `failed` without creating a Vertex job. BigQuery does not report a count for every table type and does not count rows still in the streaming buffer, so Vertex's own limit still applies.
 > * Vertex writes the output to a new table named `openrouter_<batch id>` in the same project and dataset as the input table, with the dashes of the batch ID written as underscores. You do not name the output table, and each batch gets its own. The identity Vertex runs the job as must be able to create that table and write to it, and the service account of your provider key must be able to read it. That service account also needs `bigquery.tables.get` on the dataset, because OpenRouter looks up the output table name before the job is created. If a table with that name already exists, the batch ends `failed` without creating a Vertex job.
 > * The table stays unchanged and readable until the batch ends. OpenRouter checks only its metadata and passes the URI on, so Vertex reads whatever rows the table holds when the job starts.
 > * OpenRouter does not delete the output table.
 >
+> **Match each answer to its row with `custom_id`**
+>
+> Vertex does not return answers in input order, and a BigQuery table has no row order. `custom_id` is the link between a row you send and the answer you read. Vertex copies the column to the output table, and each row of [`/results`](#paginating-large-batch-results) carries the `custom_id` of the row it answers.
+>
+> You do not need a new ID. Alias a column you already have as `custom_id` when you build the input table. Use a `STRING` column that holds a different, non-empty value on every row. Cast a key of another type: `CAST(product_id AS STRING) AS custom_id`.
+>
+> ```sql title="Build the input table" theme={null}
+> CREATE TABLE `your-project.your_dataset.batch_input_20260115` AS
+> SELECT
+>   product_id AS custom_id,
+>   request
+> FROM `your-project.your_dataset.product_requests`;
+> ```
+>
+> Submit `bq://your-project.your_dataset.batch_input_20260115` as the `input`. Give each batch its own table, because Vertex reads the table when the job starts. When the batch completes, the row of `/results` with `"custom_id": "prod_8f3k2"` is the answer for that product.
+>
+> OpenRouter does not check the values. In `/results`, a row whose `custom_id` is null, empty, or a nested value such as a `STRUCT` is named by its position in the output, not in your table. When rows share a `custom_id`, one answer keeps it and the others get a suffix, and you cannot tell which row each answer belongs to.
+>
+> If no column is unique, `GENERATE_UUID() AS custom_id` gives each row its own ID. Keep the generated ID next to your source columns, in the input table or in a table of your own, so that each ID leads back to a row.
+>
 > No batch has been run against a real BigQuery table yet, so the permissions above are what the code needs, not a tested setup. The same holds for what this section says about billing and the output location of a table batch.
 >
-> When the Vertex job ends, OpenRouter reads the job output with your provider key, stores a copy, and bills from that copy. For an input table, the output it reads is the output table, one page of rows at a time. Once the copy is recorded, OpenRouter does not read your bucket or your table again for this batch. If an attempt fails before then, the next attempt reads the output again. OpenRouter keeps the copy for 30 days as the record of what it billed. Vertex writes each request back on its output line, so the copy of an output file holds your requests as well as the answers. The copy of an output table holds each row's `custom_id`, `response`, and `status`, and no other column. Each output line or table row is billed once, from the token counts in its own `usageMetadata`, with the same BYOK fee as any other BYOK batch:
+> When Vertex completes the job, OpenRouter reads the job output with your provider key, stores a copy, and bills from that copy. A job that ends `failed`, `cancelled`, or `expired` is different: OpenRouter does not read or bill the rows Vertex exported before it ended, though Google can still charge your account for them. Read those rows from your own bucket or table: see [Cancel the batch](#cancel-the-batch) and the `output` notes below. One case is an exception. When the Vertex job can no longer be found at Google, OpenRouter still looks in the Cloud Storage output folder for rows the job wrote. If it finds rows it can bill, the batch ends `completed`. If it finds only failed rows, the batch ends `failed`, and `GET /api/v1/batches/{id}/results` still returns those rows even though the batch has no `output.uri`. Check `/results` for a `failed` batch too. This recovery does not read an output table. If the batch had an input table, `/results` can be empty and the batch can have no `output.uri` while the table `openrouter_<batch id>` holds finished rows, so check that table before you submit the batch again. Check it as well when the batch does not end and `/results` keeps returning `409`: a batch with an input table can run without the Cloud Storage bucket, and when OpenRouter cannot look in that bucket it tries again instead of ending the batch. For an input table, the output it reads is the output table, one page of rows at a time. Once the batch reaches a final status, OpenRouter does not read your bucket or your table again for this batch. If an attempt fails before then, the next attempt can read the output again, so keep the output readable until the batch ends. OpenRouter keeps the copy for 30 days as the record of what it billed. Vertex writes each request back on its output line, so the copy of an output file holds your requests as well as the answers. The copy of an output table holds each row's `custom_id`, `response`, and `status`, and no other column. Each output line or table row is billed once, from the token counts in its own `usageMetadata`, with the same BYOK fee as any other BYOK batch:
 >
 > * A line or row with a complete answer is billed whether or not it has a `custom_id`. Lines or rows that repeat a `custom_id` are each billed.
 > * A line or row is not billed when it carries a Vertex error, is not valid JSON, has no `usageMetadata`, or has no finish reason. A line that Vertex blocked, at the prompt or with a finish reason such as `SAFETY` or `RECITATION`, is not billed either, even when it reports token counts.
@@ -1177,7 +1293,8 @@ A model covered by an exclusive key (`is_exclusive`) runs only on a covering exc
 | `402` | On submit, the estimated cost is more than your balance. On `GET /api/v1/batches/{id}` or `/results` (when payment gating is enforced), the finalized cost exceeds your balance and results are withheld. | Add credits (or split the batch on submit). Finalized batches are not re-run. |
 | `403` | `input` was sent, and input files are not enabled for your account. | Send `requests`. |
 | `404` | No provider in `provider.only`, your account's allowlist, or your guardrails serves the model in batch mode, or every batch endpoint for the model requires your own [provider key](guides/overview/auth/byok.md) and no eligible key is configured (the error names those providers). | Change `provider.only`, your provider settings, or the guardrail on your key; add a provider key; or pick a model with a platform-billed batch endpoint. |
-| `409` | You called `DELETE` or `GET /api/v1/batches/{id}/results` while the batch is still running, finalizing, or settling, or you called `DELETE` on a finished BYOK batch whose original provider key was disabled or deleted. | For in-progress batches, wait until it finishes and retry. For `DELETE` on a finished BYOK batch, follow `error.message`: re-enable a disabled original provider key and retry (a deleted key prevents upstream cleanup). |
+| `403` | The request is not allowed for your account or workspace. On a cancel, the usual reason is that cancellation is not enabled for your organization. | Read `error.message` for the reason. If cancellation is not enabled, wait for the batch to finish. If `error.message` says cancellation is not enabled and it is enabled for your organization, the refusal is temporary: retry after a few seconds. A `403` with another reason does not change on a retry. |
+| `409` | You called `DELETE` or `GET /api/v1/batches/{id}/results` while the batch is still running, finalizing, or settling, you called `DELETE` on a finished BYOK batch whose original provider key was disabled or deleted, or you tried to [cancel a batch that cannot be cancelled](#cancel-the-batch). | For in-progress batches, wait until it finishes and retry. For `DELETE` on a finished BYOK batch, follow `error.message`: re-enable a disabled original provider key and retry (a deleted key prevents upstream cleanup). For a cancel, read `error.message`. |
 | `410` | The OpenRouter results artifact expired after 30 days. | OpenRouter-stored results cannot be recovered. For caller-owned Vertex input batches, read `output.uri` from `GET /api/v1/batches/{id}` if your GCS or BigQuery storage retained it. |
 | `413` | On submit, the batch exceeds the [per-batch limit](guides/features/batch-api.md#limits) or 200 MB. On `/results`, a single result row exceeds the 4 MiB row-byte budget. | Split the batch or use file URLs on submit; for an oversized result row, read via `GET /api/v1/batches/{id}` or `output.uri`. |
 | `422` | The model targets the `:online` variant, or the batch uses a feature batch rejects at submit. | Remove it, or use the sync API. |

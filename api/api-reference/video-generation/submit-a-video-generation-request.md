@@ -39,8 +39,8 @@ tags:
   - description: BYOK endpoints
     name: BYOK
   - description: >-
-      Submit, list, poll, and delete asynchronous batches of inference requests.
-      See https://openrouter.ai/docs/batch-quickstart.
+      Submit, list, poll, cancel, and delete asynchronous batches of inference
+      requests. See https://openrouter.ai/docs/batch-quickstart.
     name: Batch
   - description: Benchmarks endpoints
     name: Benchmarks
@@ -164,7 +164,7 @@ paths:
               example:
                 generation_id: gen-xyz789
                 id: job-abc123
-                polling_url: /api/v1/videos/job-abc123
+                polling_url: https://eu.openrouter.ai/api/v1/videos/job-abc123
                 status: pending
               schema:
                 $ref: '#/components/schemas/VideoGenerationResponse'
@@ -530,7 +530,8 @@ components:
       example:
         generation_id: gen-vid-1789480874-Ab3dEf9hIjKlMnOpQrSt
         id: gen-vid-1789480874-Ab3dEf9hIjKlMnOpQrSt
-        polling_url: /api/v1/videos/gen-vid-1789480874-Ab3dEf9hIjKlMnOpQrSt
+        polling_url: >-
+          https://eu.openrouter.ai/api/v1/videos/gen-vid-1789480874-Ab3dEf9hIjKlMnOpQrSt
         status: pending
         status_detail: queued_at_provider
       properties:
@@ -553,6 +554,9 @@ components:
             generation.
           type: string
         polling_url:
+          description: >-
+            Absolute URL on the job’s OpenRouter regional host. Use it as
+            returned to poll the job with your API key.
           type: string
         progress:
           description: >-
@@ -589,9 +593,9 @@ components:
           type: string
         unsigned_urls:
           description: >-
-            OpenRouter content URLs for each output. They need your API key in
-            the `Authorization` header and keep working for as long as the
-            output is available.
+            Absolute URLs on the job’s OpenRouter regional host, one per output.
+            Use the selected URL as returned with your API key in the
+            `Authorization` header. It works while the output is available.
           items:
             type: string
           type: array
@@ -883,6 +887,7 @@ components:
         - BaseTen
         - BytePlus
         - Black Forest Labs
+        - Celeris
         - Cerebras
         - Chutes
         - Cirrascale
@@ -922,6 +927,7 @@ components:
         - Inferact vLLM
         - Inflection
         - KT
+        - LangChain
         - Liquid
         - Makora
         - Mara
@@ -1069,6 +1075,9 @@ components:
           additionalProperties: {}
           type: object
         byteplus:
+          additionalProperties: {}
+          type: object
+        celeris:
           additionalProperties: {}
           type: object
         centml:
@@ -1222,6 +1231,9 @@ components:
           additionalProperties: {}
           type: object
         lambda:
+          additionalProperties: {}
+          type: object
+        langchain:
           additionalProperties: {}
           type: object
         lepton:

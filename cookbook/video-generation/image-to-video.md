@@ -105,6 +105,8 @@ For first-frame and last-frame control, look for `supported_frame_images` contai
 
 ## Step 2: Submit the image-to-video job
 
+Set `OPENROUTER_API_ORIGIN` to `https://eu.openrouter.ai` or `https://us.openrouter.ai` for regional routing. Leave it unset to use `https://openrouter.ai`.
+
 Build the video request with `frame_images` when the image should anchor an exact frame. This example uses a first frame. Put the same request shape in whatever server route, queue, or worker owns video generation in your app. Validate `duration`, `resolution`, and `aspect_ratio` against the selected model's supported fields from the [video models API](../../api/api-reference/video-generation/list-all-video-generation-models.md) before submitting. Unsupported values return a 400 with the supported values.
 
 ```js expandable lines theme={null}
@@ -119,8 +121,14 @@ if (!firstFrameUrl) {
   throw new Error("Set FIRST_FRAME_URL to a directly downloadable image URL.");
 }
 
-const response = await fetch("https://openrouter.ai/api/v1/videos", {
+const apiOrigin = process.env.OPENROUTER_API_ORIGIN || "https://openrouter.ai";
+if (!["https://openrouter.ai", "https://eu.openrouter.ai", "https://us.openrouter.ai"].includes(apiOrigin)) {
+  throw new Error("Invalid OpenRouter API origin.");
+}
+
+const response = await fetch(`${apiOrigin}/api/v1/videos`, {
   method: "POST",
+  redirect: "error",
   headers: {
     Authorization: `Bearer ${apiKey}`,
     "Content-Type": "application/json",
@@ -191,6 +199,20 @@ const frameImages = [
 ];
 ```
 
+```bash title="cURL" lines theme={null}
+if [ -z "$LAST_FRAME_URL" ]; then
+  echo "Set LAST_FRAME_URL to a directly downloadable image URL." >&2
+  exit 1
+fi
+
+# Before submitting, confirm this URL returns 200 with an image content type:
+# curl -I "$LAST_FRAME_URL"
+FRAME_IMAGES=$(jq -n --arg first "$FIRST_FRAME_URL" --arg last "$LAST_FRAME_URL" '[
+  {type: "image_url", image_url: {url: $first}, frame_type: "first_frame"},
+  {type: "image_url", image_url: {url: $last}, frame_type: "last_frame"}
+]')
+```
+
 Then set `frame_images` in the request body to `frameImages`.
 
 Request shape for the optional last-frame path:
@@ -214,12 +236,22 @@ This is useful when you want the video to move from a known starting composition
 
 ## Step 4: Poll and download
 
-After submission, poll from a server route, worker, or job runner instead of the browser. Poll with a limit, stop on terminal failure, then download the completed video.
+After submission, poll the returned `polling_url` from a server route, worker, or job runner. Poll with a limit, stop on terminal failure, then download the selected `unsigned_urls` entry as returned. Both requests use your API key on the configured OpenRouter origin only. If you use a signed link from `urls` instead, follow its redirect without sending your API key.
 
 Example polling and download helper:
 
 ```js expandable lines theme={null}
 import { writeFile } from "node:fs/promises";
+
+function openrouterGet(link) {
+  if (!link?.startsWith(`${apiOrigin}/api/v1/videos/`)) {
+    throw new Error(`Expected a video URL on ${apiOrigin}.`);
+  }
+  return fetch(link, {
+    headers: { Authorization: `Bearer ${apiKey}` },
+    redirect: "error",
+  });
+}
 
 async function waitForVideo(job) {
   let current = job;
@@ -239,16 +271,7 @@ async function waitForVideo(job) {
 
     await new Promise((resolve) => setTimeout(resolve, 30_000));
 
-    if (!current.polling_url) {
-      throw new Error("Video job did not include a polling_url.");
-    }
-
-    const pollingUrl = new URL(current.polling_url, "https://openrouter.ai");
-    const response = await fetch(pollingUrl, {
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-      },
-    });
+    const response = await openrouterGet(job.polling_url);
 
     if (!response.ok) {
       throw new Error(await response.text());
@@ -260,16 +283,8 @@ async function waitForVideo(job) {
   throw new Error("Video generation did not complete after 60 attempts.");
 }
 
-async function downloadVideo(job) {
-  const videoUrl =
-    job.unsigned_urls?.[0] ??
-    `https://openrouter.ai/api/v1/videos/${job.id}/content?index=0`;
-
-  const response = await fetch(videoUrl, {
-    headers: videoUrl.startsWith("https://openrouter.ai/api/")
-      ? { Authorization: `Bearer ${apiKey}` }
-      : undefined,
-  });
+async function downloadVideo(job, outputIndex = 0) {
+  const response = await openrouterGet(job.unsigned_urls?.[outputIndex]);
 
   if (!response.ok) {
     throw new Error(await response.text());

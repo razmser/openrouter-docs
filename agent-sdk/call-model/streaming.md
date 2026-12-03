@@ -142,9 +142,16 @@ Each iteration yields a small chunk of text (typically a few characters or a wor
 For models that support reasoning (like o3 or Claude with thinking), stream the reasoning process:
 
 ```typescript lines theme={null}
-const result = openrouter.callModel({
-  model: 'openai/o3',
+import { OpenRouter, callModel } from '@openrouter/agent';
+
+const openrouter = new OpenRouter({
+  apiKey: process.env.OPENROUTER_API_KEY,
+});
+
+const result = callModel(openrouter, {
+  model: 'anthropic/claude-sonnet-4.5',
   input: 'Solve this step by step: If x + 5 = 12, what is x?',
+  reasoning: { effort: 'medium' },
 });
 
 console.log('Reasoning:');
@@ -155,6 +162,7 @@ for await (const delta of result.getReasoningStream()) {
 console.log('\n\nFinal answer:');
 const text = await result.getText();
 console.log(text);
+
 ```
 
 ```python title="Python" lines theme={null}
@@ -263,6 +271,25 @@ echo
 
 ```
 
+```bash title="cURL" lines theme={null}
+echo "Reasoning:"
+curl -sN https://openrouter.ai/api/v1/responses \
+  -H "Authorization: Bearer $OPENROUTER_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "anthropic/claude-sonnet-4.5",
+    "input": "Solve this step by step: If x + 5 = 12, what is x?",
+    "reasoning": { "effort": "medium" },
+    "stream": true
+  }' | jq -Rrj --unbuffered 'ltrimstr("data: ") | fromjson? |
+    if .type == "response.reasoning_text.delta" then .delta
+    elif .type == "response.output_item.added" and .item.type == "message" then "\n\nFinal answer:\n"
+    elif .type == "response.output_text.delta" then .delta
+    else empty end'
+echo
+
+```
+
 ```text title="Output" theme={null}
 Reasoning:
 
@@ -295,10 +322,23 @@ Answer: x = 7
 Stream complete items as they update. This is the **recommended way** to handle streaming when you need structured access to all output types (messages, tool calls, reasoning, etc.). See [Working with Items](items.md) for the full paradigm explanation.
 
 ```typescript expandable lines theme={null}
+import { OpenRouter, callModel, tool } from '@openrouter/agent';
 import type { StreamableOutputItem } from '@openrouter/agent';
+import { z } from 'zod';
 
-const result = openrouter.callModel({
-  model: '~anthropic/claude-sonnet-latest',
+const openrouter = new OpenRouter({
+  apiKey: process.env.OPENROUTER_API_KEY,
+});
+
+const myTool = tool({
+  name: 'get_weather',
+  description: 'Get the current weather for a location',
+  inputSchema: z.object({ location: z.string() }),
+  execute: async ({ location }) => ({ location, temperature: 72, condition: 'sunny' }),
+});
+
+const result = callModel(openrouter, {
+  model: 'anthropic/claude-sonnet-4.5',
   input: 'Hello!',
   tools: [myTool],
 });
@@ -319,6 +359,7 @@ for await (const item of result.getItemsStream()) {
       break;
   }
 }
+
 ```
 
 ```python title="Python" lines theme={null}
@@ -556,6 +597,64 @@ for scanner.Scan() {
 if err := scanner.Err(); err != nil {
 	panic(err) // the stream ended early: what was printed is incomplete
 }
+```
+
+```python title="Python" lines theme={null}
+import asyncio
+import os
+
+from pydantic import BaseModel
+from openrouter_agent import OpenRouter, call_model, tool
+
+
+class WeatherInput(BaseModel):
+    location: str
+
+
+class WeatherOutput(BaseModel):
+    temperature: int
+    condition: str
+    location: str
+
+
+my_tool = tool(
+    name="get_weather",
+    description="Get the current weather for a location",
+    input_schema=WeatherInput,
+    output_schema=WeatherOutput,
+    execute=lambda params, ctx: WeatherOutput(
+        temperature=72, condition="sunny", location=params.location
+    ),
+)
+
+
+async def main() -> None:
+    client = OpenRouter(api_key=os.environ["OPENROUTER_API_KEY"])
+
+    # Deprecated - use get_items_stream() instead
+    result = call_model(
+        client,
+        {
+            "model": "openai/gpt-5-nano",
+            "input": "Hello!",
+            "tools": [my_tool],
+        },
+    )
+
+    async for message in result.get_new_messages_stream():
+        data = message if isinstance(message, dict) else message.model_dump()
+        if data["type"] == "message":
+            print("Assistant message:", data.get("content"))
+        elif data["type"] == "function_call_output":
+            print("Tool result:", data.get("output"))
+
+
+asyncio.run(main())
+
+```
+
+```text title="Output" theme={null}
+Assistant message: [{'text': 'Hi there! Nice to meet you. How can I help today?\n\nI can:\n- Check the weather for a location (tell me the place, and units if you prefer °C or °F)\n- Answer questions or explain topics\n- Help with writing, planning, brainstorming\n- Translate or summarize\n- Do simple calculations or conversions\n\nIf you want weather, just tell me the location. What would you like to do?', 'type': 'output_text', 'annotations': [], 'logprobs': []}]
 ```
 
 This stream yields:
@@ -830,6 +929,17 @@ for scanner.Scan() {
 		fmt.Println("ID:", event.Item.CallID)
 	}
 }
+```
+
+```bash title="cURL" lines theme={null}
+# WEATHER_TOOL is a function tool definition; calls are reported, not executed
+curl -sN https://openrouter.ai/api/v1/responses \
+  -H "Authorization: Bearer $OPENROUTER_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d "{\"model\":\"openai/gpt-5-nano\",\"input\":\"What is the weather in Paris and Tokyo?\",\"tools\":[$WEATHER_TOOL],\"stream\":true}" |
+  sed -un 's/^data: //p' |
+  jq -rR --unbuffered 'fromjson? | select(.type == "response.output_item.done" and .item.type == "function_call") | .item
+    | "Tool: \(.name)\nArguments: \(.arguments)\nID: \(.call_id)"'
 ```
 
 ### getToolStream()
@@ -1120,6 +1230,23 @@ func main() {
 
 ```
 
+```bash title="cURL" lines theme={null}
+# Read the stream once, then let two consumers process the same events
+events=$(curl -sN https://openrouter.ai/api/v1/responses \
+  -H "Authorization: Bearer $OPENROUTER_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"model":"openai/gpt-5-nano","input":"Write a story.","stream":true}' |
+  sed -n 's/^data: //p')
+
+# Consumer 1: collect text
+echo "Text length: $(printf '%s\n' "$events" | jq -nR '[inputs | fromjson? | select(.type == "response.output_text.delta") | .delta] | add // "" | length')"
+
+# Consumer 2: get full response
+echo "Token usage:"
+printf '%s\n' "$events" | jq -nR 'inputs | fromjson? | select(.type == "response.completed") | .response.usage'
+
+```
+
 ```text title="Output" theme={null}
 Text length: 17648
 Token usage: {
@@ -1283,6 +1410,19 @@ func main() {
 
 	fmt.Println("\nCancelled!")
 }
+
+```
+
+```bash title="cURL" lines theme={null}
+# Stream text and stop after 500 characters; jq exits early, which closes the connection and cancels generation
+curl -sN https://openrouter.ai/api/v1/responses \
+  -H "Authorization: Bearer $OPENROUTER_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"model":"openai/gpt-5-nano","input":"Write a very long essay...","stream":true}' |
+  jq -nrRj --unbuffered 'foreach (inputs | ltrimstr("data: ") | fromjson? | select(.type == "response.output_text.delta") | .delta) as $d (0; . + ($d | length); $d, (if . > 500 then halt else empty end))' || true
+
+echo
+echo "Cancelled!"
 
 ```
 

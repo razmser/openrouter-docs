@@ -162,6 +162,33 @@ EOF
 )
 ```
 
+```bash title="cURL" lines theme={null}
+JEV_MODEL='typesafe/jev-1.13'
+
+CATEGORIES=(arts_and_culture business pop_culture daily_life sports_and_gaming science_and_technology)
+
+QUESTIONS='{
+  "category": {
+    "type": "choice",
+    "instructions": "Which single category best describes the post?",
+    "criteria": {
+      "arts_and_culture": "Visual arts, literature, theatre, museums, or cultural events.",
+      "business": "Business, entrepreneurship, finance, or careers.",
+      "pop_culture": "Celebrities, film, TV, music, or entertainment news.",
+      "daily_life": "Personal daily life, relationships, family, food, or everyday observations.",
+      "sports_and_gaming": "Sports, athletes, teams, matches, video games, or esports.",
+      "science_and_technology": "Science, technology, software, or research."
+    }
+  },
+  "sports": { "type": "noul", "instructions": "Is the post about sports, athletes, teams, matches, or sports leagues?" },
+  "news": { "type": "noul", "instructions": "Is the post about news, politics, or a social concern?" },
+  "film_tv": { "type": "noul", "instructions": "Is the post about a film, TV show, or video?" },
+  "music": { "type": "noul", "instructions": "Is the post about music, musicians, songs, or albums?" },
+  "celebrity": { "type": "noul", "instructions": "Is the post about a celebrity or pop culture?" },
+  "gaming": { "type": "noul", "instructions": "Is the post about video games or esports?" }
+}'
+```
+
 > [!NOTE]
 >
 > Write each `noul` instruction as a yes-or-no question about the item and put the category definitions in the `choice` question's `criteria` rather than in its instruction text. Jev reads the item from `state`, so the question refers to `the post` and never repeats the text. If your categories might not cover every item, add an `other` entry to both `CATEGORIES` and `criteria`, since a `choice` always picks one of the options you list and the step 2 schema accepts only values from `CATEGORIES`. The six TweetTopic categories above cover every item in that dataset, so the captured run omits it.
@@ -493,6 +520,46 @@ classify_post() {
     tags: (reduce ($q | del(.category) | keys_unsorted[]) as $t ({}; .[$t] = $r.answers[$t].noul)),
     usage: (.usage | {input_tokens, output_tokens, cost})
   }' <<<"$body"
+}
+```
+
+```bash title="cURL" lines theme={null}
+TAGS='["sports","news","film_tv","music","celebrity","gaming"]'
+
+# Prints the classification JSON. Returns 75 (retryable; prints Retry-After seconds, if any)
+# on rate limit, server error, in-flight budget, or dropped connection; returns 1 otherwise.
+classify_post() {
+  local hdr res status body retry_after
+  hdr=$(mktemp)
+  res=$(curl -sS --max-time 60 -D "$hdr" -w '\n%{http_code}' https://openrouter.ai/api/alpha/decisions \
+    -H "Authorization: Bearer $OPENROUTER_API_KEY" \
+    -H "Content-Type: application/json" \
+    -d "$(jq -n --arg model "$JEV_MODEL" --arg post "$1" --argjson questions "$QUESTIONS" \
+      '{model: $model, state: {post: $post}, questions: $questions}')") \
+    || { echo "Decisions request failed" >&2; rm -f "$hdr"; return 75; }
+  status=${res##*$'\n'}; body=${res%$'\n'*}
+  retry_after=$(awk 'tolower($1) == "retry-after:" {print $2}' "$hdr" | tr -d '\r'); rm -f "$hdr"
+  if [ "$status" -ge 400 ]; then
+    echo "Decisions $status: $body" >&2
+    if [ "$status" -eq 429 ] || [ "$status" -ge 500 ] || { [ "$status" -eq 402 ] && \
+      jq -e '.error.metadata.limit_source == "openrouter_in_flight_budget"' <<<"$body" >/dev/null 2>&1; }; then
+      echo "$retry_after"; return 75
+    fi
+    return 1
+  fi
+  jq -e --arg cats "${CATEGORIES[*]}" --argjson tags "$TAGS" '
+    def p: type == "number" and . >= 0 and . <= 1;
+    . as $r | select((.model | type) == "string"
+      and .answers.category.type == "choice"
+      and (.answers.category.choice | IN($cats | split(" ")[]))
+      and (.answers.category.confidence | . == null or p)
+      and all($tags[]; . as $t | $r.answers[$t] | .type == "noul" and (.noul | p))
+      and all(.usage.input_tokens, .usage.output_tokens, .usage.cost; type == "number"))
+    | {category: .answers.category.choice,
+       confidence: .answers.category.confidence,
+       tags: (reduce $tags[] as $t ({}; .[$t] = $r.answers[$t].noul)),
+       usage: (.usage | {input_tokens, output_tokens, cost})}' <<<"$body" \
+    || { echo "Decisions response failed validation: $body" >&2; return 1; }
 }
 ```
 
@@ -929,6 +996,18 @@ cost_report=$(jq '
 cost_per_thousand() {
   jq '{items: length, inputTokens: (map(.usage.input_tokens) | add), cost: (map(.usage.cost) | add)}
     | . + {perThousand: (.cost / .items * 1000), tokensPerItem: (.inputTokens / .items)}' <<< "$1"
+}
+```
+
+```bash title="cURL" lines theme={null}
+cost_per_thousand() {
+  jq '{
+    items: length,
+    inputTokens: (map(.usage.input_tokens) | add),
+    cost: (map(.usage.cost) | add)
+  }
+  | .perThousand = (.cost / .items * 1000)
+  | .tokensPerItem = (.inputTokens / .items)' "$1"
 }
 ```
 

@@ -316,7 +316,7 @@ curl -s https://openrouter.ai/api/v1/responses \
 ```
 
 ```text title="Output" theme={null}
-Smartphone X 799.99
+Wireless Headphones 99.99
 ```
 
 ## Limitations

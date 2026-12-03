@@ -223,6 +223,7 @@ func main() {
 
 | Error Type | Status Code | Content Type |
 | - | - | - |
+| sdkerrors.BadRequestResponseError | 400 | application/json |
 | sdkerrors.UnauthorizedResponseError | 401 | application/json |
 | sdkerrors.ForbiddenResponseError | 403 | application/json |
 | sdkerrors.NotFoundResponseError | 404 | application/json |
@@ -278,6 +279,7 @@ func main() {
 
 | Error Type | Status Code | Content Type |
 | - | - | - |
+| sdkerrors.BadRequestResponseError | 400 | application/json |
 | sdkerrors.UnauthorizedResponseError | 401 | application/json |
 | sdkerrors.ForbiddenResponseError | 403 | application/json |
 | sdkerrors.NotFoundResponseError | 404 | application/json |

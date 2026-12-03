@@ -251,6 +251,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
+	"io"
 	"log"
 	"net/http"
 	"os"
@@ -277,10 +278,12 @@ func main() {
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode != http.StatusOK {
-		log.Fatalf("request failed: %s", resp.Status)
+		errBody, _ := io.ReadAll(resp.Body)
+		log.Fatalf("request failed: %s: %s", resp.Status, errBody)
 	}
 
 	var message struct {
+		Model   string `json:"model"`
 		Content []struct {
 			Type string `json:"type"`
 			Text string `json:"text"`
@@ -290,6 +293,7 @@ func main() {
 		log.Fatal(err)
 	}
 
+	fmt.Println("Served by:", message.Model)
 	for _, block := range message.Content {
 		if block.Type == "text" {
 			fmt.Println(block.Text)

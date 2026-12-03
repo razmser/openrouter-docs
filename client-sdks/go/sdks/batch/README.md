@@ -4,11 +4,11 @@
 
 # Batch
 
-> Submit, list, poll, and delete asynchronous batches of inference requests. See https://openrouter.ai/docs/batch-quickstart.
+> Submit, list, poll, cancel, and delete asynchronous batches of inference requests. See https://openrouter.ai/docs/batch-quickstart.
 
 ## Overview
 
-Submit, list, poll, and delete asynchronous batches of inference requests. See [https://openrouter.ai/docs/batch-quickstart](../../../../batch-quickstart.md).
+Submit, list, poll, cancel, and delete asynchronous batches of inference requests. See [https://openrouter.ai/docs/batch-quickstart](../../../../batch-quickstart.md).
 
 ### Available Operations
 
@@ -16,6 +16,7 @@ Submit, list, poll, and delete asynchronous batches of inference requests. See [
 * [CreateBatches](#createbatches) - Create a batch
 * [Delete](#delete) - Delete a batch
 * [GetBatches](#getbatches) - Get a batch
+* [Cancel](#cancel) - Cancel a batch
 * [GetResults](#getresults) - Get batch results
 
 ## List
@@ -344,6 +345,59 @@ func main() {
 | sdkerrors.BatchPaymentRequiredResponseError | 402 | application/json |
 | sdkerrors.BatchErrorResponse | 401, 404, 410, 429 | application/json |
 | sdkerrors.BatchErrorResponse | 500, 502 | application/json |
+| sdkerrors.APIError | 4XX, 5XX | \*/\* |
+
+## Cancel
+
+Asks the provider to stop a batch that is still running. Cancellation is enabled per organization; other organizations get `403`. The response is the batch in its current status: it stays `in_progress` until the provider confirms, then becomes `cancelled`, or `completed`, `failed`, or `expired` when the provider job ended first. Poll until the batch has any final status. Repeating the call is safe while the batch is still `in_progress`; once it has a final status the call returns `409`. On OpenAI a cancelled batch keeps the requests that finished before the cancellation when OpenAI returns them: they are in `results` and billed like the rows of a completed batch. On every other provider OpenRouter returns no result rows for a cancelled batch, and the provider still charges for the requests that finished. When the batch wrote its output to your own storage, retrieving the batch can still return that location, and the rows the provider wrote there stay yours to read. See the [Batch API Quickstart](../../../../batch-quickstart.md).
+
+### Example Usage
+
+```go theme={null}
+package main
+
+import(
+	"context"
+	"os"
+	openrouter "github.com/OpenRouterTeam/go-sdk"
+	"log"
+)
+
+func main() {
+    ctx := context.Background()
+
+    s := openrouter.New(
+        openrouter.WithSecurity(os.Getenv("OPENROUTER_API_KEY")),
+    )
+
+    res, err := s.Batch.Cancel(ctx, "batch_abc123")
+    if err != nil {
+        log.Fatal(err)
+    }
+    if res != nil {
+        // handle response
+    }
+}
+```
+
+### Parameters
+
+| Parameter | Type | Required | Description | Example |
+| - | - | - | - | - |
+| `ctx` | [context.Context](https://pkg.go.dev/context#Context) | ✔️ | The context to use for the request. | |
+| `id` | `string` | ✔️ | The batch job id returned from submit. | batch\_abc123 |
+| `opts` | \[][operations.Option](https://openrouter.ai/docs/client-sdks/go/models/operations/option.mdx) | ➖ | The options for this request. | |
+
+### Response
+
+**[\*components.BatchObject](https://openrouter.ai/docs/client-sdks/go/models/components/batchobject.mdx), error**
+
+### Errors
+
+| Error Type | Status Code | Content Type |
+| - | - | - |
+| sdkerrors.BatchErrorResponse | 400, 401, 403, 404, 409, 429 | application/json |
+| sdkerrors.BatchErrorResponse | 500, 502, 503 | application/json |
 | sdkerrors.APIError | 4XX, 5XX | \*/\* |
 
 ## GetResults

@@ -120,6 +120,8 @@ Use a slow orbiting camera move and realistic lighting.
 
 ## Step 2: Submit the reference-to-video job
 
+Set `OPENROUTER_API_ORIGIN` to `https://eu.openrouter.ai` or `https://us.openrouter.ai` for regional routing. Leave it unset to use `https://openrouter.ai`.
+
 Build the video request with `input_references` when the images should guide subject, identity, or style. Unlike `frame_images`, reference images are not exact frame anchors.
 
 Example request shape:
@@ -138,8 +140,14 @@ if (!referenceImageUrl) {
   );
 }
 
-const response = await fetch("https://openrouter.ai/api/v1/videos", {
+const apiOrigin = process.env.OPENROUTER_API_ORIGIN || "https://openrouter.ai";
+if (!["https://openrouter.ai", "https://eu.openrouter.ai", "https://us.openrouter.ai"].includes(apiOrigin)) {
+  throw new Error("Invalid OpenRouter API origin.");
+}
+
+const response = await fetch(`${apiOrigin}/api/v1/videos`, {
   method: "POST",
+  redirect: "error",
   headers: {
     Authorization: `Bearer ${apiKey}`,
     "Content-Type": "application/json",
@@ -273,12 +281,22 @@ This workaround only applies to requests that run on OpenRouter's BytePlus accou
 
 ## Step 4: Poll and download
 
-After submission, poll from a server route, worker, or job runner instead of the browser. Poll with a limit, stop on terminal failure, then download the completed video.
+After submission, poll the returned `polling_url` from a server route, worker, or job runner. Poll with a limit, stop on terminal failure, then download the selected `unsigned_urls` entry as returned. Both requests use your API key on the configured OpenRouter origin only. If you use a signed link from `urls` instead, follow its redirect without sending your API key.
 
 Example polling and download helper:
 
 ```js expandable lines theme={null}
 import { writeFile } from "node:fs/promises";
+
+function openrouterGet(link) {
+  if (!link?.startsWith(`${apiOrigin}/api/v1/videos/`)) {
+    throw new Error(`Expected a video URL on ${apiOrigin}.`);
+  }
+  return fetch(link, {
+    headers: { Authorization: `Bearer ${apiKey}` },
+    redirect: "error",
+  });
+}
 
 async function waitForVideo(job) {
   let current = job;
@@ -298,16 +316,7 @@ async function waitForVideo(job) {
 
     await new Promise((resolve) => setTimeout(resolve, 30_000));
 
-    if (!current.polling_url) {
-      throw new Error("Video job did not include a polling_url.");
-    }
-
-    const pollingUrl = new URL(current.polling_url, "https://openrouter.ai");
-    const response = await fetch(pollingUrl, {
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-      },
-    });
+    const response = await openrouterGet(job.polling_url);
 
     if (!response.ok) {
       throw new Error(await response.text());
@@ -319,16 +328,8 @@ async function waitForVideo(job) {
   throw new Error("Video generation did not complete after 60 attempts.");
 }
 
-async function downloadVideo(job) {
-  const videoUrl =
-    job.unsigned_urls?.[0] ??
-    `https://openrouter.ai/api/v1/videos/${job.id}/content?index=0`;
-
-  const response = await fetch(videoUrl, {
-    headers: videoUrl.startsWith("https://openrouter.ai/api/")
-      ? { Authorization: `Bearer ${apiKey}` }
-      : undefined,
-  });
+async function downloadVideo(job, outputIndex = 0) {
+  const response = await openrouterGet(job.unsigned_urls?.[outputIndex]);
 
   if (!response.ok) {
     throw new Error(await response.text());

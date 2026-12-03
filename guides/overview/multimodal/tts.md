@@ -218,7 +218,7 @@ import requests
 response = requests.post(
   url="https://openrouter.ai/api/v1/audio/speech",
   headers={
-    "Authorization": f"Bearer {API_KEY_REF}",
+    "Authorization": "Bearer <OPENROUTER_API_KEY>",
     "Content-Type": "application/json"
   },
   json={
@@ -384,7 +384,7 @@ The table lists the languages each provider publishes for each model. Providers 
 | `qwen/qwen3-tts-1.7b` | 10: Chinese, English, French, German, Italian, Japanese, Korean, Portuguese, Russian, Spanish | Detected from the text |
 | `sesame/csm-1b`, `canopylabs/orpheus-3b-0.1-ft` | English | Not applicable |
 
-`bytedance-seed/seed-tts-3-0`, `bytedance-seed/seed-audio-1-0`, `fish-audio/drama-3`, `qwen/qwen-audio-3.0-tts-flash`, and `qwen/qwen-audio-3.0-tts-plus` don't have a per-language list published by their providers. Test them with a short request in your target language before relying on them.
+`bytedance-seed/seed-tts-3-0`, `bytedance-seed/seed-audio-1-0`, `fish-audio/drama-3`, `qwen/qwen-audio-3.0-tts-flash`, `qwen/qwen-audio-3.0-tts-plus`, `qwen/qwen-audio-3.1-tts-flash`, and `qwen/qwen-audio-3.1-tts-plus` don't have a per-language list published by their providers. Test them with a short request in your target language before relying on them.
 
 ### Multi-Speaker Input
 
@@ -644,7 +644,7 @@ import fs from 'fs';
 const response = await fetch('https://openrouter.ai/api/v1/audio/speech', {
   method: 'POST',
   headers: {
-    Authorization: `Bearer ${API_KEY_REF}`,
+    Authorization: 'Bearer <OPENROUTER_API_KEY>',
     'Content-Type': 'application/json',
   },
   body: JSON.stringify({
@@ -677,7 +677,7 @@ import requests
 response = requests.post(
   url="https://openrouter.ai/api/v1/audio/speech",
   headers={
-    "Authorization": f"Bearer {API_KEY_REF}",
+    "Authorization": "Bearer <OPENROUTER_API_KEY>",
     "Content-Type": "application/json"
   },
   json={
@@ -700,17 +700,34 @@ else:
 ```
 
 ```bash title="cURL" lines theme={null}
-curl https://openrouter.ai/api/v1/audio/speech \
-  --fail \
-  -H "Content-Type: application/json" \
-  -H "Authorization: Bearer $OPENROUTER_API_KEY" \
-  -d '{
-    "model": "mistralai/voxtral-mini-tts-2603",
-    "input": "Hello! This is a text-to-speech test.",
-    "voice": "en_paul_neutral",
-    "response_format": "mp3",
-    "output_delivery": "url"
-  }'
+(
+  body=$(mktemp) || exit 1
+  trap 'rm -f "$body"' EXIT
+  if ! content_type=$(curl https://openrouter.ai/api/v1/audio/speech \
+    --fail \
+    -o "$body" \
+    -w '%{content_type}' \
+    -H "Content-Type: application/json" \
+    -H "Authorization: Bearer $OPENROUTER_API_KEY" \
+    -d '{
+      "model": "mistralai/voxtral-mini-tts-2603",
+      "input": "Hello! This is a text-to-speech test.",
+      "voice": "en_paul_neutral",
+      "response_format": "mp3",
+      "output_delivery": "url"
+    }'); then
+    echo "TTS request failed" >&2
+    exit 1
+  elif [[ "$content_type" == application/json* ]]; then
+    cat "$body"
+  elif [[ "$content_type" == audio/mpeg* ]]; then
+    # No URL was stored (zero-data-retention or no workspace): the body is the audio itself
+    mv "$body" output.mp3
+  else
+    echo "Unexpected response type: $content_type" >&2
+    exit 1
+  fi
+)
 ```
 
 ```json title="Response" lines theme={null}

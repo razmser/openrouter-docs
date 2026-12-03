@@ -147,16 +147,8 @@ func main() {
 ```
 
 ```text title="Output" theme={null}
-**Exacto Launch — v1.0.0**
-
-- **New:** Launched Exacto, a precision-focused [tool/category] for [core use case]
-- **New:** [Key feature 1] — [one-line benefit]
-- **New:** [Key feature 2] — [one-line benefit]
-- **New:** [Key feature 3] — [one-line benefit]
-
----
-
-Want me to refine with actual features, or adjust tone (technical, marketing, minimalist)?
+**Exacto v1.0.0 – Initial Release**  
+Precision editing, now live: launch Exacto to isolate and refine any screen element in seconds.
 ```
 
 > [!TIP]

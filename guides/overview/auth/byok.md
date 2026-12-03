@@ -553,7 +553,7 @@ gcloud beta services identity create --service=aiplatform.googleapis.com --proje
 Make sure your service account has the necessary Vertex AI permissions:
 
 * `aiplatform.endpoints.predict` for synchronous requests
-* `aiplatform.batchPredictionJobs.*` for Batch API jobs (OpenRouter uses `create` and `get`)
+* `aiplatform.batchPredictionJobs.*` for Batch API jobs (OpenRouter uses `create` and `get`, `cancel` when you cancel a batch, and `delete` when you delete one)
 
 The example `roles/aiplatform.user` binding below includes these permissions.
 

@@ -66,8 +66,8 @@ tags:
   - description: BYOK endpoints
     name: BYOK
   - description: >-
-      Submit, list, poll, and delete asynchronous batches of inference requests.
-      See https://openrouter.ai/docs/batch-quickstart.
+      Submit, list, poll, cancel, and delete asynchronous batches of inference
+      requests. See https://openrouter.ai/docs/batch-quickstart.
     name: Batch
   - description: Benchmarks endpoints
     name: Benchmarks

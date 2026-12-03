@@ -322,6 +322,22 @@ echo "Usage Stats: $(echo "$response" | jq '.usage')"
 
 ```
 
+```bash title="cURL" lines theme={null}
+response=$(curl -sS https://openrouter.ai/api/v1/responses \
+  -H "Authorization: Bearer $OPENROUTER_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "~anthropic/claude-opus-latest",
+    "input": "What is the capital of France?"
+  }')
+
+echo "Response: $(echo "$response" | jq -r '[.output[] | select(.type == "message")] | last | [.content[] | select(.type == "output_text")][0].text')"
+# Usage is always included automatically
+echo "Usage Stats:"
+echo "$response" | jq '.usage'
+
+```
+
 ```text title="Output" theme={null}
 Response: The capital of France is **Paris**.
 Usage Stats: {

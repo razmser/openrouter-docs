@@ -39,8 +39,8 @@ tags:
   - description: BYOK endpoints
     name: BYOK
   - description: >-
-      Submit, list, poll, and delete asynchronous batches of inference requests.
-      See https://openrouter.ai/docs/batch-quickstart.
+      Submit, list, poll, cancel, and delete asynchronous batches of inference
+      requests. See https://openrouter.ai/docs/batch-quickstart.
     name: Batch
   - description: Benchmarks endpoints
     name: Benchmarks
@@ -590,7 +590,11 @@ components:
             - string
             - 'null'
         guardrail_id:
-          description: ID of the guardrail that carries this budget; null for other scopes.
+          description: >-
+            ID of the budget that applies at this layer: a guardrail policy ID
+            (look it up with `GET /api/v1/guardrails/policies`) or, for accounts
+            still on v1 guardrails, a guardrail ID. Null for the `workspace` and
+            `key_limit` scopes.
           example: 0df9e665-d932-5740-b2c7-b52af166bc11
           type:
             - string

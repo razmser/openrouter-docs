@@ -802,6 +802,28 @@ else
 fi
 ```
 
+```bash title="cURL" lines theme={null}
+if ! response=$(curl -sS -w '\n%{http_code}' -X POST https://openrouter.ai/api/v1/responses \
+  -H "Authorization: Bearer $OPENROUTER_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "openai/gpt-4o-mini",
+    "input": "Hello, world!"
+  }'); then
+  echo "Network Error" >&2
+  exit 1
+fi
+
+status=$(tail -n1 <<< "$response")
+body=$(sed '$d' <<< "$response")
+
+if [[ "$status" != 2* ]]; then
+  echo "API Error: $(jq -r '.error.message // .' <<< "$body")" >&2
+else
+  jq . <<< "$body"
+fi
+```
+
 ```text title="Output" theme={null}
 {
   "id": "gen-1794947815-8vryPKvrel8n6tpgRNVj",

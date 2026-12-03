@@ -449,7 +449,7 @@ Debug: {
 
 ## Debug response format
 
-### Chat Completions
+### Chat Completions response format
 
 When `debug.echo_upstream_body` is set to `true`, OpenRouter sends a debug chunk as the **first chunk** in the streaming response. This chunk has an empty `choices` array and includes a `debug` field with the transformed request body:
 
@@ -477,7 +477,7 @@ When `debug.echo_upstream_body` is set to `true`, OpenRouter sends a debug chunk
 }
 ```
 
-### Responses API
+### Responses API response format
 
 On the Responses API, debug data arrives as a `response.debug` SSE event:
 

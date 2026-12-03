@@ -319,7 +319,7 @@ def encode_video_to_base64(video_path):
 
 url = "https://openrouter.ai/api/v1/responses"
 headers = {
-    "Authorization": f"Bearer {API_KEY_REF}",
+    "Authorization": "Bearer <OPENROUTER_API_KEY>",
     "Content-Type": "application/json"
 }
 
@@ -369,7 +369,7 @@ const base64Video = await encodeVideoToBase64(videoPath);
 const response = await fetch('https://openrouter.ai/api/v1/responses', {
   method: 'POST',
   headers: {
-    Authorization: `Bearer ${API_KEY_REF}`,
+    Authorization: 'Bearer <OPENROUTER_API_KEY>',
     'Content-Type': 'application/json',
   },
   body: JSON.stringify({

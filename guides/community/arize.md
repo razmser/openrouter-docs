@@ -51,6 +51,11 @@ export OPENAI_API_KEY="$OPENROUTER_API_KEY"
 export OPENAI_API_KEY="$OPENROUTER_API_KEY"
 ```
 
+```bash title="cURL" lines theme={null}
+# Set your OpenRouter API key
+export OPENAI_API_KEY="$OPENROUTER_API_KEY"
+```
+
 ### Simple LLM Call
 
 The Python example configures Arize AX and instruments the OpenAI SDK to trace OpenRouter calls. The other tabs make equivalent API requests without sending traces to Arize.

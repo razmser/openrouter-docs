@@ -4,11 +4,11 @@
 
 # Batch
 
-> Submit, list, poll, and delete asynchronous batches of inference requests. See https://openrouter.ai/docs/batch-quickstart.
+> Submit, list, poll, cancel, and delete asynchronous batches of inference requests. See https://openrouter.ai/docs/batch-quickstart.
 
 ## Overview
 
-Submit, list, poll, and delete asynchronous batches of inference requests. See [https://openrouter.ai/docs/batch-quickstart](../../../../batch-quickstart.md).
+Submit, list, poll, cancel, and delete asynchronous batches of inference requests. See [https://openrouter.ai/docs/batch-quickstart](../../../../batch-quickstart.md).
 
 ### Available Operations
 
@@ -16,6 +16,7 @@ Submit, list, poll, and delete asynchronous batches of inference requests. See [
 * [create\_batches](#create_batches) - Create a batch
 * [delete](#delete) - Delete a batch
 * [get\_batches](#get_batches) - Get a batch
+* [cancel](#cancel) - Cancel a batch
 * [get\_results](#get_results) - Get batch results
 
 ## list
@@ -280,6 +281,53 @@ with OpenRouter(
 | errors.BatchPaymentRequiredResponseError | 402 | application/json |
 | errors.BatchErrorResponse | 401, 404, 410, 429 | application/json |
 | errors.BatchErrorResponse | 500, 502 | application/json |
+| errors.OpenRouterDefaultError | 4XX, 5XX | \*/\* |
+
+## cancel
+
+Asks the provider to stop a batch that is still running. Cancellation is enabled per organization; other organizations get `403`. The response is the batch in its current status: it stays `in_progress` until the provider confirms, then becomes `cancelled`, or `completed`, `failed`, or `expired` when the provider job ended first. Poll until the batch has any final status. Repeating the call is safe while the batch is still `in_progress`; once it has a final status the call returns `409`. On OpenAI a cancelled batch keeps the requests that finished before the cancellation when OpenAI returns them: they are in `results` and billed like the rows of a completed batch. On every other provider OpenRouter returns no result rows for a cancelled batch, and the provider still charges for the requests that finished. When the batch wrote its output to your own storage, retrieving the batch can still return that location, and the rows the provider wrote there stay yours to read. See the [Batch API Quickstart](../../../../batch-quickstart.md).
+
+### Example Usage
+
+```python theme={null}
+from openrouter import OpenRouter
+import os
+
+
+with OpenRouter(
+    http_referer="<value>",
+    x_open_router_title="<value>",
+    x_open_router_categories="<value>",
+    api_key=os.getenv("OPENROUTER_API_KEY", ""),
+) as open_router:
+
+    res = open_router.batch.cancel(id="batch_abc123")
+
+    # Handle response
+    print(res)
+
+```
+
+### Parameters
+
+| Parameter | Type | Required | Description | Example |
+| - | - | - | - | - |
+| `id` | *str* | ✔️ | The batch job id returned from submit. | batch\_abc123 |
+| `http_referer` | *Optional\[str]* | ➖ | The app identifier should be your app's URL and is used as the primary identifier for rankings. This is used to track API usage per application.  | |
+| `x_open_router_title` | *Optional\[str]* | ➖ | The app display name allows you to customize how your app appears in OpenRouter's dashboard.  | |
+| `x_open_router_categories` | *Optional\[str]* | ➖ | Comma-separated list of app categories (e.g. "cli-agent,cloud-agent"). Used for marketplace rankings.  | |
+| `retries` | [Optional\[utils.RetryConfig\]](https://openrouter.ai/docs/client-sdks/python/models/utils/retryconfig.mdx) | ➖ | Configuration to override the default retry behavior of the client. | |
+
+### Response
+
+**[components.BatchObject](https://openrouter.ai/docs/client-sdks/python/components/batchobject.mdx)**
+
+### Errors
+
+| Error Type | Status Code | Content Type |
+| - | - | - |
+| errors.BatchErrorResponse | 400, 401, 403, 404, 409, 429 | application/json |
+| errors.BatchErrorResponse | 500, 502, 503 | application/json |
 | errors.OpenRouterDefaultError | 4XX, 5XX | \*/\* |
 
 ## get\_results

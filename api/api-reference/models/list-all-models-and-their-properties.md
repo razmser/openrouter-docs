@@ -4,6 +4,8 @@
 
 # List all models and their properties
 
+> Lists the models available to the caller with their pricing, context length, modalities, and supported parameters, plus presets when the caller is authenticated. An unfiltered call returns every text-output model (often several hundred KB of JSON or more; set `output_modalities` to list models with other outputs); use `limit` and `offset` to cap the result and filters such as `q`, `output_modalities`, `input_modalities`, or `supported_parameters` to narrow it (`sort` only reorders), or call `GET /api/v1/model/{author}/{slug}` to inspect a single catalog model. `category` is a usage shortlist, not a catalog filter: it returns only the top 20 models in that category by past-week token usage, never presets, and cannot be combined with `limit`, `offset`, or `supported_parameters`.
+
 
 
 ## OpenAPI
@@ -37,8 +39,8 @@ tags:
   - description: BYOK endpoints
     name: BYOK
   - description: >-
-      Submit, list, poll, and delete asynchronous batches of inference requests.
-      See https://openrouter.ai/docs/batch-quickstart.
+      Submit, list, poll, cancel, and delete asynchronous batches of inference
+      requests. See https://openrouter.ai/docs/batch-quickstart.
     name: Batch
   - description: Benchmarks endpoints
     name: Benchmarks
@@ -139,6 +141,19 @@ paths:
       tags:
         - Models
       summary: List all models and their properties
+      description: >-
+        Lists the models available to the caller with their pricing, context
+        length, modalities, and supported parameters, plus presets when the
+        caller is authenticated. An unfiltered call returns every text-output
+        model (often several hundred KB of JSON or more; set `output_modalities`
+        to list models with other outputs); use `limit` and `offset` to cap the
+        result and filters such as `q`, `output_modalities`, `input_modalities`,
+        or `supported_parameters` to narrow it (`sort` only reorders), or call
+        `GET /api/v1/model/{author}/{slug}` to inspect a single catalog model.
+        `category` is a usage shortlist, not a catalog filter: it returns only
+        the top 20 models in that category by past-week token usage, never
+        presets, and cannot be combined with `limit`, `offset`, or
+        `supported_parameters`.
       operationId: getModels
       parameters:
         - description: >-

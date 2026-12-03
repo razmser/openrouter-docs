@@ -66,6 +66,20 @@ export OPENAI_API_KEY="$OPENROUTER_API_KEY"
 
 ```
 
+```bash title="cURL" lines theme={null}
+# Set your Langfuse API keys
+export LANGFUSE_SECRET_KEY="sk-lf-..."
+export LANGFUSE_PUBLIC_KEY="pk-lf-..."
+# EU region
+export LANGFUSE_HOST="https://cloud.langfuse.com"
+# US region
+# export LANGFUSE_HOST="https://us.cloud.langfuse.com"
+
+# Set your OpenRouter API key
+export OPENAI_API_KEY="$OPENROUTER_API_KEY"
+
+```
+
 ### Simple LLM Call
 
 Since OpenRouter provides an OpenAI-compatible API, you can use the Langfuse OpenAI SDK wrapper to automatically log OpenRouter calls as generations in Langfuse:

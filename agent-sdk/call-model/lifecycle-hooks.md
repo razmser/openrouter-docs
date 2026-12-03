@@ -603,6 +603,22 @@ interface LifecycleHookContext {
 }
 ```
 
+```python title="Python" lines theme={null}
+class LifecycleHookContext(Protocol):
+    cancel_event: asyncio.Event
+    hook_name: str
+    session_id: str
+
+```
+
+```go title="Go" lines theme={null}
+type LifecycleHookContext struct {
+	Signal    context.Context // Done() is closed when the run is aborted
+	HookName  string
+	SessionID string
+}
+```
+
 The SDK supplies the current run's session ID for each lifecycle event. A single manager can therefore be shared by concurrent `callModel` runs without mixing their session IDs.
 
 ## Built-in hooks
@@ -1226,7 +1242,7 @@ hooks.on('PostToolUse', {
 def on_post_tool_use(payload, ctx):
     return {
         "async": True,
-        "work": send_telemetry(payload, cancel_event=ctx.cancel_event),
+        "work": lambda: send_telemetry(payload, cancel_event=ctx.cancel_event),
         "async_timeout": 5_000,
     }
 
@@ -1458,11 +1474,13 @@ await hooks.emit(
 ```
 
 ```python title="Python" lines theme={null}
-await hooks.emit(
-    "AuditLog",
-    {"event": "deployment_started"},
-    session_id=deployment.id,
-)
+async def log_deployment_start(hooks, deployment):
+    await hooks.emit(
+        "AuditLog",
+        {"event": "deployment_started"},
+        session_id=deployment.id,
+    )
+
 ```
 
 ```go title="Go" lines theme={null}
@@ -1479,7 +1497,9 @@ hooks.AuditLog.Emit(
 ### constructor
 
 ```typescript lines theme={null}
-new HooksManager(customHooks?, options?)
+// Both arguments are optional: customHooks defines extra hook schemas,
+// options configures the error policy.
+const hooks = new HooksManager(customHooks, { throwOnHandlerError: true });
 ```
 
 ```python title="Python" lines theme={null}
@@ -1535,12 +1555,13 @@ await hooks.emit(hookName, payload, {
 ```
 
 ```python title="Python" lines theme={null}
-await hooks.emit(
-    hook_name,
-    payload,
-    tool_name=tool_name,
-    session_id=session_id,
-)
+async def emit_hook(hooks, hook_name, payload, tool_name, session_id):
+    return await hooks.emit(
+        hook_name,
+        payload,
+        tool_name=tool_name,
+        session_id=session_id,
+    )
 ```
 
 ```go title="Go" lines theme={null}

@@ -613,11 +613,11 @@ import requests
 response = requests.post(
   "https://openrouter.ai/api/v1/embeddings",
   headers={
-    "Authorization": f"Bearer {{API_KEY_REF}}",
+    "Authorization": "Bearer <OPENROUTER_API_KEY>",
     "Content-Type": "application/json",
   },
   json={
-    "model": "{{MODEL}}",
+    "model": "perplexity/pplx-embed-v2-context-9b",
     "input_type": "document",
     "input": [
       ["Paris is the capital of France.", "It sits on the Seine.", "Its population is about two million."],
@@ -635,11 +635,11 @@ for item in data["data"]:
 const response = await fetch('https://openrouter.ai/api/v1/embeddings', {
   method: 'POST',
   headers: {
-    'Authorization': 'Bearer {{API_KEY_REF}}',
+    'Authorization': 'Bearer <OPENROUTER_API_KEY>',
     'Content-Type': 'application/json',
   },
   body: JSON.stringify({
-    model: '{{MODEL}}',
+    model: 'perplexity/pplx-embed-v2-context-9b',
     input_type: 'document',
     input: [
       ['Paris is the capital of France.', 'It sits on the Seine.', 'Its population is about two million.'],
@@ -659,7 +659,7 @@ data=$(curl -fsS https://openrouter.ai/api/v1/embeddings \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer $OPENROUTER_API_KEY" \
   -d '{
-    "model": "{{MODEL}}",
+    "model": "perplexity/pplx-embed-v2-context-9b",
     "input_type": "document",
     "input": [
       ["Paris is the capital of France.", "It sits on the Seine.", "Its population is about two million."],
@@ -684,7 +684,7 @@ import (
 
 func main() {
 	body, _ := json.Marshal(map[string]any{
-		"model":      "{{MODEL}}",
+		"model":      "perplexity/pplx-embed-v2-context-9b",
 		"input_type": "document",
 		"input": [][]string{
 			{"Paris is the capital of France.", "It sits on the Seine.", "Its population is about two million."},

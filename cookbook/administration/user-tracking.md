@@ -95,24 +95,31 @@ with OpenRouter(
 ```
 
 ```typescript title="TypeScript (OpenAI SDK)" expandable lines theme={null}
-import OpenAI from 'openai';
+import { OpenRouter } from '@openrouter/sdk';
 
-const openai = new OpenAI({
-  baseURL: 'https://openrouter.ai/api/v1',
+const openRouter = new OpenRouter({
   apiKey: '<OPENROUTER_API_KEY>',
 });
 
 async function chatWithUserTracking() {
-  const response = await openai.responses.create({
-    model: '~openai/gpt-sol-latest',
-    input: "What's the weather like today?",
-    user: 'user_12345', // Your user identifier
+  const response = await openRouter.chat.send({
+    chatRequest: {
+      model: '~openai/gpt-sol-latest',
+      messages: [
+        {
+          role: 'user',
+          content: "What's the weather like today?",
+        },
+      ],
+      user: 'user_12345', // Your user identifier
+    },
   });
 
-  console.log(response.output_text);
+  console.log(response.choices[0].message.content);
 }
 
-chatWithUserTracking();
+await chatWithUserTracking();
+
 ```
 
 ```go title="Go" lines theme={null}
@@ -237,4 +244,9 @@ userID := fmt.Sprintf("app_%v", internalUserID)
 ```bash title="cURL" lines theme={null}
 # Consistent format
 user_id="app_${internal_user_id}"
+```
+
+```bash title="cURL" lines theme={null}
+# Consistent format
+USER_ID="app_${INTERNAL_USER_ID}"
 ```

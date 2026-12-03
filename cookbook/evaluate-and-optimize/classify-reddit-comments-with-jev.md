@@ -126,9 +126,19 @@ async function fetchYouTubeComments(videoUrl: string): Promise<Fetched> {
 So to get topic relevance and sentiment for each comment, we send it to Jev with two questions: how relevant is the comment to your topic, and what's the author feeling. Jev returns a probability for the first, and `negative`, `neutral`, or `positive` for the second. Further, the sentiment response includes a confidence value, so the next step can decide by number instead of parsed text. The function also returns the request cost, and throws when any of the answer parts are missing. A bad judgment will fail loud and fast instead of being quietly recorded. To reach the right endpoint, the client sets `serverURL` to `https://openrouter.ai`, because the Decisions API lives under `/api/alpha`, a different path prefix than the SDK's default `/api/v1`.
 
 ```typescript theme={null}
+import { OpenRouter } from '@openrouter/sdk';
+
 const openrouter = new OpenRouter({ apiKey: process.env.OPENROUTER_API_KEY, serverURL: 'https://openrouter.ai' });
 
 const TOPIC = 'OpenRouter, the API that routes requests to many LLM providers through one endpoint';
+
+type Comment = {
+  source: string;
+  id: string;
+  url: string;
+  created_at: string;
+  text: string;
+};
 
 type Sentiment = 'negative' | 'neutral' | 'positive';
 
@@ -189,6 +199,7 @@ const judgment = await judgeComment({
   text: 'Switched our app to OpenRouter last month and failover between providers has been seamless. Pricing is the same as going direct.',
 });
 console.log(judgment);
+
 ```
 
 ```python title="Python" lines theme={null}
@@ -515,6 +526,26 @@ decide() {
        elif $j.relevant < $relevant_at then {action: "review", reason: "relevance unclear at \($j.relevant | f2)"}
        elif $j.sentiment_confidence < $confidence_at then {action: "review", reason: "sentiment \($j.sentiment) at confidence \($j.sentiment_confidence | f2)"}
        else {action: "record", reason: "\($j.sentiment) at confidence \($j.sentiment_confidence | f2)"} end)
+    + {comment: $comment, judgment: $j}'
+}
+```
+
+```bash title="cURL" lines theme={null}
+RELEVANT_AT=0.8
+IRRELEVANT_AT=0.2
+SENTIMENT_CONFIDENCE_AT=0.7
+
+# decide COMMENT_JSON JUDGMENT_JSON prints {action, reason, comment, judgment}
+decide() {
+  jq -n --argjson comment "$1" --argjson judgment "$2" \
+    --argjson relevant_at "$RELEVANT_AT" --argjson irrelevant_at "$IRRELEVANT_AT" \
+    --argjson confidence_at "$SENTIMENT_CONFIDENCE_AT" '
+    def fixed2: (. * 100 | round) as $n | "\($n / 100 | floor).\($n % 100 | tostring | if length < 2 then "0" + . else . end)";
+    $judgment as $j |
+    (if $j.relevant <= $irrelevant_at then {action: "ignore", reason: "relevant=\($j.relevant | fixed2)"}
+    elif $j.relevant < $relevant_at then {action: "review", reason: "relevance unclear at \($j.relevant | fixed2)"}
+    elif $j.sentiment_confidence < $confidence_at then {action: "review", reason: "sentiment \($j.sentiment) at confidence \($j.sentiment_confidence | fixed2)"}
+    else {action: "record", reason: "\($j.sentiment) at confidence \($j.sentiment_confidence | fixed2)"} end)
     + {comment: $comment, judgment: $j}'
 }
 ```

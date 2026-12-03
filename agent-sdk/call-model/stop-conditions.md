@@ -632,7 +632,7 @@ result = call_model(
 finishTool := fn("finish", "Call this when the task is complete", "summary")
 
 tools := []any{searchTool, finishTool}
-messages := []any{map[string]string{"role": "user", "content": "Research until you have enough information, then call finish"}}
+messages := []any{map[string]string{"role": "user", "content": "Research the history of the Eiffel Tower using the search tool until you have enough information, then call finish with a short summary"}}
 
 var msg Message
 var raw any
@@ -656,9 +656,9 @@ for done := false; !done; {
 Stop after using a certain number of tokens:
 
 ```typescript lines theme={null}
-import { maxTokensUsed } from '@openrouter/agent';
+import { callModel, maxTokensUsed } from '@openrouter/agent';
 
-const result = openrouter.callModel({
+const result = callModel(openrouter, {
   model: 'openai/gpt-5-nano',
   input: 'Generate content',
   tools: [writingTool],

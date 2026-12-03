@@ -290,6 +290,23 @@ echo "$response" | jq '.usage'
 
 ```
 
+```bash title="cURL" lines theme={null}
+response=$(curl -s https://openrouter.ai/api/v1/responses \
+  -H "Authorization: Bearer $OPENROUTER_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "openai/gpt-5-nano",
+    "input": "What is the capital of France?"
+  }')
+
+# Get just the text content
+echo "$response" | jq -r '[.output[] | select(.type == "message") | .content[] | select(.type == "output_text") | .text] | join("")'
+
+# Get the full response with usage data
+echo "$response" | jq '.usage'
+
+```
+
 ```text title="Output" theme={null}
 Paris. If you’d like more details about Paris (history, landmarks, etc.), I can share them.
 input_tokens=13 input_tokens_details=InputTokensDetails(cached_tokens=0, cache_write_tokens=Unset()) output_tokens=141 output_tokens_details=OutputTokensDetails(reasoning_tokens=64) total_tokens=154 cost=5.705e-05 cost_details=UsageCostDetails(upstream_inference_input_cost=6.5e-07, upstream_inference_output_cost=5.64e-05, upstream_inference_cost=5.705e-05) is_byok=False server_tool_use_details=Unset()
@@ -464,6 +481,49 @@ curl -fsSN https://openrouter.ai/api/v1/responses \
     | select(.type == "response.output_text.delta") | .delta
   ' || exit 1
 echo
+```
+
+```text title="Output" theme={null}
+Paris.
+Item update: reasoning rs_0b62a3a563d800bf016b0d4f62055087d2b9bdaed7e8f5317e
+Item update: reasoning rs_0b62a3a563d800bf016b0d4f62055087d2b9bdaed7e8f5317e
+Item update: message msg_tmp_h49p0l6m2xh
+Item update: message msg_tmp_h49p0l6m2xh
+Item update: message msg_tmp_h49p0l6m2xh
+Item update: message msg_tmp_h49p0l6m2xh
+Event: response.created
+Event: response.in_progress
+Event: response.output_item.added
+Event: response.reasoning_summary_part.added
+Event: response.reasoning_summary_text.delta
+Event: response.reasoning_summary_text.delta
+Event: response.reasoning_summary_text.delta
+Event: response.reasoning_summary_text.delta
+Event: response.reasoning_summary_text.delta
+Event: response.reasoning_summary_text.delta
+Event: response.reasoning_summary_text.delta
+Event: response.reasoning_summary_text.delta
+Event: response.reasoning_summary_text.delta
+Event: response.reasoning_summary_text.delta
+Event: response.reasoning_summary_text.delta
+Event: response.reasoning_summary_text.delta
+Event: response.reasoning_summary_text.delta
+Event: response.reasoning_summary_text.delta
+Event: response.reasoning_summary_text.delta
+Event: response.reasoning_summary_text.delta
+Event: response.reasoning_summary_text.delta
+Event: response.reasoning_summary_text.delta
+Event: response.reasoning_summary_text.delta
+Event: response.reasoning_summary_text.delta
+Event: response.reasoning_summary_text.delta
+Event: response.reasoning_summary_text.delta
+Event: response.reasoning_summary_text.delta
+Event: response.reasoning_summary_text.delta
+Event: response.reasoning_summary_text.delta
+Event: response.reasoning_summary_text.delta
+Event: response.reasoning_summary_text.delta
+Event: response.reasoning_summary_text.delta
+Event: response.reasoning_summary_text.delta
 ```
 
 To inspect other events in the cURL example, replace the final filter with `select(.type == "response.reasoning_text.delta") | .delta` for reasoning text, `select(.type == "response.output_item.added" or .type == "response.output_item.done") | .item` for item updates, or `.type` for every event type. Use `-Rr` instead of `-Rrj` to print a newline after each result.
@@ -844,6 +904,26 @@ result3=$(curl -sS https://openrouter.ai/api/v1/responses \
   -H "Content-Type: application/json" \
   -d '{"model": "openai/gpt-5-nano", "instructions": "You are a helpful assistant.", "input": "Hello!"}')
 
+```
+
+```bash title="cURL" lines theme={null}
+# Simple string
+result1=$(curl -s https://openrouter.ai/api/v1/responses \
+  -H "Authorization: Bearer $OPENROUTER_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"model": "openai/gpt-5-nano", "input": "Hello!"}')
+
+# Message array (OpenResponses format)
+result2=$(curl -s https://openrouter.ai/api/v1/responses \
+  -H "Authorization: Bearer $OPENROUTER_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"model": "openai/gpt-5-nano", "input": [{"role": "user", "content": "Hello!"}]}')
+
+# With system instructions
+result3=$(curl -s https://openrouter.ai/api/v1/responses \
+  -H "Authorization: Bearer $OPENROUTER_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"model": "openai/gpt-5-nano", "instructions": "You are a helpful assistant.", "input": "Hello!"}')
 ```
 
 ## What's Next?

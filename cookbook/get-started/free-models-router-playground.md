@@ -98,6 +98,36 @@ print(response.json())
 
 ```
 
+```go title="Go" lines theme={null}
+package main
+
+import (
+	"bytes"
+	"fmt"
+	"io"
+	"net/http"
+	"os"
+)
+
+func main() {
+	body := []byte(`{"model": "openrouter/free", "input": "Hello!"}`)
+
+	req, _ := http.NewRequest("POST", "https://openrouter.ai/api/v1/responses", bytes.NewReader(body))
+	req.Header.Set("Authorization", "Bearer "+os.Getenv("OPENROUTER_API_KEY"))
+	req.Header.Set("Content-Type", "application/json")
+
+	res, err := http.DefaultClient.Do(req)
+	if err != nil {
+		panic(err)
+	}
+	defer res.Body.Close()
+
+	data, _ := io.ReadAll(res.Body)
+	fmt.Println(string(data))
+}
+
+```
+
 ```text title="Output" theme={null}
 {
   id: "gen-1793735267-m7jJEKSgytnOhwdrar9j",

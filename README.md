@@ -2,7 +2,7 @@
 
 Markdown mirror of [OpenRouter's documentation](https://openrouter.ai/docs/quickstart).
 
-Contains **576 pages**, discovered from the [page index](https://openrouter.ai/docs/llms.txt) and [supplementary index](https://openrouter.ai/docs/sitemap.xml).
+Contains **583 pages**, discovered from the [page index](https://openrouter.ai/docs/llms.txt) and [supplementary index](https://openrouter.ai/docs/sitemap.xml).
 
 Links to mirrored pages point to local files; external links and images remain online. Code examples and OpenAPI blocks are preserved.
 
@@ -43,6 +43,7 @@ Generated files are replaced by the next successful sync. Original content belon
 - [Get current API key](api/api-reference/api-keys/get-current-api-key.md)
 - [List API keys](api/api-reference/api-keys/list-api-keys.md)
 - [Update an API key](api/api-reference/api-keys/update-an-api-key.md)
+- [Cancel a batch](api/api-reference/batch/cancel-a-batch.md)
 - [Create a batch](api/api-reference/batch/create-a-batch.md)
 - [Delete a batch](api/api-reference/batch/delete-a-batch.md)
 - [Get a batch](api/api-reference/batch/get-a-batch.md)
@@ -96,14 +97,19 @@ Generated files are replaced by the next successful sync. Original content belon
 - [Get a member policy assignment](api/api-reference/guardrail-policies/get-a-member-policy-assignment.md)
 - [Get a model availability policy](api/api-reference/guardrail-policies/get-a-model-availability-policy.md)
 - [Get a moderation policy](api/api-reference/guardrail-policies/get-a-moderation-policy.md)
+- [Get a SCIM group policy assignment](api/api-reference/guardrail-policies/get-a-scim-group-policy-assignment.md)
 - [Get an API key policy assignment](api/api-reference/guardrail-policies/get-an-api-key-policy-assignment.md)
 - [List budget policies](api/api-reference/guardrail-policies/list-budget-policies.md)
 - [List model availability policies](api/api-reference/guardrail-policies/list-model-availability-policies.md)
 - [List moderation policies](api/api-reference/guardrail-policies/list-moderation-policies.md)
+- [List opt-outs from a SCIM group policy assignment](api/api-reference/guardrail-policies/list-opt-outs-from-a-scim-group-policy-assignment.md)
+- [List SCIM group policy assignments](api/api-reference/guardrail-policies/list-scim-group-policy-assignments.md)
 - [List workspace-wide policies](api/api-reference/guardrail-policies/list-workspace-wide-policies.md)
+- [Restore a member to a SCIM group policy](api/api-reference/guardrail-policies/restore-a-member-to-a-scim-group-policy.md)
 - [Update a budget policy](api/api-reference/guardrail-policies/update-a-budget-policy.md)
 - [Update a model availability policy](api/api-reference/guardrail-policies/update-a-model-availability-policy.md)
 - [Update a moderation policy](api/api-reference/guardrail-policies/update-a-moderation-policy.md)
+- [Update a SCIM group policy assignment](api/api-reference/guardrail-policies/update-a-scim-group-policy-assignment.md)
 - [Update a workspace-wide policy](api/api-reference/guardrail-policies/update-a-workspace-wide-policy.md)
 - [Bulk assign keys to a guardrail](api/api-reference/guardrails/bulk-assign-keys-to-a-guardrail.md)
 - [Bulk assign members to a guardrail](api/api-reference/guardrails/bulk-assign-members-to-a-guardrail.md)
@@ -483,6 +489,7 @@ Generated files are replaced by the next successful sync. Original content belon
 - [Custom Classifiers](guides/features/classifiers.md)
 - [OpenAI Compatibility](guides/features/compatibility.md)
 - [Containers](guides/features/containers.md)
+- [Decisions API schema reference](guides/features/decisions-schema.md)
 - [Decisions API](guides/features/decisions.md)
 - [Files API](guides/features/files-api.md)
 - [Guardrails](guides/features/guardrails.md)

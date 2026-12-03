@@ -265,6 +265,22 @@ def send_chat(payload: dict) -> dict:
 
 ```
 
+```bash title="cURL" lines theme={null}
+# Posts one chat completions request, checks the HTTP status, and prints the
+# assistant message as returned, ready to append to messages.
+send_chat() {
+  local raw status
+  raw=$(curl -sS -w '\n%{http_code}' https://openrouter.ai/api/v1/chat/completions \
+    -H "Authorization: Bearer $OPENROUTER_API_KEY" \
+    -H "Content-Type: application/json" \
+    -d "$1")
+  status=${raw##*$'\n'}
+  raw=${raw%$'\n'*}
+  if [ "$status" != 200 ]; then echo "$status: $raw" >&2; return 1; fi
+  jq -e '.choices[0].message' <<<"$raw" || { echo "unexpected response: $raw" >&2; return 1; }
+}
+```
+
 ## Function Signature
 
 Parameter functions receive a `TurnContext` and return the parameter value:
@@ -515,7 +531,7 @@ if err != nil {
 Build instructions based on conversation state:
 
 ```typescript lines theme={null}
-const result = openrouter.callModel({
+const result = callModel(openrouter, {
   model: 'openai/gpt-5-nano',
   instructions: (ctx) => {
     const base = 'You are a helpful assistant.';
@@ -529,7 +545,7 @@ const result = openrouter.callModel({
     return `${base}\n${turnInfo}`;
   },
   input: 'Continue helping me...',
-  tools: [helpTool],
+  tools: [helpTool] as const,
 });
 ```
 
@@ -598,10 +614,13 @@ for turns := 1; ; turns++ {
 Adjust output length based on task:
 
 ```typescript lines theme={null}
-const result = openrouter.callModel({
+const input = 'Give me a detailed explanation';
+
+const result = callModel(openrouter, {
   model: 'openai/gpt-5-nano',
   maxOutputTokens: (ctx) => {
-    const lastMessage = JSON.stringify(ctx.turnRequest?.input).toLowerCase();
+    // turnRequest may be undefined on the first turn: fall back to the initial input
+    const lastMessage = JSON.stringify(ctx.turnRequest?.input ?? input).toLowerCase();
 
     if (lastMessage.includes('summarize') || lastMessage.includes('brief')) {
       return 200;
@@ -611,7 +630,7 @@ const result = openrouter.callModel({
     }
     return 500;
   },
-  input: 'Give me a detailed explanation',
+  input,
 });
 ```
 
@@ -673,22 +692,18 @@ if err != nil {
 Enable features dynamically:
 
 ```typescript lines theme={null}
-const result = openrouter.callModel({
+const result = callModel(openrouter, {
   model: 'anthropic/claude-sonnet-4.5',
 
-  // Enable thinking for complex turns
-  provider: async (ctx) => {
+  // Enable reasoning (extended thinking) for complex turns
+  reasoning: async (ctx) => {
     const enableThinking = ctx.numberOfTurns > 2;
 
-    return enableThinking ? {
-      anthropic: {
-        thinking: { type: 'enabled', budgetTokens: 1000 },
-      },
-    } : undefined;
+    return enableThinking ? { effort: 'high' } : undefined;
   },
 
   input: 'Solve this complex problem',
-  tools: [analysisTool],
+  tools: [analysisTool] as const,
 });
 ```
 
@@ -953,14 +968,14 @@ const result = callModel(openrouter, {
 
 ```python title="Python" lines theme={null}
 # Good: Pure function
-def model(ctx):
-    return "gpt-4" if ctx["number_of_turns"] > 3 else "gpt-4o-mini"
+def pure_model(ctx):
+    return "openai/gpt-4" if ctx["number_of_turns"] > 3 else "openai/gpt-4o-mini"
 
 
 # Avoid: Side effects
-def model(ctx):
+def impure_model(ctx):
     log_to_database(ctx)  # Side effect
-    return "gpt-4"
+    return "openai/gpt-4"
 
 ```
 

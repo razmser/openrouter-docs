@@ -39,8 +39,8 @@ tags:
   - description: BYOK endpoints
     name: BYOK
   - description: >-
-      Submit, list, poll, and delete asynchronous batches of inference requests.
-      See https://openrouter.ai/docs/batch-quickstart.
+      Submit, list, poll, cancel, and delete asynchronous batches of inference
+      requests. See https://openrouter.ai/docs/batch-quickstart.
     name: Batch
   - description: Benchmarks endpoints
     name: Benchmarks
@@ -177,7 +177,7 @@ paths:
               example:
                 data:
                   - email: jane.doe@example.com
-                    external_id: scim_usr_3J9P6a5UiLQcpRMGx4bdOVrKceF
+                    external_id: 00u1a2b3c4D5e6F7g8h9
                     first_name: Jane
                     id: user_2dHFtVWx2n56w6HkM0000000000
                     last_name: Doe
@@ -195,18 +195,19 @@ paths:
                           type: string
                         external_id:
                           description: >-
-                            The member's SCIM user ID, which your identity
-                            provider stores for their OpenRouter account (Okta
-                            shows it as External ID); not the SCIM `externalId`
-                            attribute. Set when your organization's SCIM
-                            directory provisions, updates or syncs the member.
-                            Null when this organization's directory did not
-                            provision the member (for example, they were
-                            invited, signed up directly, or provisioned by
-                            another organization's directory) or has not synced
-                            them yet. Members can keep their last synced value
+                            The member's user ID at your identity provider,
+                            recorded when they sign in through your
+                            organization's SSO connection. Your identity
+                            provider must send the user ID attribute that
+                            connection reads (for Okta, `id` = `user.id`; for
+                            other identity providers, contact support). Set for
+                            members your organization's SCIM directory
+                            provisioned, once OpenRouter syncs them after that
+                            sign-in. Null before then, or when this
+                            organization's directory did not provision the
+                            member. Members can keep their last synced value
                             after the directory is removed.
-                          example: scim_usr_3J9P6a5UiLQcpRMGx4bdOVrKceF
+                          example: 00u1a2b3c4D5e6F7g8h9
                           type:
                             - string
                             - 'null'

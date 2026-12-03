@@ -8,6 +8,146 @@
 
 Entries on this page are generated automatically from [OpenAPI specification](api_reference/overview.md) diffs when releases ship. Breaking changes are reviewed by a human before publication. See [API Versioning](api_reference/versioning.md) for what counts as a breaking change and how deprecations are announced. Endpoint paths are shown relative to the API base URL (`https://openrouter.ai/api/v1`).
 
+**December 3, 2026**
+
+## New endpoints
+
+* [`GET /guardrails/policies/assignments/scim-groups`](api/api-reference/guardrail-policies/list-scim-group-policy-assignments.md): List SCIM group policy assignments
+* [`GET /guardrails/policies/assignments/scim-groups/{mapping_id}`](api/api-reference/guardrail-policies/get-a-scim-group-policy-assignment.md): Get a SCIM group policy assignment
+* [`PATCH /guardrails/policies/assignments/scim-groups/{mapping_id}`](api/api-reference/guardrail-policies/update-a-scim-group-policy-assignment.md): Update a SCIM group policy assignment
+* [`GET /guardrails/policies/assignments/scim-groups/{mapping_id}/opt-outs`](api/api-reference/guardrail-policies/list-opt-outs-from-a-scim-group-policy-assignment.md): List opt-outs from a SCIM group policy assignment
+* [`DELETE /guardrails/policies/assignments/scim-groups/{mapping_id}/opt-outs`](api/api-reference/guardrail-policies/restore-a-member-to-a-scim-group-policy.md): Restore a member to a SCIM group policy
+
+## New schemas
+
+* `DeleteScimGroupOptOutResponse`
+  * Used by [`DELETE /guardrails/policies/assignments/scim-groups/{mapping_id}/opt-outs`](api/api-reference/guardrail-policies/restore-a-member-to-a-scim-group-policy.md)
+* `ListScimGroupOptOutsResponse`
+  * Used by [`GET /guardrails/policies/assignments/scim-groups/{mapping_id}/opt-outs`](api/api-reference/guardrail-policies/list-opt-outs-from-a-scim-group-policy-assignment.md)
+* `ListScimGroupPolicyAssignmentsResponse`
+  * Used by [`GET /guardrails/policies/assignments/scim-groups`](api/api-reference/guardrail-policies/list-scim-group-policy-assignments.md)
+* `ScimGroupOptOut`
+  * Used by [`GET /guardrails/policies/assignments/scim-groups/{mapping_id}/opt-outs`](api/api-reference/guardrail-policies/list-opt-outs-from-a-scim-group-policy-assignment.md)
+* `ScimGroupPolicyAssignment`
+  * Used by [`GET /guardrails/policies/assignments/scim-groups`](api/api-reference/guardrail-policies/list-scim-group-policy-assignments.md), [`GET /guardrails/policies/assignments/scim-groups/{mapping_id}`](api/api-reference/guardrail-policies/get-a-scim-group-policy-assignment.md), [`PATCH /guardrails/policies/assignments/scim-groups/{mapping_id}`](api/api-reference/guardrail-policies/update-a-scim-group-policy-assignment.md)
+* `ScimGroupPolicyAssignmentResponse`
+  * Used by [`GET /guardrails/policies/assignments/scim-groups/{mapping_id}`](api/api-reference/guardrail-policies/get-a-scim-group-policy-assignment.md), [`PATCH /guardrails/policies/assignments/scim-groups/{mapping_id}`](api/api-reference/guardrail-policies/update-a-scim-group-policy-assignment.md)
+* `UpdateScimGroupPolicyAssignmentRequest`
+  * Used by [`PATCH /guardrails/policies/assignments/scim-groups/{mapping_id}`](api/api-reference/guardrail-policies/update-a-scim-group-policy-assignment.md)
+
+**December 2, 2026**
+
+## New endpoints
+
+* [`POST /batches/{id}/cancel`](api/api-reference/batch/cancel-a-batch.md): Cancel a batch
+
+## Modified endpoints
+
+* [`GET /byok`](api/api-reference/byok/list-byok-provider-credentials.md): parameter `provider` updated
+* [`POST /videos`](api/api-reference/video-generation/submit-a-video-generation-request.md): response schema updated
+* [`GET /videos/{jobId}`](api/api-reference/video-generation/poll-video-generation-status.md): response schema updated
+* [`GET /models`](api/api-reference/models/list-all-models-and-their-properties.md): description updated
+* [`POST /batches/{id}/cancel`](api/api-reference/batch/cancel-a-batch.md): description updated
+* [`GET /organization/members`](api/api-reference/organization/list-organization-members.md): response schema updated; description updated
+
+## New response codes
+
+* [`DELETE /guardrails/{id}`](api/api-reference/guardrails/delete-a-guardrail.md): now returns `400`
+* [`GET /guardrails/{id}`](api/api-reference/guardrails/get-a-guardrail.md): now returns `400`
+
+## Modified schemas
+
+* `KeyBudget`: description updated
+  * Used by [`GET /key`](api/api-reference/api-keys/get-current-api-key.md)
+* `BYOKProviderSlug`: enum property\_added
+
+  **4 endpoints using this schema**
+
+  * [`GET /byok`](api/api-reference/byok/list-byok-provider-credentials.md)
+  * [`GET /byok/{id}`](api/api-reference/byok/get-a-byok-provider-credential.md)
+  * [`PATCH /byok/{id}`](api/api-reference/byok/update-a-byok-provider-credential.md)
+  * [`POST /byok`](api/api-reference/byok/create-a-byok-provider-credential.md)
+* `MessagesStartEvent`: property `provider` updated
+  * Used by [`POST /messages`](api/api-reference/anthropic-messages/create-a-message.md)
+* `ProviderName`: enum property\_added
+
+  **18 endpoints using this schema**
+
+  * [`GET /endpoints/zdr`](api/api-reference/endpoints/preview-the-impact-of-zdr-on-the-available-endpoints.md)
+  * [`GET /models/{author}/{slug}/endpoints`](api/api-reference/endpoints/list-all-endpoints-for-a-model.md)
+  * [`POST /api/alpha/decisions`](api/api-reference/alphadecisions/submit-a-decisions-request.md)
+  * [`POST /api/alpha/extractions`](api/api-reference/alphaextractions/submit-an-extractions-request.md)
+  * [`POST /audio/speech`](api/api-reference/tts/create-speech.md)
+  * [`POST /audio/transcriptions`](api/api-reference/stt/create-transcription.md)
+  * [`POST /batches`](api/api-reference/batch/create-a-batch.md)
+  * [`POST /chat/completions`](api/api-reference/chat/create-a-chat-completion.md)
+  * [`POST /embeddings`](api/api-reference/embeddings/submit-an-embedding-request.md)
+  * [`POST /images`](api/api-reference/images/generate-an-image.md)
+  * [`POST /messages`](api/api-reference/anthropic-messages/create-a-message.md)
+  * [`POST /presets/{slug}/chat/completions`](api/api-reference/presets/create-a-preset-from-a-chat-completions-request-body.md)
+  * [`POST /presets/{slug}/messages`](api/api-reference/presets/create-a-preset-from-a-messages-request-body.md)
+  * [`POST /presets/{slug}/responses`](api/api-reference/presets/create-a-preset-from-a-responses-request-body.md)
+  * [`POST /rerank`](api/api-reference/rerank/submit-a-rerank-request.md)
+  * [`POST /responses`](api/api-reference/responses/create-a-response.md)
+  * [`POST /systemone`](api/api-reference/systemone/submit-a-system-one-request.md)
+  * [`POST /videos`](api/api-reference/video-generation/submit-a-video-generation-request.md)
+* `ProviderOptions`: new property `langchain`
+
+  **15 endpoints using this schema**
+
+  * [`POST /api/alpha/decisions`](api/api-reference/alphadecisions/submit-a-decisions-request.md)
+  * [`POST /api/alpha/extractions`](api/api-reference/alphaextractions/submit-an-extractions-request.md)
+  * [`POST /audio/speech`](api/api-reference/tts/create-speech.md)
+  * [`POST /audio/transcriptions`](api/api-reference/stt/create-transcription.md)
+  * [`POST /chat/completions`](api/api-reference/chat/create-a-chat-completion.md)
+  * [`POST /embeddings`](api/api-reference/embeddings/submit-an-embedding-request.md)
+  * [`POST /images`](api/api-reference/images/generate-an-image.md)
+  * [`POST /messages`](api/api-reference/anthropic-messages/create-a-message.md)
+  * [`POST /presets/{slug}/chat/completions`](api/api-reference/presets/create-a-preset-from-a-chat-completions-request-body.md)
+  * [`POST /presets/{slug}/messages`](api/api-reference/presets/create-a-preset-from-a-messages-request-body.md)
+  * [`POST /presets/{slug}/responses`](api/api-reference/presets/create-a-preset-from-a-responses-request-body.md)
+  * [`POST /rerank`](api/api-reference/rerank/submit-a-rerank-request.md)
+  * [`POST /responses`](api/api-reference/responses/create-a-response.md)
+  * [`POST /systemone`](api/api-reference/systemone/submit-a-system-one-request.md)
+  * [`POST /videos`](api/api-reference/video-generation/submit-a-video-generation-request.md)
+* `ProviderResponse`: enum property\_added
+  * Used by [`GET /generation`](api/api-reference/generations/get-request-&-usage-metadata-for-a-generation.md)
+* `VideoGenerationResponse`: example modified; description updated
+  * Used by [`GET /videos/{jobId}`](api/api-reference/video-generation/poll-video-generation-status.md), [`POST /videos`](api/api-reference/video-generation/submit-a-video-generation-request.md)
+* `ProviderOptions`: new property `celeris`
+
+  **15 endpoints using this schema**
+
+  * [`POST /api/alpha/decisions`](api/api-reference/alphadecisions/submit-a-decisions-request.md)
+  * [`POST /api/alpha/extractions`](api/api-reference/alphaextractions/submit-an-extractions-request.md)
+  * [`POST /audio/speech`](api/api-reference/tts/create-speech.md)
+  * [`POST /audio/transcriptions`](api/api-reference/stt/create-transcription.md)
+  * [`POST /chat/completions`](api/api-reference/chat/create-a-chat-completion.md)
+  * [`POST /embeddings`](api/api-reference/embeddings/submit-an-embedding-request.md)
+  * [`POST /images`](api/api-reference/images/generate-an-image.md)
+  * [`POST /messages`](api/api-reference/anthropic-messages/create-a-message.md)
+  * [`POST /presets/{slug}/chat/completions`](api/api-reference/presets/create-a-preset-from-a-chat-completions-request-body.md)
+  * [`POST /presets/{slug}/messages`](api/api-reference/presets/create-a-preset-from-a-messages-request-body.md)
+  * [`POST /presets/{slug}/responses`](api/api-reference/presets/create-a-preset-from-a-responses-request-body.md)
+  * [`POST /rerank`](api/api-reference/rerank/submit-a-rerank-request.md)
+  * [`POST /responses`](api/api-reference/responses/create-a-response.md)
+  * [`POST /systemone`](api/api-reference/systemone/submit-a-system-one-request.md)
+  * [`POST /videos`](api/api-reference/video-generation/submit-a-video-generation-request.md)
+* `GenerationResponse`: property `api_type` updated
+  * Used by [`GET /generation`](api/api-reference/generations/get-request-&-usage-metadata-for-a-generation.md)
+* `DeferredToolsControl`: description updated
+
+  **6 endpoints using this schema**
+
+  * [`POST /chat/completions`](api/api-reference/chat/create-a-chat-completion.md)
+  * [`POST /messages`](api/api-reference/anthropic-messages/create-a-message.md)
+  * [`POST /presets/{slug}/chat/completions`](api/api-reference/presets/create-a-preset-from-a-chat-completions-request-body.md)
+  * [`POST /presets/{slug}/messages`](api/api-reference/presets/create-a-preset-from-a-messages-request-body.md)
+  * [`POST /presets/{slug}/responses`](api/api-reference/presets/create-a-preset-from-a-responses-request-body.md)
+  * [`POST /responses`](api/api-reference/responses/create-a-response.md)
+* `ImageGenerationRequest`: enum property\_added
+  * Used by [`POST /images`](api/api-reference/images/generate-an-image.md)
+
 **December 1, 2026**
 
 ## New endpoints
@@ -15,6 +155,9 @@ Entries on this page are generated automatically from [OpenAPI specification](ap
 * [`GET /audio/transcriptions/models`](api/api-reference/stt/list-speech-to-text-models.md): List speech-to-text models
 * [`GET /audio/transcriptions/models/{author}/{slug}`](api/api-reference/stt/get-a-speech-to-text-model.md): Get a speech-to-text model
 * [`GET /rerank/models`](api/api-reference/rerank/list-all-rerank-models.md): List all rerank models
+* [`GET /scim/organization-role-mappings`](api/api-reference/scim/list-scim-organization-role-mappings.md): List SCIM organization role mappings
+* [`POST /scim/organization-role-mappings`](api/api-reference/scim/create-a-scim-organization-role-mapping.md): Create a SCIM organization role mapping
+* [`DELETE /scim/organization-role-mappings/{id}`](api/api-reference/scim/delete-a-scim-organization-role-mapping.md): Delete a SCIM organization role mapping
 
 ## Modified endpoints
 
@@ -50,6 +193,16 @@ Entries on this page are generated automatically from [OpenAPI specification](ap
   * Used by [`GET /audio/transcriptions/models`](api/api-reference/stt/list-speech-to-text-models.md), [`GET /audio/transcriptions/models/{author}/{slug}`](api/api-reference/stt/get-a-speech-to-text-model.md)
 * `TranscriptionModelsListResponse`
   * Used by [`GET /audio/transcriptions/models`](api/api-reference/stt/list-speech-to-text-models.md)
+* `CreateScimOrganizationRoleMappingRequest`
+  * Used by [`POST /scim/organization-role-mappings`](api/api-reference/scim/create-a-scim-organization-role-mapping.md)
+* `CreateScimOrganizationRoleMappingResponse`
+  * Used by [`POST /scim/organization-role-mappings`](api/api-reference/scim/create-a-scim-organization-role-mapping.md)
+* `DeleteScimOrganizationRoleMappingResponse`
+  * Used by [`DELETE /scim/organization-role-mappings/{id}`](api/api-reference/scim/delete-a-scim-organization-role-mapping.md)
+* `ListScimOrganizationRoleMappingsResponse`
+  * Used by [`GET /scim/organization-role-mappings`](api/api-reference/scim/list-scim-organization-role-mappings.md)
+* `ScimOrganizationRoleMapping`
+  * Used by [`GET /scim/organization-role-mappings`](api/api-reference/scim/list-scim-organization-role-mappings.md), [`POST /scim/organization-role-mappings`](api/api-reference/scim/create-a-scim-organization-role-mapping.md)
 
 ## Modified schemas
 

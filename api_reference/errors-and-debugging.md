@@ -825,7 +825,7 @@ Mid-stream errors are emitted as an SSE `error` event with the same shape:
 
 ## Debugging
 
-To inspect the exact request body OpenRouter sends to the upstream provider, set `debug.echo_upstream_body` on a streaming request. [Debugging Requests](debugging.md) shows the [option shape](debugging.md#debug-option-shape), [usage examples](debugging.md#usage) for [Chat Completions](debugging.md#chat-completions) and the [Responses API](debugging.md#responses-api), the [debug response format](debugging.md#debug-response-format) for [Chat Completions](debugging.md#chat-completions-1) and the [Responses API](debugging.md#responses-api-1), [important notes](debugging.md#important-notes), [use cases](debugging.md#use-cases), and [privacy and redaction](debugging.md#privacy-and-redaction).
+To inspect the exact request body OpenRouter sends to the upstream provider, set `debug.echo_upstream_body` on a streaming request. [Debugging Requests](debugging.md) shows the [option shape](debugging.md#debug-option-shape), [usage examples](debugging.md#usage) for [Chat Completions](debugging.md#chat-completions) and the [Responses API](debugging.md#responses-api), the [debug response format](debugging.md#debug-response-format) for [Chat Completions](debugging.md#chat-completions-response-format) and the [Responses API](debugging.md#responses-api-response-format), [important notes](debugging.md#important-notes), [use cases](debugging.md#use-cases), and [privacy and redaction](debugging.md#privacy-and-redaction).
 
 > [!WARNING]
 >

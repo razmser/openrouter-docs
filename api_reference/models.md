@@ -375,6 +375,18 @@ print(json.dumps({"id": model["id"], "name": model["name"], "pricing": model["pr
 ```
 
 ```go title="Go" lines theme={null}
+package main
+
+import (
+	"encoding/json"
+	"errors"
+	"fmt"
+	"log"
+	"net/http"
+	"strconv"
+	"strings"
+)
+
 type OpenRouterModel struct {
 	ID      string `json:"id"`
 	Name    string `json:"name"`
@@ -417,6 +429,16 @@ func getCheapestStableChatModel() (*OpenRouterModel, error) {
 
 	return nil, errors.New("no models matched the selection criteria")
 }
+
+func main() {
+	model, err := getCheapestStableChatModel()
+	if err != nil {
+		log.Fatal(err)
+	}
+	out, _ := json.MarshalIndent(model, "", "  ")
+	fmt.Println(string(out))
+}
+
 ```
 
 ```bash title="cURL" lines theme={null}

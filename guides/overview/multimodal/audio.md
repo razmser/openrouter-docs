@@ -591,6 +591,35 @@ echo "Received $AUDIO_LEN base64 characters of audio"
 
 ```
 
+```bash title="cURL" lines theme={null}
+EVENTS=$(curl -sSfN https://openrouter.ai/api/v1/chat/completions \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer $OPENROUTER_API_KEY" \
+  -d '{
+  "model": "openai/gpt-audio",
+  "messages": [
+    {
+      "role": "user",
+      "content": "Say hello in a friendly tone."
+    }
+  ],
+  "modalities": ["text", "audio"],
+  "audio": {
+    "voice": "alloy",
+    "format": "pcm16"
+  },
+  "stream": true
+}' | sed -n 's/^data: //p' | grep -v '^\[DONE\]')
+
+# Audio output requires streaming: collect transcript and base64 audio deltas
+echo "Transcript: $(jq -rj '.choices[0].delta.audio.transcript // empty' <<< "$EVENTS")"
+
+# The joined data deltas are the full base64-encoded audio (raw PCM16)
+AUDIO_LEN=$(jq -rj '.choices[0].delta.audio.data // empty' <<< "$EVENTS" | wc -c | tr -d ' ')
+echo "Received $AUDIO_LEN base64 characters of audio"
+
+```
+
 ```text title="Output" theme={null}
 Transcript: Hello! It's great to meet you. How are you doing today?
 Received 252800 base64 characters of audio

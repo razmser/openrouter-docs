@@ -28,6 +28,7 @@ The Batch API takes thousands of requests in one call, runs them in the backgrou
 | Input | Requests go inline in the JSON body. There is no JSONL file to upload. |
 | Results | Paginate normalized rows with `GET /api/v1/batches/{id}/results`, or read them inline on `GET /api/v1/batches/{id}`. Match each result to its request with `custom_id`. |
 | Notifications | Optional signed webhook when the batch finishes. |
+| Cancellation | Stop a running OpenAI batch or Google Vertex batch job with `POST /api/v1/batches/{id}/cancel`. Enabled per organization. See [Cancel the batch](../../batch-quickstart.md#cancel-the-batch). |
 | Data | Stored requests and finalized results artifacts are deleted 30 days after each artifact is written, or when you delete the batch. Batch endpoints do not train on your data. |
 
 ## How it works
@@ -161,7 +162,7 @@ Creating batch...
 >
 > A `202` means OpenRouter stored the batch, not that the batch is valid. OpenRouter checks each request after it accepts the batch. If a check fails, the batch moves to `failed` and `error.message` says why.
 
-The [Batch quickstart](../../batch-quickstart.md) walks through every step, including webhooks, polling, [paginating large batch results](../../batch-quickstart.md#paginating-large-batch-results), images and files, and deletion.
+The [Batch quickstart](../../batch-quickstart.md) walks through every step, including webhooks, polling, [paginating large batch results](../../batch-quickstart.md#paginating-large-batch-results), images and files, [cancellation](../../batch-quickstart.md#cancel-the-batch), and deletion.
 
 ## Batch status
 
@@ -174,7 +175,7 @@ validating → in_progress → finalizing → completed
 | `completed` | The batch finished. Some requests in it can still have errors. |
 | `failed` | A check failed, or the provider rejected the batch. `error.message` says why. |
 | `expired` | The provider did not finish before `expires_at`. |
-| `cancelled` | The provider cancelled the batch. |
+| `cancelled` | The provider cancelled the batch after [a cancel request](../../batch-quickstart.md#cancel-the-batch) or a cancel in the provider's console. On OpenAI, `results` holds the finished requests that OpenAI returns and any unrun requests from its error file (each with `error.type` set to `batch_cancelled`). On every other provider, a cancelled batch returns no results. |
 
 > [!NOTE]
 >
@@ -190,7 +191,8 @@ Before OpenRouter accepts a batch, it estimates the cost. If the estimate is mor
 
 | Not supported | What to do instead |
 | - | - |
-| Cancel a batch | Wait for the batch to finish, then [delete it](../../batch-quickstart.md#delete-the-batch). |
+| Cancel a batch other than an OpenAI batch or Google Vertex batch job, or in an organization without [cancellation](../../batch-quickstart.md#cancel-the-batch) enabled | Wait for the batch to finish, then [delete it](../../batch-quickstart.md#delete-the-batch). |
+| Results from a cancelled batch on a provider other than OpenAI | OpenRouter returns no results, including for requests that finished before the cancellation. The provider still charges for those requests. |
 | Image or audio output | Use the sync API. Batch returns text and embeddings. |
 | Base64 images, audio input, and video other than YouTube | Send public image URLs, or use the sync API. See [Images and files](../../batch-quickstart.md#add-images-and-files). |
 | OpenRouter web search (`:online`, the `web` plugin) | Use the provider's own search tool on a model that supports it. |

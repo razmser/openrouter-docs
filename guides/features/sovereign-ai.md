@@ -58,7 +58,6 @@ const openRouter = new OpenRouter({
 const response = await openRouter.responses.send({
   responsesRequest: {
     models: [
-      'mistralai/mistral-medium-3.1',
       'mistralai/mistral-large-2512',
       'openai/gpt-4.1-mini',
     ],
@@ -80,7 +79,6 @@ const response = await fetch('https://eu.openrouter.ai/api/v1/responses', {
   },
   body: JSON.stringify({
     models: [
-      'mistralai/mistral-medium-3.1',
       'mistralai/mistral-large-2512',
       'openai/gpt-4.1-mini',
     ],
@@ -103,7 +101,6 @@ headers = {
 
 response = requests.post('https://eu.openrouter.ai/api/v1/responses', headers=headers, json={
   'models': [
-    'mistralai/mistral-medium-3.1',
     'mistralai/mistral-large-2512',
     'openai/gpt-4.1-mini',
   ],
@@ -120,7 +117,6 @@ curl https://eu.openrouter.ai/api/v1/responses \
   -H "Content-Type: application/json" \
   -d '{
     "models": [
-      "mistralai/mistral-medium-3.1",
       "mistralai/mistral-large-2512",
       "openai/gpt-4.1-mini"
     ],
@@ -144,7 +140,6 @@ import (
 func main() {
 	body, _ := json.Marshal(map[string]any{
 		"models": []string{
-			"mistralai/mistral-medium-3.1",
 			"mistralai/mistral-large-2512",
 			"openai/gpt-4.1-mini",
 		},

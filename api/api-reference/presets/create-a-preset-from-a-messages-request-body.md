@@ -39,8 +39,8 @@ tags:
   - description: BYOK endpoints
     name: BYOK
   - description: >-
-      Submit, list, poll, and delete asynchronous batches of inference requests.
-      See https://openrouter.ai/docs/batch-quickstart.
+      Submit, list, poll, cancel, and delete asynchronous batches of inference
+      requests. See https://openrouter.ai/docs/batch-quickstart.
     name: Batch
   - description: Benchmarks endpoints
     name: Benchmarks
@@ -1114,10 +1114,8 @@ components:
           description: >-
             How the universal profile exposes the hidden catalog to the
             provider. Absent or `wrappers`: the `tool_search` and `tool_exec`
-            tools. `code_mode`: one `tool_code` tool that runs a short
-            JavaScript program in which `search()` and `call()` reach the
-            catalog, so several searches and calls complete in one tool result.
-            Experimental.
+            tools. `code_mode` is retired and rejected with HTTP 400 (kept in
+            the enum for schema backward compatibility).
           enum:
             - wrappers
             - code_mode
@@ -3727,6 +3725,7 @@ components:
         - BaseTen
         - BytePlus
         - Black Forest Labs
+        - Celeris
         - Cerebras
         - Chutes
         - Cirrascale
@@ -3766,6 +3765,7 @@ components:
         - Inferact vLLM
         - Inflection
         - KT
+        - LangChain
         - Liquid
         - Makora
         - Mara
@@ -3913,6 +3913,9 @@ components:
           additionalProperties: {}
           type: object
         byteplus:
+          additionalProperties: {}
+          type: object
+        celeris:
           additionalProperties: {}
           type: object
         centml:
@@ -4066,6 +4069,9 @@ components:
           additionalProperties: {}
           type: object
         lambda:
+          additionalProperties: {}
+          type: object
+        langchain:
           additionalProperties: {}
           type: object
         lepton:

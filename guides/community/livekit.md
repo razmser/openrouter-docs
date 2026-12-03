@@ -36,6 +36,14 @@ session = AgentSession(
 )
 ```
 
+```go title="Go" lines theme={null}
+llm := openrouter.New(
+	openrouter.WithSecurity(os.Getenv("OPENROUTER_API_KEY")),
+)
+model := "anthropic/claude-sonnet-4.5"
+// pass llm and model to your voice agent pipeline, alongside tts, stt, vad, turn detection, etc.
+```
+
 ### Text-to-Speech and Speech-to-Text
 
 The same OpenAI plugin can send your agent's speech synthesis and transcription through OpenRouter. Point `openai.TTS` and `openai.STT` at `https://openrouter.ai/api/v1` and pass an OpenRouter model ID. TTS calls the [Text-to-Speech API](https://openrouter.ai/docs/docs/guides/overview/multimodal/tts) and STT calls the [Speech-to-Text API](https://openrouter.ai/docs/docs/guides/overview/multimodal/stt), so any model and voice those guides list works here.
@@ -194,6 +202,20 @@ res=$(curl -sS --fail-with-body https://openrouter.ai/api/v1/chat/completions \
 
 echo "Model that answered: $(echo "$res" | jq -r '.model')"
 echo "$res" | jq -r '.choices[0].message.content'
+
+```
+
+```bash title="cURL" lines theme={null}
+# The LiveKit plugin can't run here, so call OpenRouter directly with the same fallback configuration
+# Fallback models are tried in order if the primary model is unavailable
+curl -s https://openrouter.ai/api/v1/chat/completions \
+  -H "Authorization: Bearer $OPENROUTER_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "openai/gpt-4o",
+    "models": ["openai/gpt-4o", "anthropic/claude-sonnet-4.5", "openai/gpt-5-mini"],
+    "messages": [{"role": "user", "content": "Say hello in one short sentence."}]
+  }' | jq -r '"Model that answered: \(.model)", .choices[0].message.content'
 
 ```
 

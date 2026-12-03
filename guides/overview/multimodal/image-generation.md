@@ -291,6 +291,10 @@ out, _ := json.MarshalIndent(free, "", "  ")
 fmt.Println(string(out))
 ```
 
+```json title="Output" theme={null}
+[]
+```
+
 Pass a `:free` ID as `model` to `POST /api/v1/images`, or to `GET /api/v1/images/models/{author}/{slug}:free/endpoints` to see the free endpoints and their parameters. See [Free Variants](../../routing/model-variants/free.md) for routing behavior and [Rate limits](../../../api_reference/limits.md#rate-limits) for free-tier per-minute and daily quotas.
 
 ## API Usage
@@ -524,7 +528,7 @@ Check the model's `supported_parameters` to see which values each endpoint accep
 
 ```json lines theme={null}
 {
-  "model": "openai/gpt-image-1",
+  "model": "openai/gpt-image-2.6-sunburst",
   "prompt": "a product photo",
   "quality": "high",
   "output_format": "png",
@@ -545,7 +549,7 @@ Request up to 10 images per call with `n`:
 
 ```json lines theme={null}
 {
-  "model": "openai/gpt-image-1",
+  "model": "openai/gpt-image-2.6-sunburst",
   "prompt": "a cute cat",
   "n": 4
 }
@@ -559,7 +563,7 @@ Pass one or more reference images via `input_references` to edit an existing ima
 
 ```json lines theme={null}
 {
-  "model": "openai/gpt-image-1",
+  "model": "openai/gpt-image-2.6-sunburst",
   "prompt": "make this scene look like a watercolor painting",
   "input_references": [
     {
@@ -576,6 +580,108 @@ To list all models that accept `input_references` along with each model's allowe
 
 ```bash lines theme={null}
 curl -s "https://openrouter.ai/api/v1/images/models" | jq '[.data[] | select(.supported_parameters.input_references != null) | {id, input_references: .supported_parameters.input_references}]'
+```
+
+```typescript title="TypeScript" lines theme={null}
+const res = await fetch('https://openrouter.ai/api/v1/images/models');
+const models = await res.json();
+
+const withReferences = models.data
+  .filter((m: any) => m.supported_parameters?.input_references != null)
+  .map((m: any) => ({ id: m.id, input_references: m.supported_parameters.input_references }));
+
+console.log(JSON.stringify(withReferences, null, 2));
+```
+
+```python title="Python" lines theme={null}
+import json
+import requests
+
+res = requests.get("https://openrouter.ai/api/v1/images/models")
+
+models = [
+    {"id": m["id"], "input_references": m["supported_parameters"]["input_references"]}
+    for m in res.json()["data"]
+    if (m.get("supported_parameters") or {}).get("input_references") is not None
+]
+print(json.dumps(models, indent=2))
+```
+
+```go title="Go" lines theme={null}
+res, err := http.Get("https://openrouter.ai/api/v1/images/models")
+if err != nil {
+	log.Fatal(err)
+}
+defer res.Body.Close()
+
+var models struct {
+	Data []struct {
+		ID                  string `json:"id"`
+		SupportedParameters struct {
+			InputReferences json.RawMessage `json:"input_references"`
+		} `json:"supported_parameters"`
+	} `json:"data"`
+}
+if err := json.NewDecoder(res.Body).Decode(&models); err != nil {
+	log.Fatal(err)
+}
+
+type entry struct {
+	ID              string          `json:"id"`
+	InputReferences json.RawMessage `json:"input_references"`
+}
+result := []entry{}
+for _, m := range models.Data {
+	ref := m.SupportedParameters.InputReferences
+	if len(ref) > 0 && string(ref) != "null" {
+		result = append(result, entry{m.ID, ref})
+	}
+}
+out, _ := json.MarshalIndent(result, "", "  ")
+fmt.Println(string(out))
+```
+
+```text title="Output" theme={null}
+[
+  {
+    "id": "microsoft/mai-image-2.7-flash",
+    "input_references": {
+      "type": "range",
+      "min": 0,
+      "max": 5
+    }
+  },
+  {
+    "id": "microsoft/mai-image-2.7",
+    "input_references": {
+      "type": "range",
+      "min": 0,
+      "max": 5
+    }
+  },
+  {
+    "id": "bytedance-seed/seedream-5-5",
+    "input_references": {
+      "type": "range",
+      "min": 0,
+      "max": 10
+    }
+  },
+  {
+    "id": "minimax/minimax-h3-image-highspeed",
+    "input_references": {
+      "type": "range",
+      "min": 0,
+      "max": 16
+    }
+  },
+  {
+    "id": "minimax/minimax-h3-image",
+    "input_references": {
+      "type": "range",
+      "min": 0,
+      "max": 16
+    }
 ```
 
 > [!NOTE]
@@ -665,7 +771,7 @@ Models that support native SSE streaming (`supports_streaming: true` in the disc
 
 ```json lines theme={null}
 {
-  "model": "openai/gpt-image-1",
+  "model": "openai/gpt-image-2.6-sunburst",
   "prompt": "a detailed landscape",
   "stream": true
 }
