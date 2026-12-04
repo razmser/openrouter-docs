@@ -175,7 +175,14 @@ paths:
             `output_delivery` is `"url"`, returns `application/json` with `{
             url, expires_at, media_type }` (a 24-hour signed download URL)
             unless zero-data-retention or missing workspace causes fallback to
-            raw audio streaming.
+            raw audio streaming. When `timestamp_granularities` is nonempty,
+            always returns `application/json`: `{ audio, media_type }` with
+            base64 audio (`SpeechTimedAudioResponse`), or `{ url, expires_at,
+            media_type }` with URL delivery (`SpeechTimedUrlResponse`), each
+            with the requested `words` and/or `characters` timings. A timed
+            `url` request that cannot get a signed URL (zero-data-retention,
+            missing workspace, or storage failure) returns the inline `{ audio,
+            media_type }` envelope with no `url`.
         '400':
           content:
             application/json:
@@ -278,6 +285,18 @@ paths:
               schema:
                 $ref: '#/components/schemas/ServiceUnavailableResponse'
           description: Service Unavailable - Service temporarily unavailable
+        '504':
+          content:
+            application/json:
+              example:
+                error:
+                  code: 504
+                  message: The operation was aborted due to timeout
+              schema:
+                $ref: '#/components/schemas/GatewayTimeoutResponse'
+          description: >-
+            Gateway Timeout - Provider did not respond before the upstream
+            deadline
         '524':
           content:
             application/json:
@@ -322,8 +341,14 @@ components:
             setting; only routed to endpoints that support voice cloning (and
             multiple references or image references when those parts are sent).
             Image mode: exactly one `image_url` part; only routed to endpoints
-            that support image references. An empty array is treated as no
-            reference.
+            that support image references. Video mode: exactly one `video_url`
+            part with a public http(s) URL, optionally with one to three
+            `input_audio` parts (and their `text` transcripts) grouped as in
+            audio mode, and no `image_url` part; Seed Audio 1.5 ignores those
+            transcripts, so the words the voices speak go in `input`; only
+            routed to endpoints that support video references (and voice cloning
+            when clips are sent, plus multiple references for two or three
+            clips). An empty array is treated as no reference.
           example:
             - input_audio:
                 data: data:audio/wav;base64,UklGRuQXDABXQVZF...
@@ -347,15 +372,21 @@ components:
         output_delivery:
           description: >-
             `stream` (default) streams the audio bytes directly in the response
-            body. `url` stores the generated audio in OpenRouter storage and
-            returns a JSON response with a signed download `url`, `expires_at`,
-            and `media_type`. The URL is a bearer link: anyone holding it can
-            download the audio until it expires, up to 24 hours after the audio
-            was stored (use `expires_at`); the stored copy is deleted by the
-            storage lifecycle within the following day. Falls back to streaming
-            raw audio bytes when a URL cannot be issued because
-            zero-data-retention applies (account settings, guardrails,
-            `provider.zdr`, or a ZDR endpoint) or the request has no workspace.
+            body (or returns inline base64 JSON when `timestamp_granularities`
+            is nonempty). `url` stores the generated audio in OpenRouter storage
+            and returns a JSON response with a signed download `url`,
+            `expires_at`, and `media_type` (plus `words` and/or `characters`
+            when `timestamp_granularities` is nonempty). The URL is a bearer
+            link: anyone holding it can download the audio until it expires, up
+            to 24 hours after the audio was stored (use `expires_at`); the
+            stored copy is deleted by the storage lifecycle within the following
+            day. When a URL cannot be issued (zero-data-retention via account
+            settings, guardrails, `provider.zdr`, or a ZDR endpoint; no
+            workspace; or storage failure), untimed requests fall back to
+            streaming raw audio bytes (except on a storage failure for responses
+            larger than 10 MiB, which returns an error), and timed requests fall
+            back to inline base64 JSON (`{audio, media_type, words?,
+            characters?}`) with no `url`.
           enum:
             - stream
             - url
@@ -461,7 +492,9 @@ components:
           type: object
         response_format:
           default: pcm
-          description: Audio output format
+          description: >-
+            Audio output format. Defaults to `pcm`, or to `mp3` when
+            `timestamp_granularities` is nonempty.
           enum:
             - mp3
             - pcm
@@ -486,6 +519,35 @@ components:
           example: 1
           format: double
           type: number
+        timestamp_granularities:
+          description: >-
+            Timings to return with the audio. When nonempty, the response is
+            JSON instead of raw audio bytes: `{audio, media_type, words?,
+            characters?}` with base64 audio, or `{url, expires_at, media_type,
+            words?, characters?}` when `output_delivery` is `url`. If a signed
+            URL cannot be issued (ZDR, no workspace, or storage failure), timed
+            `url` requests fall back to the inline `{audio, media_type, ...}`
+            envelope with no `url`. The audio defaults to `mp3` unless
+            `response_format` is set. Each timing entry is `{text, start, end}`
+            in seconds. Only routed to endpoints that support every requested
+            granularity (`supported_parameters.timestamp_granularities` on the
+            speech models list). A timed response is sent once the whole audio
+            is generated, not streamed, and is capped at 10 MiB of decoded audio
+            for both inline and `url` delivery (the provider timed response,
+            including its alignment data, is capped too); longer outputs return
+            an error, so use a shorter input or a smaller audio format.
+            Generated SDKs still type the 200 response as binary audio for
+            compatibility; call the HTTP endpoint directly and parse the JSON
+            response when using `timestamp_granularities`. An empty array is
+            treated as no timings.
+          example:
+            - word
+          items:
+            enum:
+              - word
+              - character
+            type: string
+          type: array
         trace:
           $ref: '#/components/schemas/TraceConfig'
         user:
@@ -718,6 +780,27 @@ components:
       required:
         - error
       type: object
+    GatewayTimeoutResponse:
+      description: Gateway Timeout - Provider did not respond before the upstream deadline
+      example:
+        error:
+          code: 504
+          message: The operation was aborted due to timeout
+      properties:
+        error:
+          $ref: '#/components/schemas/GatewayTimeoutResponseErrorData'
+        openrouter_metadata:
+          additionalProperties: {}
+          type:
+            - object
+            - 'null'
+        user_id:
+          type:
+            - string
+            - 'null'
+      required:
+        - error
+      type: object
     EdgeNetworkTimeoutResponse:
       description: Infrastructure Timeout - Provider request timed out at edge network
       example:
@@ -780,6 +863,7 @@ components:
           image_url: '#/components/schemas/SpeechInputReferenceImage'
           input_audio: '#/components/schemas/SpeechInputReferenceAudio'
           text: '#/components/schemas/SpeechInputReferenceText'
+          video_url: '#/components/schemas/SpeechInputReferenceVideo'
         propertyName: type
       example:
         input_audio:
@@ -789,6 +873,7 @@ components:
         - $ref: '#/components/schemas/SpeechInputReferenceAudio'
         - $ref: '#/components/schemas/SpeechInputReferenceText'
         - $ref: '#/components/schemas/SpeechInputReferenceImage'
+        - $ref: '#/components/schemas/SpeechInputReferenceVideo'
     ProviderName:
       enum:
         - Modal
@@ -1624,6 +1709,25 @@ components:
         - code
         - message
       type: object
+    GatewayTimeoutResponseErrorData:
+      description: Error data for GatewayTimeoutResponse
+      example:
+        code: 504
+        message: The operation was aborted due to timeout
+      properties:
+        code:
+          type: integer
+        message:
+          type: string
+        metadata:
+          additionalProperties: {}
+          type:
+            - object
+            - 'null'
+      required:
+        - code
+        - message
+      type: object
     EdgeNetworkTimeoutResponseErrorData:
       description: Error data for EdgeNetworkTimeoutResponse
       example:
@@ -1745,6 +1849,29 @@ components:
         - type
         - text
       type: object
+    SpeechInputReferenceVideo:
+      description: >-
+        Reference video the generated audio is made for (sound and voice matched
+        to the footage, same length as the clip). At most one per request; it
+        may come with one to three `input_audio` parts (voices for the footage,
+        with `input` giving the words they speak) but never with an `image_url`
+        part. Only routed to endpoints that support video references, which bill
+        at their video rate.
+      example:
+        type: video_url
+        video_url:
+          url: https://example.com/clip.mp4
+      properties:
+        type:
+          enum:
+            - video_url
+          type: string
+        video_url:
+          $ref: '#/components/schemas/SpeechInputReferenceVideoInput'
+      required:
+        - type
+        - video_url
+      type: object
     SpeechInputReferenceImageInput:
       description: Reference image input object
       example:
@@ -1791,6 +1918,22 @@ components:
           format: uri
           maxLength: 2048
           type: string
+      type: object
+    SpeechInputReferenceVideoInput:
+      description: Reference video input object
+      example:
+        url: https://example.com/clip.mp4
+      properties:
+        url:
+          description: >-
+            Public http(s) URL of the reference video. The provider downloads
+            it; OpenRouter does not fetch it, and data URIs are rejected.
+          example: https://example.com/clip.mp4
+          maxLength: 2048
+          minLength: 1
+          type: string
+      required:
+        - url
       type: object
   securitySchemes:
     apiKey:

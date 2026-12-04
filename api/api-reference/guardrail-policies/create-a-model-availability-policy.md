@@ -248,6 +248,12 @@ components:
             minLength: 1
             type: string
           type: array
+        move_existing_assignments:
+          description: >-
+            When creating a new workspace default, also move the replaced
+            default policy's explicit member and API key assignments onto this
+            policy. Defaults to `false`.
+          type: boolean
         name:
           description: Policy name
           example: Engineering monthly budget

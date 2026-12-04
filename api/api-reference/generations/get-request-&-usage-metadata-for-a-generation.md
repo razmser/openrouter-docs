@@ -385,6 +385,14 @@ components:
               type:
                 - integer
                 - 'null'
+            billed_duration_ms:
+              description: >-
+                Billed duration in milliseconds for duration-metered
+                generations, or null if not applicable
+              example: 60000
+              type:
+                - integer
+                - 'null'
             cache_discount:
               description: Discount applied due to caching
               example: 0.0002

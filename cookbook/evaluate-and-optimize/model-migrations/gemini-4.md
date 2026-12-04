@@ -74,7 +74,6 @@ A hop that stops at a limit returns the continuation token in `reasoning_details
           {
             "type": "reasoning.encrypted",
             "id": "gemini-continuation",
-            "format": "google-gemini-v1",
             "data": "<opaque continuation token>",
             "index": 0
           }
@@ -101,7 +100,6 @@ To continue, append the assistant message with its `reasoning_details` and resen
         {
           "type": "reasoning.encrypted",
           "id": "gemini-continuation",
-          "format": "google-gemini-v1",
           "data": "<opaque continuation token>"
         }
       ]
@@ -178,8 +176,7 @@ A hop that stops at a limit returns `status: "incomplete"` with `incomplete_deta
       "type": "reasoning",
       "id": "gemini-continuation",
       "summary": [],
-      "encrypted_content": "<opaque continuation token>",
-      "format": "google-gemini-v1"
+      "encrypted_content": "<opaque continuation token>"
     }
   ]
 }
@@ -198,8 +195,7 @@ To continue, append the reasoning item to `input`:
       "type": "reasoning",
       "id": "gemini-continuation",
       "summary": [],
-      "encrypted_content": "<opaque continuation token>",
-      "format": "google-gemini-v1"
+      "encrypted_content": "<opaque continuation token>"
     }
   ]
 }

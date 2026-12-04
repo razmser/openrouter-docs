@@ -5531,7 +5531,10 @@ components:
         data:
           type: string
         format:
-          $ref: '#/components/schemas/ReasoningFormat'
+          deprecated: true
+          type:
+            - string
+            - 'null'
         id:
           type:
             - string
@@ -5561,7 +5564,10 @@ components:
         arguments:
           type: string
         format:
-          $ref: '#/components/schemas/ReasoningFormat'
+          deprecated: true
+          type:
+            - string
+            - 'null'
         id:
           type:
             - string
@@ -5595,7 +5601,10 @@ components:
         type: reasoning.summary
       properties:
         format:
-          $ref: '#/components/schemas/ReasoningFormat'
+          deprecated: true
+          type:
+            - string
+            - 'null'
         id:
           type:
             - string
@@ -5622,7 +5631,10 @@ components:
         type: reasoning.text
       properties:
         format:
-          $ref: '#/components/schemas/ReasoningFormat'
+          deprecated: true
+          type:
+            - string
+            - 'null'
         id:
           type:
             - string
@@ -5698,26 +5710,6 @@ components:
         - type
         - container_id
       type: object
-    ReasoningFormat:
-      enum:
-        - unknown
-        - openai-responses-v1
-        - azure-openai-responses-v1
-        - bedrock-amazon-responses-v1
-        - bedrock-openai-responses-v1
-        - bedrock-xai-responses-v1
-        - xai-responses-v1
-        - meta-responses-v1
-        - google-vertex-meta-responses-v1
-        - google-vertex-xai-responses-v1
-        - openrouter-stealth-v1
-        - anthropic-claude-v1
-        - google-gemini-v1
-        - null
-      example: unknown
-      type:
-        - string
-        - 'null'
     ContainerFileIds:
       description: >-
         Workspace file ids (or_file_…) to attach into the container before the

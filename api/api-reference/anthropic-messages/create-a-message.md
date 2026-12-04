@@ -1446,6 +1446,8 @@ components:
                   - $ref: '#/components/schemas/MessagesBashToolResultBlock'
                   - $ref: '#/components/schemas/ORAnthropicToolSearchResultParam'
                   - $ref: '#/components/schemas/MessagesToolSearchToolResultBlock'
+                  - $ref: '#/components/schemas/MessagesMcpToolUseBlock'
+                  - $ref: '#/components/schemas/MessagesMcpToolResultBlock'
               type: array
         output_config:
           $ref: '#/components/schemas/AnthropicMessageOutputConfig'
@@ -3791,6 +3793,67 @@ components:
         - type
         - tool_use_id
         - content
+      type: object
+    MessagesMcpToolUseBlock:
+      description: >-
+        MCP tool call emitted by an upstream Anthropic assistant turn for
+        replay.
+      example:
+        id: mcptoolu_01abc
+        input:
+          city: Paris
+        name: get_forecast
+        server_name: weather
+        type: mcp_tool_use
+      properties:
+        cache_control:
+          $ref: '#/components/schemas/AnthropicCacheControlDirective'
+        id:
+          type: string
+        input: {}
+        name:
+          type: string
+        server_name:
+          type: string
+        type:
+          enum:
+            - mcp_tool_use
+          type: string
+      required:
+        - type
+        - id
+        - name
+        - server_name
+      type: object
+    MessagesMcpToolResultBlock:
+      description: >-
+        MCP tool result block paired with a prior `mcp_tool_use` block for
+        replay.
+      example:
+        content: Sunny, 21C
+        is_error: false
+        tool_use_id: mcptoolu_01abc
+        type: mcp_tool_result
+      properties:
+        cache_control:
+          $ref: '#/components/schemas/AnthropicCacheControlDirective'
+        content:
+          anyOf:
+            - type: string
+            - items:
+                $ref: '#/components/schemas/AnthropicTextBlockParam'
+              type: array
+        is_error:
+          type: boolean
+        tool_use_id:
+          type: string
+        type:
+          enum:
+            - mcp_tool_result
+          type: string
+      required:
+        - type
+        - tool_use_id
       type: object
     AnthropicMessageOutputConfig:
       additionalProperties: false

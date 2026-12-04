@@ -164,7 +164,7 @@ Organizations support role-based access control:
 
 > [accordion] How many members can an organization have?
 >
-> An organization can only have 10 members. Contact support if you need more.
+> An organization can have up to 20 members. Contact support if you need more.
 
 > [accordion] Can organization members see each other's usage data?
 >

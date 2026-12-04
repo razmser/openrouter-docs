@@ -171,49 +171,6 @@ paths:
         '200':
           content:
             application/json:
-              example:
-                data:
-                  architecture:
-                    input_modalities:
-                      - text
-                    instruct_type: chatml
-                    modality: text->text
-                    output_modalities:
-                      - text
-                    tokenizer: GPT
-                  canonical_slug: openai/gpt-4
-                  context_length: 8192
-                  created: 1692901234
-                  default_parameters: null
-                  description: >-
-                    GPT-4 is a large multimodal model that can solve difficult
-                    problems with greater accuracy.
-                  endpoints:
-                    - /api/v1/chat/completions
-                    - /api/v1/completions
-                    - /api/v1/messages
-                    - /api/v1/responses
-                  expiration_date: null
-                  id: openai/gpt-4
-                  knowledge_cutoff: null
-                  links:
-                    details: /api/v1/models/openai/gpt-4/endpoints
-                  name: GPT-4
-                  per_request_limits: null
-                  pricing:
-                    completion: '0.00006'
-                    image: '0'
-                    prompt: '0.00003'
-                    request: '0'
-                  supported_parameters:
-                    - temperature
-                    - top_p
-                    - max_tokens
-                  supported_voices: null
-                  top_provider:
-                    context_length: 8192
-                    is_moderated: true
-                    max_completion_tokens: 4096
               schema:
                 $ref: '#/components/schemas/ModelResponse'
           description: Returns the model details
@@ -275,6 +232,7 @@ components:
             - /api/v1/responses
           expiration_date: null
           id: openai/gpt-4
+          is_open_weight: false
           knowledge_cutoff: null
           links:
             details: /api/v1/models/openai/gpt-4/endpoints
@@ -381,11 +339,17 @@ components:
         description: >-
           GPT-4 is a large multimodal model that can solve difficult problems
           with greater accuracy.
+        endpoints:
+          - /api/v1/chat/completions
+          - /api/v1/completions
+          - /api/v1/messages
+          - /api/v1/responses
         expiration_date: null
         id: openai/gpt-4
+        is_open_weight: false
         knowledge_cutoff: null
         links:
-          details: /api/v1/models/openai/gpt-5.4/endpoints
+          details: /api/v1/models/openai/gpt-4/endpoints
         name: GPT-4
         per_request_limits: null
         pricing:
@@ -393,15 +357,6 @@ components:
           image: '0'
           prompt: '0.00003'
           request: '0'
-        reasoning:
-          default_effort: medium
-          default_enabled: true
-          mandatory: false
-          supported_efforts:
-            - high
-            - medium
-            - low
-            - minimal
         supported_parameters:
           - temperature
           - top_p
@@ -471,6 +426,13 @@ components:
           description: Unique identifier for the model
           example: openai/gpt-4
           type: string
+        is_open_weight:
+          description: >-
+            Whether the model has publicly released weights. A preset reports
+            true only when every listed model is known to be open-weight;
+            routing presets report false.
+          example: false
+          type: boolean
         knowledge_cutoff:
           description: >-
             The date up to which the model was trained on data. ISO 8601 date
@@ -825,9 +787,9 @@ components:
             Price in USD per request. For rerank endpoints priced by search
             unit, this is the price in USD per search unit. How search units are
             counted depends on the provider. For Amazon Bedrock rerank,
-            OpenRouter counts 500-token chunks based on the estimated token
-            count of each query-document pair, with up to 100 chunks per search
-            unit.
+            OpenRouter counts 500-token chunks (512-token chunks for Amazon
+            Rerank) based on the estimated token count of each query-document
+            pair, with up to 100 chunks per search unit.
           type: string
         web_search:
           description: Price in USD per web search

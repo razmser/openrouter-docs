@@ -2,7 +2,7 @@
 
 Markdown mirror of [OpenRouter's documentation](https://openrouter.ai/docs/quickstart).
 
-Contains **583 pages**, discovered from the [page index](https://openrouter.ai/docs/llms.txt) and [supplementary index](https://openrouter.ai/docs/sitemap.xml).
+Contains **588 pages**, discovered from the [page index](https://openrouter.ai/docs/llms.txt) and [supplementary index](https://openrouter.ai/docs/sitemap.xml).
 
 Links to mirrored pages point to local files; external links and images remain online. Code examples and OpenAPI blocks are preserved.
 
@@ -86,20 +86,24 @@ Generated files are replaced by the next successful sync. Original content belon
 - [Change a member policy assignment](api/api-reference/guardrail-policies/change-a-member-policy-assignment.md)
 - [Change an API key policy assignment](api/api-reference/guardrail-policies/change-an-api-key-policy-assignment.md)
 - [Create a budget policy](api/api-reference/guardrail-policies/create-a-budget-policy.md)
+- [Create a capacity policy](api/api-reference/guardrail-policies/create-a-capacity-policy.md)
 - [Create a model availability policy](api/api-reference/guardrail-policies/create-a-model-availability-policy.md)
 - [Create a moderation policy](api/api-reference/guardrail-policies/create-a-moderation-policy.md)
 - [Create a workspace-wide policy](api/api-reference/guardrail-policies/create-a-workspace-wide-policy.md)
 - [Delete a budget policy](api/api-reference/guardrail-policies/delete-a-budget-policy.md)
+- [Delete a capacity policy](api/api-reference/guardrail-policies/delete-a-capacity-policy.md)
 - [Delete a model availability policy](api/api-reference/guardrail-policies/delete-a-model-availability-policy.md)
 - [Delete a moderation policy](api/api-reference/guardrail-policies/delete-a-moderation-policy.md)
 - [Delete a workspace-wide policy](api/api-reference/guardrail-policies/delete-a-workspace-wide-policy.md)
 - [Get a budget policy](api/api-reference/guardrail-policies/get-a-budget-policy.md)
+- [Get a capacity policy](api/api-reference/guardrail-policies/get-a-capacity-policy.md)
 - [Get a member policy assignment](api/api-reference/guardrail-policies/get-a-member-policy-assignment.md)
 - [Get a model availability policy](api/api-reference/guardrail-policies/get-a-model-availability-policy.md)
 - [Get a moderation policy](api/api-reference/guardrail-policies/get-a-moderation-policy.md)
 - [Get a SCIM group policy assignment](api/api-reference/guardrail-policies/get-a-scim-group-policy-assignment.md)
 - [Get an API key policy assignment](api/api-reference/guardrail-policies/get-an-api-key-policy-assignment.md)
 - [List budget policies](api/api-reference/guardrail-policies/list-budget-policies.md)
+- [List capacity policies](api/api-reference/guardrail-policies/list-capacity-policies.md)
 - [List model availability policies](api/api-reference/guardrail-policies/list-model-availability-policies.md)
 - [List moderation policies](api/api-reference/guardrail-policies/list-moderation-policies.md)
 - [List opt-outs from a SCIM group policy assignment](api/api-reference/guardrail-policies/list-opt-outs-from-a-scim-group-policy-assignment.md)
@@ -107,6 +111,7 @@ Generated files are replaced by the next successful sync. Original content belon
 - [List workspace-wide policies](api/api-reference/guardrail-policies/list-workspace-wide-policies.md)
 - [Restore a member to a SCIM group policy](api/api-reference/guardrail-policies/restore-a-member-to-a-scim-group-policy.md)
 - [Update a budget policy](api/api-reference/guardrail-policies/update-a-budget-policy.md)
+- [Update a capacity policy](api/api-reference/guardrail-policies/update-a-capacity-policy.md)
 - [Update a model availability policy](api/api-reference/guardrail-policies/update-a-model-availability-policy.md)
 - [Update a moderation policy](api/api-reference/guardrail-policies/update-a-moderation-policy.md)
 - [Update a SCIM group policy assignment](api/api-reference/guardrail-policies/update-a-scim-group-policy-assignment.md)

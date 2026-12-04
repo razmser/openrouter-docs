@@ -1409,19 +1409,6 @@ The `reasoning_details` field contains an array of reasoning detail objects. Eac
 All reasoning detail objects share these common fields:
 
 * `id` (string | null): Unique identifier for the reasoning detail
-* `format` (string): The format of the reasoning detail, with possible values:
-  * `"unknown"` - Format is not specified
-  * `"openai-responses-v1"` - OpenAI responses format version 1
-  * `"azure-openai-responses-v1"` - Azure OpenAI responses format version 1
-  * `"bedrock-openai-responses-v1"` - Amazon Bedrock OpenAI responses format version 1
-  * `"bedrock-xai-responses-v1"` - Amazon Bedrock xAI responses format version 1
-  * `"xai-responses-v1"` - SpaceXSI responses format version 1
-  * `"meta-responses-v1"` - Meta responses format version 1
-  * `"google-vertex-meta-responses-v1"` - Meta on Google Vertex responses format version 1 (requests may still send the retired `"google-vertex-responses-v1"`, which maps to this value)
-  * `"google-vertex-xai-responses-v1"` - xAI on Google Vertex responses format version 1
-  * `"openrouter-stealth-v1"` - OpenRouter stealth model format version 1
-  * `"anthropic-claude-v1"` - Anthropic Claude format version 1 (default)
-  * `"google-gemini-v1"` - Google Gemini format version 1
 * `index` (number, optional): Sequential index of the reasoning detail
 
 #### Reasoning Detail Types
@@ -1435,7 +1422,6 @@ Contains a high-level summary of the reasoning process:
   "type": "reasoning.summary",
   "summary": "The model analyzed the problem by first identifying key constraints, then evaluating possible solutions...",
   "id": "reasoning-summary-1",
-  "format": "anthropic-claude-v1",
   "index": 0
 }
 ```
@@ -1449,7 +1435,6 @@ Contains encrypted reasoning data that may be redacted or protected:
   "type": "reasoning.encrypted",
   "data": "eyJlbmNyeXB0ZWQiOiJ0cnVlIiwiY29udGVudCI6IltSRURBQ1RFRF0ifQ==",
   "id": "reasoning-encrypted-1",
-  "format": "anthropic-claude-v1",
   "index": 1
 }
 ```
@@ -1464,7 +1449,6 @@ Contains raw text reasoning with optional signature verification:
   "text": "Let me think through this step by step:\n1. First, I need to understand the user's question...",
   "signature": "sha256:abc123def456...",
   "id": "reasoning-text-1",
-  "format": "anthropic-claude-v1",
   "index": 2
 }
 ```
@@ -1487,7 +1471,6 @@ In non-streaming responses, `reasoning_details` appears in the message:
             "type": "reasoning.summary",
             "summary": "Analyzed the problem by breaking it into components",
             "id": "reasoning-summary-1",
-            "format": "anthropic-claude-v1",
             "index": 0
           },
           {
@@ -1495,7 +1478,6 @@ In non-streaming responses, `reasoning_details` appears in the message:
             "text": "Let me work through this systematically:\n1. First consideration...\n2. Second consideration...",
             "signature": null,
             "id": "reasoning-text-1",
-            "format": "anthropic-claude-v1",
             "index": 1
           }
         ]
@@ -1520,7 +1502,6 @@ In streaming responses, `reasoning_details` appears in delta chunks as the reaso
             "text": "Let me think about this step by step...",
             "signature": null,
             "id": "reasoning-text-1",
-            "format": "anthropic-claude-v1",
             "index": 0
           }
         ]

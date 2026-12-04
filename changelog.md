@@ -17,6 +17,18 @@ Entries on this page are generated automatically from [OpenAPI specification](ap
 * [`PATCH /guardrails/policies/assignments/scim-groups/{mapping_id}`](api/api-reference/guardrail-policies/update-a-scim-group-policy-assignment.md): Update a SCIM group policy assignment
 * [`GET /guardrails/policies/assignments/scim-groups/{mapping_id}/opt-outs`](api/api-reference/guardrail-policies/list-opt-outs-from-a-scim-group-policy-assignment.md): List opt-outs from a SCIM group policy assignment
 * [`DELETE /guardrails/policies/assignments/scim-groups/{mapping_id}/opt-outs`](api/api-reference/guardrail-policies/restore-a-member-to-a-scim-group-policy.md): Restore a member to a SCIM group policy
+* [`GET /guardrails/policies/capacity`](api/api-reference/guardrail-policies/list-capacity-policies.md): List capacity policies
+* [`POST /guardrails/policies/capacity`](api/api-reference/guardrail-policies/create-a-capacity-policy.md): Create a capacity policy
+* [`GET /guardrails/policies/capacity/{id}`](api/api-reference/guardrail-policies/get-a-capacity-policy.md): Get a capacity policy
+* [`PUT /guardrails/policies/capacity/{id}`](api/api-reference/guardrail-policies/update-a-capacity-policy.md): Update a capacity policy
+* [`DELETE /guardrails/policies/capacity/{id}`](api/api-reference/guardrail-policies/delete-a-capacity-policy.md): Delete a capacity policy
+
+## Modified endpoints
+
+* [`GET /guardrails/policies/assignments/api-keys/{hash}`](api/api-reference/guardrail-policies/get-an-api-key-policy-assignment.md): description updated
+* [`GET /guardrails/policies/assignments/members/{member_id}`](api/api-reference/guardrail-policies/get-a-member-policy-assignment.md): description updated
+* [`POST /private-endpoints`](api/api-reference/private-endpoints/create-a-private-endpoint.md): description updated
+* [`POST /private-endpoints/{id}/validate`](api/api-reference/private-endpoints/validate-a-draft-private-endpoint.md): description updated
 
 ## New schemas
 
@@ -34,6 +46,49 @@ Entries on this page are generated automatically from [OpenAPI specification](ap
   * Used by [`GET /guardrails/policies/assignments/scim-groups/{mapping_id}`](api/api-reference/guardrail-policies/get-a-scim-group-policy-assignment.md), [`PATCH /guardrails/policies/assignments/scim-groups/{mapping_id}`](api/api-reference/guardrail-policies/update-a-scim-group-policy-assignment.md)
 * `UpdateScimGroupPolicyAssignmentRequest`
   * Used by [`PATCH /guardrails/policies/assignments/scim-groups/{mapping_id}`](api/api-reference/guardrail-policies/update-a-scim-group-policy-assignment.md)
+* `CapacityGuardrailPolicy`
+  * Used by [`POST /guardrails/policies/capacity`](api/api-reference/guardrail-policies/create-a-capacity-policy.md), [`PUT /guardrails/policies/capacity/{id}`](api/api-reference/guardrail-policies/update-a-capacity-policy.md)
+* `CapacityGuardrailPolicyDetail`
+  * Used by [`GET /guardrails/policies/capacity/{id}`](api/api-reference/guardrail-policies/get-a-capacity-policy.md)
+* `CapacityGuardrailPolicyDetailResponse`
+  * Used by [`GET /guardrails/policies/capacity/{id}`](api/api-reference/guardrail-policies/get-a-capacity-policy.md)
+* `CapacityGuardrailPolicyResponse`
+  * Used by [`POST /guardrails/policies/capacity`](api/api-reference/guardrail-policies/create-a-capacity-policy.md), [`PUT /guardrails/policies/capacity/{id}`](api/api-reference/guardrail-policies/update-a-capacity-policy.md)
+* `CapacityGuardrailPolicySummary`
+  * Used by [`GET /guardrails/policies/capacity`](api/api-reference/guardrail-policies/list-capacity-policies.md)
+* `CreateCapacityGuardrailPolicyRequest`
+  * Used by [`POST /guardrails/policies/capacity`](api/api-reference/guardrail-policies/create-a-capacity-policy.md)
+* `GuardrailCapacityLimit`
+
+  **4 endpoints using this schema**
+
+  * [`GET /guardrails/policies/capacity`](api/api-reference/guardrail-policies/list-capacity-policies.md)
+  * [`GET /guardrails/policies/capacity/{id}`](api/api-reference/guardrail-policies/get-a-capacity-policy.md)
+  * [`POST /guardrails/policies/capacity`](api/api-reference/guardrail-policies/create-a-capacity-policy.md)
+  * [`PUT /guardrails/policies/capacity/{id}`](api/api-reference/guardrail-policies/update-a-capacity-policy.md)
+* `GuardrailCapacityPolicyConfig`
+
+  **4 endpoints using this schema**
+
+  * [`GET /guardrails/policies/capacity`](api/api-reference/guardrail-policies/list-capacity-policies.md)
+  * [`GET /guardrails/policies/capacity/{id}`](api/api-reference/guardrail-policies/get-a-capacity-policy.md)
+  * [`POST /guardrails/policies/capacity`](api/api-reference/guardrail-policies/create-a-capacity-policy.md)
+  * [`PUT /guardrails/policies/capacity/{id}`](api/api-reference/guardrail-policies/update-a-capacity-policy.md)
+* `ListCapacityGuardrailPoliciesResponse`
+  * Used by [`GET /guardrails/policies/capacity`](api/api-reference/guardrail-policies/list-capacity-policies.md)
+* `UpdateCapacityGuardrailPolicyRequest`
+  * Used by [`PUT /guardrails/policies/capacity/{id}`](api/api-reference/guardrail-policies/update-a-capacity-policy.md)
+
+## Modified schemas
+
+* `ChangeGuardrailPolicyAssignmentRequest`: description updated
+  * Used by [`PUT /guardrails/policies/assignments/api-keys/{hash}`](api/api-reference/guardrail-policies/change-an-api-key-policy-assignment.md), [`PUT /guardrails/policies/assignments/members/{member_id}`](api/api-reference/guardrail-policies/change-a-member-policy-assignment.md)
+* `CreateBudgetGuardrailPolicyRequest`: new property `move_existing_assignments`
+  * Used by [`POST /guardrails/policies/budget`](api/api-reference/guardrail-policies/create-a-budget-policy.md)
+* `CreateModelAvailabilityGuardrailPolicyRequest`: new property `move_existing_assignments`
+  * Used by [`POST /guardrails/policies/model-availability`](api/api-reference/guardrail-policies/create-a-model-availability-policy.md)
+* `CreateModerationGuardrailPolicyRequest`: new property `move_existing_assignments`
+  * Used by [`POST /guardrails/policies/moderation`](api/api-reference/guardrail-policies/create-a-moderation-policy.md)
 
 **December 2, 2026**
 

@@ -419,7 +419,10 @@ components:
           example: png
           type: string
         prompt:
-          description: Text description of the desired image
+          description: >-
+            Text description of the desired image. Required by every model
+            except image-only tools such as background removal, which reject
+            requests without an input image instead.
           example: a red panda astronaut floating in space, studio lighting
           minLength: 1
           type: string
@@ -519,7 +522,6 @@ components:
           type: string
       required:
         - model
-        - prompt
       type: object
     ImageGenerationResponse:
       description: Image generation response

@@ -171,12 +171,18 @@ paths:
             example: 0df9e665-d932-5740-b2c7-b52af166bc11
             format: uuid
             type: string
-        - description: Policy type the assignment is read or changed for
+        - description: >-
+            Policy type the assignment is read or changed for. `rate_limit` is
+            an Enterprise private beta feature and requires an
+            organization-scoped management key and an explicit `workspace_id`.
           in: query
           name: policy_type
           required: true
           schema:
-            description: Policy type the assignment is read or changed for
+            description: >-
+              Policy type the assignment is read or changed for. `rate_limit` is
+              an Enterprise private beta feature and requires an
+              organization-scoped management key and an explicit `workspace_id`.
             enum:
               - budget
               - model_availability

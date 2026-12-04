@@ -1052,6 +1052,11 @@ components:
               - allOf:
                   - $ref: '#/components/schemas/OutputReasoningItem'
                   - properties:
+                      format:
+                        deprecated: true
+                        type:
+                          - string
+                          - 'null'
                       summary:
                         items:
                           $ref: '#/components/schemas/ReasoningSummaryText'
@@ -1064,7 +1069,6 @@ components:
                   content:
                     - text: First, we analyze the problem...
                       type: reasoning_text
-                  format: anthropic-claude-v1
                   id: reasoning-123
                   signature: EvcBCkgIChABGAIqQKkSDbRuVEQUk9qN1odC098l9SEj...
                   status: completed
@@ -3400,13 +3404,16 @@ components:
                 - array
                 - 'null'
             format:
-              $ref: '#/components/schemas/ReasoningFormat'
+              deprecated: true
+              type:
+                - string
+                - 'null'
             signature:
               type:
                 - string
                 - 'null'
           type: object
-      description: Reasoning output item with signature and format extensions
+      description: Reasoning output item with signature extension
       example:
         id: reasoning-abc123
         summary:
@@ -3817,8 +3824,6 @@ components:
               type:
                 - array
                 - 'null'
-            format:
-              $ref: '#/components/schemas/ReasoningFormat'
             signature:
               description: A signature for the reasoning content, used for verification
               example: EvcBCkgIChABGAIqQKkSDbRuVEQUk9qN1odC098l9SEj...
@@ -3831,7 +3836,6 @@ components:
         content:
           - text: First, we analyze the problem...
             type: reasoning_text
-        format: anthropic-claude-v1
         id: reasoning-123
         signature: EvcBCkgIChABGAIqQKkSDbRuVEQUk9qN1odC098l9SEj...
         status: completed
@@ -8032,26 +8036,6 @@ components:
         - type
         - text
       type: object
-    ReasoningFormat:
-      enum:
-        - unknown
-        - openai-responses-v1
-        - azure-openai-responses-v1
-        - bedrock-amazon-responses-v1
-        - bedrock-openai-responses-v1
-        - bedrock-xai-responses-v1
-        - xai-responses-v1
-        - meta-responses-v1
-        - google-vertex-meta-responses-v1
-        - google-vertex-xai-responses-v1
-        - openrouter-stealth-v1
-        - anthropic-claude-v1
-        - google-gemini-v1
-        - null
-      example: unknown
-      type:
-        - string
-        - 'null'
     InputAudio:
       description: Audio input content item
       example:

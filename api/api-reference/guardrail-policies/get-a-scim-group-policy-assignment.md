@@ -361,9 +361,11 @@ components:
         Guardrail policy attached to a SCIM group mapping for each policy type,
         or `null` when none. Members receive the group policy unless they have a
         manual assignment or opted out; when a member is in several mapped
-        groups, the least restrictive policy of each type applies. `rate_limit`
-        is `null` unless capacity policies are enabled for the account
-        (Enterprise-only feature with a custom plan).
+        groups, the most restrictive policy of each type applies, and when
+        policies cannot be ranked against each other (for example, a daily and a
+        monthly budget), the policy from the newest mapping applies.
+        `rate_limit` is `null` unless capacity policies are enabled for the
+        account (Enterprise-only feature with a custom plan).
       example:
         budget: 6f1c2d3e-4b5a-4c7d-8e9f-0a1b2c3d4e5f
         model_availability: null

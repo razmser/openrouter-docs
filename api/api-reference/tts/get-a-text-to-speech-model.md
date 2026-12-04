@@ -496,7 +496,8 @@ components:
     SpeechInputModality:
       description: >-
         An input the model accepts. `audio` and `image` are `input_references`
-        for voice cloning and voice design.
+        for voice cloning and voice design; `video` is a reference video the
+        generated audio is made for.
       example:
         type: text
       oneOf:
@@ -559,6 +560,29 @@ components:
             type:
               enum:
                 - image
+              type: string
+          required:
+            - type
+            - supported_inputs
+          type: object
+        - properties:
+            supported_inputs:
+              description: >-
+                `references` is how many `video_url` parts a request may send. A
+                video may come with `input_audio` clips, never with an image,
+                but only on an endpoint that accepts both itself: the model
+                lists each modality from any endpoint, so check the endpoint's
+                own `audio` modality for its clip limit; and the request bills
+                at the endpoint's video rate.
+              properties:
+                references:
+                  $ref: '#/components/schemas/SpeechReferenceCount'
+              required:
+                - references
+              type: object
+            type:
+              enum:
+                - video
               type: string
           required:
             - type
@@ -704,6 +728,11 @@ components:
           max: 4
           min: 0.25
           type: range
+        timestamp_granularities:
+          type: enum
+          values:
+            - word
+            - character
         voice:
           type: enum
           values:
@@ -716,6 +745,12 @@ components:
           $ref: '#/components/schemas/SpeechEnumParameter'
         speed:
           $ref: '#/components/schemas/SpeechRangeParameter'
+        timestamp_granularities:
+          allOf:
+            - $ref: '#/components/schemas/SpeechEnumParameter'
+            - description: >-
+                The `timestamp_granularities` values the endpoint can return
+                (`word`, `character`). Absent: timings are not supported.
         voice:
           $ref: '#/components/schemas/SpeechVoiceParameter'
       type: object

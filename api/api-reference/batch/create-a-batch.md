@@ -1151,6 +1151,23 @@ components:
                       items:
                         $ref: '#/components/schemas/ORAnthropicContentBlock'
                       type: array
+                    context_management:
+                      properties:
+                        applied_edits:
+                          items:
+                            additionalProperties: {}
+                            properties:
+                              type:
+                                type: string
+                            required:
+                              - type
+                            type: object
+                          type: array
+                      required:
+                        - applied_edits
+                      type:
+                        - object
+                        - 'null'
                     id:
                       type: string
                     input_transformations:
@@ -1161,10 +1178,20 @@ components:
                         - 'null'
                     model:
                       type: string
+                    openrouter_metadata:
+                      $ref: '#/components/schemas/OpenRouterMetadata'
+                    provider:
+                      type: string
                     role:
                       enum:
                         - assistant
                       type: string
+                    safeguard_results:
+                      items:
+                        $ref: '#/components/schemas/AnthropicSafeguardResult'
+                      type:
+                        - array
+                        - 'null'
                     stop_details:
                       $ref: '#/components/schemas/AnthropicRefusalStopDetails'
                     stop_reason:
@@ -1178,26 +1205,83 @@ components:
                         - message
                       type: string
                     usage:
-                      allOf:
-                        - $ref: '#/components/schemas/AnthropicUsage'
-                        - properties:
-                            iterations:
-                              items:
-                                $ref: '#/components/schemas/AnthropicUsageIteration'
-                              type: array
-                            speed:
-                              $ref: '#/components/schemas/AnthropicSpeed'
+                      properties:
+                        cache_creation:
+                          $ref: '#/components/schemas/AnthropicCacheCreation'
+                        cache_creation_input_tokens:
+                          type:
+                            - integer
+                            - 'null'
+                        cache_read_input_tokens:
+                          type:
+                            - integer
+                            - 'null'
+                        cost:
+                          format: double
+                          type:
+                            - number
+                            - 'null'
+                        cost_details:
+                          $ref: '#/components/schemas/CostDetails'
+                        deferred_tools_details:
+                          properties:
+                            completion_tokens:
+                              description: >-
+                                Completion tokens summed over every upstream
+                                call
+                              type: integer
+                            prompt_tokens:
+                              description: Prompt tokens summed over every upstream call
+                              type: integer
+                            total_tokens:
+                              description: Sum of the above two fields
+                              type: integer
+                            turns:
+                              description: Upstream model calls the run made
+                              exclusiveMinimum: true
+                              minimum: 0
+                              type: integer
+                          required:
+                            - turns
+                            - prompt_tokens
+                            - completion_tokens
+                            - total_tokens
                           type: object
-                      example:
-                        cache_creation: null
-                        cache_creation_input_tokens: null
-                        cache_read_input_tokens: null
-                        inference_geo: null
-                        input_tokens: 100
-                        output_tokens: 50
-                        output_tokens_details: null
-                        server_tool_use: null
-                        service_tier: standard
+                        inference_geo:
+                          type:
+                            - string
+                            - 'null'
+                        input_tokens:
+                          type: integer
+                        is_byok:
+                          type: boolean
+                        iterations:
+                          items:
+                            $ref: '#/components/schemas/AnthropicUsageIteration'
+                          type: array
+                        output_tokens:
+                          type: integer
+                        output_tokens_details:
+                          $ref: '#/components/schemas/AnthropicOutputTokensDetails'
+                        server_tool_use:
+                          $ref: '#/components/schemas/ORAnthropicServerToolUsage'
+                        service_tier:
+                          type:
+                            - string
+                            - 'null'
+                        speed:
+                          $ref: '#/components/schemas/AnthropicSpeed'
+                      required:
+                        - input_tokens
+                        - output_tokens
+                        - output_tokens_details
+                        - cache_creation_input_tokens
+                        - cache_read_input_tokens
+                        - cache_creation
+                        - inference_geo
+                        - server_tool_use
+                        - service_tier
+                      type: object
                   required:
                     - id
                     - type
@@ -1763,7 +1847,10 @@ components:
         type: reasoning.summary
       properties:
         format:
-          $ref: '#/components/schemas/ReasoningFormat'
+          deprecated: true
+          type:
+            - string
+            - 'null'
         id:
           type:
             - string
@@ -1789,7 +1876,10 @@ components:
         data:
           type: string
         format:
-          $ref: '#/components/schemas/ReasoningFormat'
+          deprecated: true
+          type:
+            - string
+            - 'null'
         id:
           type:
             - string
@@ -1814,7 +1904,10 @@ components:
         type: reasoning.text
       properties:
         format:
-          $ref: '#/components/schemas/ReasoningFormat'
+          deprecated: true
+          type:
+            - string
+            - 'null'
         id:
           type:
             - string
@@ -1851,7 +1944,10 @@ components:
         arguments:
           type: string
         format:
-          $ref: '#/components/schemas/ReasoningFormat'
+          deprecated: true
+          type:
+            - string
+            - 'null'
         id:
           type:
             - string
@@ -2197,6 +2293,34 @@ components:
       required:
         - type
       type: object
+    AnthropicSafeguardResult:
+      additionalProperties: {}
+      description: >-
+        The outcome of a server-side safeguard, keyed by tool-use id where
+        applicable
+      example:
+        status:
+          tool_uses:
+            toolu_01ABC:
+              outcome: not_flagged
+              type: evaluated
+          type: available
+        type: dangerous_tool_use
+      properties:
+        status:
+          additionalProperties: {}
+          properties:
+            type:
+              type: string
+          required:
+            - type
+          type: object
+        type:
+          type: string
+      required:
+        - type
+        - status
+      type: object
     AnthropicRefusalStopDetails:
       description: Structured information about a refusal
       example:
@@ -2245,53 +2369,38 @@ components:
       type:
         - string
         - 'null'
-    AnthropicUsage:
+    AnthropicOutputTokensDetails:
       example:
-        cache_creation: null
-        cache_creation_input_tokens: null
-        cache_read_input_tokens: null
-        inference_geo: null
-        input_tokens: 100
-        output_tokens: 50
-        output_tokens_details: null
-        server_tool_use: null
-        service_tier: standard
+        thinking_tokens: 0
       properties:
-        cache_creation:
-          $ref: '#/components/schemas/AnthropicCacheCreation'
-        cache_creation_input_tokens:
-          type:
-            - integer
-            - 'null'
-        cache_read_input_tokens:
-          type:
-            - integer
-            - 'null'
-        inference_geo:
-          type:
-            - string
-            - 'null'
-        input_tokens:
+        thinking_tokens:
           type: integer
-        output_tokens:
-          type: integer
-        output_tokens_details:
-          $ref: '#/components/schemas/AnthropicOutputTokensDetails'
-        server_tool_use:
-          $ref: '#/components/schemas/AnthropicServerToolUsage'
-        service_tier:
-          $ref: '#/components/schemas/AnthropicServiceTier'
       required:
-        - input_tokens
-        - output_tokens
-        - output_tokens_details
-        - cache_creation_input_tokens
-        - cache_read_input_tokens
-        - cache_creation
-        - inference_geo
-        - server_tool_use
-        - service_tier
-      type: object
+        - thinking_tokens
+      type:
+        - object
+        - 'null'
+    ORAnthropicServerToolUsage:
+      example:
+        tool_calls_executed: 1
+        tool_calls_requested: 1
+        web_fetch_requests: 0
+        web_search_requests: 0
+      properties:
+        tool_calls_executed:
+          type: integer
+        tool_calls_requested:
+          type: integer
+        web_fetch_requests:
+          type: integer
+        web_search_requests:
+          type: integer
+      required:
+        - web_search_requests
+        - web_fetch_requests
+      type:
+        - object
+        - 'null'
     BatchImageGenerationResponse:
       description: >-
         Image generation result of a batch request: image links and when they
@@ -2317,6 +2426,13 @@ components:
             `GET /api/v1/generation?id=<id>`.
           example: gen-batch-1748372400-3f1c9b2e7a5d4c8e0b61
           type: string
+        missing_images:
+          description: >-
+            Images the provider returned without usable image data. Present only
+            when some images of the request are missing; `data` lists the rest.
+          items:
+            $ref: '#/components/schemas/BatchImageGenerationMissingImage'
+          type: array
         usage:
           $ref: '#/components/schemas/ImageGenerationUsage'
       required:
@@ -2543,26 +2659,6 @@ components:
         - type
         - web_search_citation
       type: object
-    ReasoningFormat:
-      enum:
-        - unknown
-        - openai-responses-v1
-        - azure-openai-responses-v1
-        - bedrock-amazon-responses-v1
-        - bedrock-openai-responses-v1
-        - bedrock-xai-responses-v1
-        - xai-responses-v1
-        - meta-responses-v1
-        - google-vertex-meta-responses-v1
-        - google-vertex-xai-responses-v1
-        - openrouter-stealth-v1
-        - anthropic-claude-v1
-        - google-gemini-v1
-        - null
-      example: unknown
-      type:
-        - string
-        - 'null'
     RouterAttempt:
       example:
         model: openai/gpt-4o
@@ -3656,42 +3752,6 @@ components:
         - tool_use_id
         - content
       type: object
-    AnthropicOutputTokensDetails:
-      example:
-        thinking_tokens: 0
-      properties:
-        thinking_tokens:
-          type: integer
-      required:
-        - thinking_tokens
-      type:
-        - object
-        - 'null'
-    AnthropicServerToolUsage:
-      example:
-        web_fetch_requests: 0
-        web_search_requests: 1
-      properties:
-        web_fetch_requests:
-          type: integer
-        web_search_requests:
-          type: integer
-      required:
-        - web_search_requests
-        - web_fetch_requests
-      type:
-        - object
-        - 'null'
-    AnthropicServiceTier:
-      enum:
-        - standard
-        - priority
-        - batch
-        - null
-      example: standard
-      type:
-        - string
-        - 'null'
     BatchImageGenerationImage:
       description: A generated image, as a link to its stored copy
       properties:
@@ -3709,6 +3769,25 @@ components:
           type: string
       required:
         - url
+      type: object
+    BatchImageGenerationMissingImage:
+      description: >-
+        An image the provider returned that OpenRouter could not store. It is
+        not billed.
+      properties:
+        index:
+          description: >-
+            Position of the image among the images returned for this request,
+            from 0
+          example: 1
+          type: integer
+        message:
+          description: Why the image is missing
+          example: The provider returned this image without readable image data.
+          type: string
+      required:
+        - index
+        - message
       type: object
     ImageGenerationUsage:
       description: Token and cost usage for the image generation request, when available
@@ -6993,8 +7072,6 @@ components:
               type:
                 - array
                 - 'null'
-            format:
-              $ref: '#/components/schemas/ReasoningFormat'
             signature:
               description: A signature for the reasoning content, used for verification
               example: EvcBCkgIChABGAIqQKkSDbRuVEQUk9qN1odC098l9SEj...
@@ -7007,7 +7084,6 @@ components:
         content:
           - text: First, we analyze the problem...
             type: reasoning_text
-        format: anthropic-claude-v1
         id: reasoning-123
         signature: EvcBCkgIChABGAIqQKkSDbRuVEQUk9qN1odC098l9SEj...
         status: completed

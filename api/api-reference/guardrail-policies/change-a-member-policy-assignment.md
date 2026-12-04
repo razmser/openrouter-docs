@@ -249,7 +249,10 @@ components:
           format: uuid
           type: string
         policy_type:
-          description: Policy type the assignment is read or changed for
+          description: >-
+            Policy type the assignment is read or changed for. `rate_limit` is
+            an Enterprise private beta feature and requires an
+            organization-scoped management key and an explicit `workspace_id`.
           enum:
             - budget
             - model_availability

@@ -30,6 +30,11 @@ Guardrail Policies endpoints
 * [DeleteBudgetPolicy](#deletebudgetpolicy) - Delete a budget policy
 * [GetBudgetPolicy](#getbudgetpolicy) - Get a budget policy
 * [UpdateBudgetPolicy](#updatebudgetpolicy) - Update a budget policy
+* [ListCapacityPolicies](#listcapacitypolicies) - List capacity policies
+* [CreateCapacityPolicy](#createcapacitypolicy) - Create a capacity policy
+* [DeleteCapacityPolicy](#deletecapacitypolicy) - Delete a capacity policy
+* [GetCapacityPolicy](#getcapacitypolicy) - Get a capacity policy
+* [UpdateCapacityPolicy](#updatecapacitypolicy) - Update a capacity policy
 * [ListModelAvailabilityPolicies](#listmodelavailabilitypolicies) - List model availability policies
 * [CreateModelAvailabilityPolicy](#createmodelavailabilitypolicy) - Create a model availability policy
 * [DeleteModelAvailabilityPolicy](#deletemodelavailabilitypolicy) - Delete a model availability policy
@@ -364,7 +369,7 @@ func main() {
 | - | - | - | - | - |
 | `ctx` | [context.Context](https://pkg.go.dev/context#Context) | ✔️ | The context to use for the request. | |
 | `hash` | `string` | ✔️ | API key hash | c56454edb818d6b14bc0d61c46025f1450b0f4012d12304ab40aacb519fcbc93 |
-| `policyType` | [operations.GetAPIKeyPolicyAssignmentPolicyType](https://openrouter.ai/docs/client-sdks/go/models/operations/getapikeypolicyassignmentpolicytype.mdx) | ✔️ | Policy type the assignment is read or changed for | budget |
+| `policyType` | [operations.GetAPIKeyPolicyAssignmentPolicyType](https://openrouter.ai/docs/client-sdks/go/models/operations/getapikeypolicyassignmentpolicytype.mdx) | ✔️ | Policy type the assignment is read or changed for. `rate_limit` is an Enterprise private beta feature and requires an organization-scoped management key and an explicit `workspace_id`. | budget |
 | `workspaceID` | `*string` | ➖ | Workspace the policy belongs to. Required for an organization management key; a workspace-scoped key defaults to its own workspace and gets 403 for any other. | 0df9e665-d932-5740-b2c7-b52af166bc11 |
 | `opts` | \[][operations.Option](https://openrouter.ai/docs/client-sdks/go/models/operations/option.mdx) | ➖ | The options for this request. | |
 
@@ -493,7 +498,7 @@ func main() {
 | - | - | - | - | - |
 | `ctx` | [context.Context](https://pkg.go.dev/context#Context) | ✔️ | The context to use for the request. | |
 | `memberID` | `string` | ✔️ | Organization member user ID | user\_2abcDEFghiJKLmnoPQRstu |
-| `policyType` | [operations.GetMemberPolicyAssignmentPolicyType](https://openrouter.ai/docs/client-sdks/go/models/operations/getmemberpolicyassignmentpolicytype.mdx) | ✔️ | Policy type the assignment is read or changed for | budget |
+| `policyType` | [operations.GetMemberPolicyAssignmentPolicyType](https://openrouter.ai/docs/client-sdks/go/models/operations/getmemberpolicyassignmentpolicytype.mdx) | ✔️ | Policy type the assignment is read or changed for. `rate_limit` is an Enterprise private beta feature and requires an organization-scoped management key and an explicit `workspace_id`. | budget |
 | `workspaceID` | `*string` | ➖ | Workspace the policy belongs to. Required for an organization management key; a workspace-scoped key defaults to its own workspace and gets 403 for any other. | 0df9e665-d932-5740-b2c7-b52af166bc11 |
 | `opts` | \[][operations.Option](https://openrouter.ai/docs/client-sdks/go/models/operations/option.mdx) | ➖ | The options for this request. | |
 
@@ -1175,6 +1180,345 @@ func main() {
 ### Response
 
 **[\*components.BudgetGuardrailPolicyResponse](https://openrouter.ai/docs/client-sdks/go/models/components/budgetguardrailpolicyresponse.mdx), error**
+
+### Errors
+
+| Error Type | Status Code | Content Type |
+| - | - | - |
+| sdkerrors.BadRequestResponseError | 400 | application/json |
+| sdkerrors.UnauthorizedResponseError | 401 | application/json |
+| sdkerrors.ForbiddenResponseError | 403 | application/json |
+| sdkerrors.NotFoundResponseError | 404 | application/json |
+| sdkerrors.ConflictResponseError | 409 | application/json |
+| sdkerrors.InternalServerResponseError | 500 | application/json |
+| sdkerrors.APIError | 4XX, 5XX | \*/\* |
+
+## ListCapacityPolicies
+
+List the capacity policies in a workspace. Enterprise private beta feature. [Management key](https://openrouter.ai/docs/client-sdks/go/docs/guides/overview/auth/management-api-keys) required.
+
+### Example Usage
+
+```go theme={null}
+package main
+
+import(
+	"context"
+	"os"
+	openrouter "github.com/OpenRouterTeam/go-sdk"
+	"log"
+)
+
+func main() {
+    ctx := context.Background()
+
+    s := openrouter.New(
+        openrouter.WithSecurity(os.Getenv("OPENROUTER_API_KEY")),
+    )
+
+    res, err := s.GuardrailPolicies.ListCapacityPolicies(ctx, "0df9e665-d932-5740-b2c7-b52af166bc11", nil, nil)
+    if err != nil {
+        log.Fatal(err)
+    }
+    if res != nil {
+        for {
+            // handle items
+
+            res, err = res.Next()
+
+            if err != nil {
+                // handle error
+            }
+
+            if res == nil {
+                break
+            }
+        }
+    }
+}
+```
+
+### Parameters
+
+| Parameter | Type | Required | Description | Example |
+| - | - | - | - | - |
+| `ctx` | [context.Context](https://pkg.go.dev/context#Context) | ✔️ | The context to use for the request. | |
+| `workspaceID` | `string` | ✔️ | Workspace the capacity policy belongs to. Capacity policies require an organization-scoped management key. | 0df9e665-d932-5740-b2c7-b52af166bc11 |
+| `offset` | `*int64` | ➖ | Number of records to skip for pagination. When both offset and limit are omitted, the full list is returned | 0 |
+| `limit` | `*int64` | ➖ | Maximum number of records to return (max 100). When both offset and limit are omitted, the full list is returned | 50 |
+| `opts` | \[][operations.Option](https://openrouter.ai/docs/client-sdks/go/models/operations/option.mdx) | ➖ | The options for this request. | |
+
+### Response
+
+**[\*operations.ListCapacityPoliciesResponse](https://openrouter.ai/docs/client-sdks/go/models/operations/listcapacitypoliciesresponse.mdx), error**
+
+### Errors
+
+| Error Type | Status Code | Content Type |
+| - | - | - |
+| sdkerrors.BadRequestResponseError | 400 | application/json |
+| sdkerrors.UnauthorizedResponseError | 401 | application/json |
+| sdkerrors.ForbiddenResponseError | 403 | application/json |
+| sdkerrors.NotFoundResponseError | 404 | application/json |
+| sdkerrors.InternalServerResponseError | 500 | application/json |
+| sdkerrors.APIError | 4XX, 5XX | \*/\* |
+
+## CreateCapacityPolicy
+
+Create a capacity policy in a workspace. Enterprise private beta feature. [Management key](https://openrouter.ai/docs/client-sdks/go/docs/guides/overview/auth/management-api-keys) required.
+
+### Example Usage
+
+```go theme={null}
+package main
+
+import(
+	"context"
+	"os"
+	openrouter "github.com/OpenRouterTeam/go-sdk"
+	"github.com/OpenRouterTeam/go-sdk/models/components"
+	"log"
+)
+
+func main() {
+    ctx := context.Background()
+
+    s := openrouter.New(
+        openrouter.WithSecurity(os.Getenv("OPENROUTER_API_KEY")),
+    )
+
+    res, err := s.GuardrailPolicies.CreateCapacityPolicy(ctx, components.CreateCapacityGuardrailPolicyRequest{
+        Config: components.GuardrailCapacityPolicyConfig{
+            BucketBy: []components.BucketBy{
+                components.BucketByMember,
+                components.BucketByModel,
+            },
+            Limits: []components.GuardrailCapacityLimit{
+                components.GuardrailCapacityLimit{
+                    Limit: 100000,
+                    Models: components.CreateModelsModelsEnum(
+                        components.ModelsEnumAll,
+                    ),
+                    Unit: components.GuardrailCapacityLimitUnitTokens,
+                },
+            },
+        },
+        Name: "Engineering monthly budget",
+        PolicyType: components.CreateCapacityGuardrailPolicyRequestPolicyTypeRateLimit,
+        WorkspaceID: "0df9e665-d932-5740-b2c7-b52af166bc11",
+    })
+    if err != nil {
+        log.Fatal(err)
+    }
+    if res != nil {
+        // handle response
+    }
+}
+```
+
+### Parameters
+
+| Parameter | Type | Required | Description |
+| - | - | - | - |
+| `ctx` | [context.Context](https://pkg.go.dev/context#Context) | ✔️ | The context to use for the request. |
+| `request` | [components.CreateCapacityGuardrailPolicyRequest](https://openrouter.ai/docs/client-sdks/go/models/components/createcapacityguardrailpolicyrequest.mdx) | ✔️ | The request object to use for the request. |
+| `opts` | \[][operations.Option](https://openrouter.ai/docs/client-sdks/go/models/operations/option.mdx) | ➖ | The options for this request. |
+
+### Response
+
+**[\*components.CapacityGuardrailPolicyResponse](https://openrouter.ai/docs/client-sdks/go/models/components/capacityguardrailpolicyresponse.mdx), error**
+
+### Errors
+
+| Error Type | Status Code | Content Type |
+| - | - | - |
+| sdkerrors.BadRequestResponseError | 400 | application/json |
+| sdkerrors.UnauthorizedResponseError | 401 | application/json |
+| sdkerrors.ForbiddenResponseError | 403 | application/json |
+| sdkerrors.NotFoundResponseError | 404 | application/json |
+| sdkerrors.ConflictResponseError | 409 | application/json |
+| sdkerrors.InternalServerResponseError | 500 | application/json |
+| sdkerrors.APIError | 4XX, 5XX | \*/\* |
+
+## DeleteCapacityPolicy
+
+Delete a capacity policy. Enterprise private beta feature. [Management key](https://openrouter.ai/docs/client-sdks/go/docs/guides/overview/auth/management-api-keys) required.
+
+### Example Usage
+
+```go theme={null}
+package main
+
+import(
+	"context"
+	"os"
+	openrouter "github.com/OpenRouterTeam/go-sdk"
+	"log"
+)
+
+func main() {
+    ctx := context.Background()
+
+    s := openrouter.New(
+        openrouter.WithSecurity(os.Getenv("OPENROUTER_API_KEY")),
+    )
+
+    res, err := s.GuardrailPolicies.DeleteCapacityPolicy(ctx, "550e8400-e29b-41d4-a716-446655440000", "0df9e665-d932-5740-b2c7-b52af166bc11")
+    if err != nil {
+        log.Fatal(err)
+    }
+    if res != nil {
+        // handle response
+    }
+}
+```
+
+### Parameters
+
+| Parameter | Type | Required | Description | Example |
+| - | - | - | - | - |
+| `ctx` | [context.Context](https://pkg.go.dev/context#Context) | ✔️ | The context to use for the request. | |
+| `id` | `string` | ✔️ | Policy ID | 550e8400-e29b-41d4-a716-446655440000 |
+| `workspaceID` | `string` | ✔️ | Workspace the capacity policy belongs to. Capacity policies require an organization-scoped management key. | 0df9e665-d932-5740-b2c7-b52af166bc11 |
+| `opts` | \[][operations.Option](https://openrouter.ai/docs/client-sdks/go/models/operations/option.mdx) | ➖ | The options for this request. | |
+
+### Response
+
+**[\*components.DeleteGuardrailPolicyResponse](https://openrouter.ai/docs/client-sdks/go/models/components/deleteguardrailpolicyresponse.mdx), error**
+
+### Errors
+
+| Error Type | Status Code | Content Type |
+| - | - | - |
+| sdkerrors.BadRequestResponseError | 400 | application/json |
+| sdkerrors.UnauthorizedResponseError | 401 | application/json |
+| sdkerrors.ForbiddenResponseError | 403 | application/json |
+| sdkerrors.NotFoundResponseError | 404 | application/json |
+| sdkerrors.ConflictResponseError | 409 | application/json |
+| sdkerrors.InternalServerResponseError | 500 | application/json |
+| sdkerrors.APIError | 4XX, 5XX | \*/\* |
+
+## GetCapacityPolicy
+
+Get a capacity policy with its member and API key assignments. Enterprise private beta feature. [Management key](https://openrouter.ai/docs/client-sdks/go/docs/guides/overview/auth/management-api-keys) required.
+
+### Example Usage
+
+```go theme={null}
+package main
+
+import(
+	"context"
+	"os"
+	openrouter "github.com/OpenRouterTeam/go-sdk"
+	"log"
+)
+
+func main() {
+    ctx := context.Background()
+
+    s := openrouter.New(
+        openrouter.WithSecurity(os.Getenv("OPENROUTER_API_KEY")),
+    )
+
+    res, err := s.GuardrailPolicies.GetCapacityPolicy(ctx, "550e8400-e29b-41d4-a716-446655440000", "0df9e665-d932-5740-b2c7-b52af166bc11")
+    if err != nil {
+        log.Fatal(err)
+    }
+    if res != nil {
+        // handle response
+    }
+}
+```
+
+### Parameters
+
+| Parameter | Type | Required | Description | Example |
+| - | - | - | - | - |
+| `ctx` | [context.Context](https://pkg.go.dev/context#Context) | ✔️ | The context to use for the request. | |
+| `id` | `string` | ✔️ | Policy ID | 550e8400-e29b-41d4-a716-446655440000 |
+| `workspaceID` | `string` | ✔️ | Workspace the capacity policy belongs to. Capacity policies require an organization-scoped management key. | 0df9e665-d932-5740-b2c7-b52af166bc11 |
+| `opts` | \[][operations.Option](https://openrouter.ai/docs/client-sdks/go/models/operations/option.mdx) | ➖ | The options for this request. | |
+
+### Response
+
+**[\*components.CapacityGuardrailPolicyDetailResponse](https://openrouter.ai/docs/client-sdks/go/models/components/capacityguardrailpolicydetailresponse.mdx), error**
+
+### Errors
+
+| Error Type | Status Code | Content Type |
+| - | - | - |
+| sdkerrors.BadRequestResponseError | 400 | application/json |
+| sdkerrors.UnauthorizedResponseError | 401 | application/json |
+| sdkerrors.ForbiddenResponseError | 403 | application/json |
+| sdkerrors.NotFoundResponseError | 404 | application/json |
+| sdkerrors.InternalServerResponseError | 500 | application/json |
+| sdkerrors.APIError | 4XX, 5XX | \*/\* |
+
+## UpdateCapacityPolicy
+
+Replace a capacity policy's name and config, and optionally its assignments. Enterprise private beta feature. [Management key](https://openrouter.ai/docs/client-sdks/go/docs/guides/overview/auth/management-api-keys) required.
+
+### Example Usage
+
+```go theme={null}
+package main
+
+import(
+	"context"
+	"os"
+	openrouter "github.com/OpenRouterTeam/go-sdk"
+	"github.com/OpenRouterTeam/go-sdk/models/components"
+	"log"
+)
+
+func main() {
+    ctx := context.Background()
+
+    s := openrouter.New(
+        openrouter.WithSecurity(os.Getenv("OPENROUTER_API_KEY")),
+    )
+
+    res, err := s.GuardrailPolicies.UpdateCapacityPolicy(ctx, "550e8400-e29b-41d4-a716-446655440000", components.UpdateCapacityGuardrailPolicyRequest{
+        Config: components.GuardrailCapacityPolicyConfig{
+            BucketBy: []components.BucketBy{
+                components.BucketByMember,
+                components.BucketByModel,
+            },
+            Limits: []components.GuardrailCapacityLimit{
+                components.GuardrailCapacityLimit{
+                    Limit: 100000,
+                    Models: components.CreateModelsModelsEnum(
+                        components.ModelsEnumAll,
+                    ),
+                    Unit: components.GuardrailCapacityLimitUnitTokens,
+                },
+            },
+        },
+        Name: "Engineering monthly budget",
+        WorkspaceID: "0df9e665-d932-5740-b2c7-b52af166bc11",
+    })
+    if err != nil {
+        log.Fatal(err)
+    }
+    if res != nil {
+        // handle response
+    }
+}
+```
+
+### Parameters
+
+| Parameter | Type | Required | Description | Example |
+| - | - | - | - | - |
+| `ctx` | [context.Context](https://pkg.go.dev/context#Context) | ✔️ | The context to use for the request. | |
+| `id` | `string` | ✔️ | Policy ID | 550e8400-e29b-41d4-a716-446655440000 |
+| `updateCapacityGuardrailPolicyRequest` | [components.UpdateCapacityGuardrailPolicyRequest](https://openrouter.ai/docs/client-sdks/go/models/components/updatecapacityguardrailpolicyrequest.mdx) | ✔️ | N/A | |
+| `opts` | \[][operations.Option](https://openrouter.ai/docs/client-sdks/go/models/operations/option.mdx) | ➖ | The options for this request. | |
+
+### Response
+
+**[\*components.CapacityGuardrailPolicyResponse](https://openrouter.ai/docs/client-sdks/go/models/components/capacityguardrailpolicyresponse.mdx), error**
 
 ### Errors
 
