@@ -38,7 +38,9 @@ The most direct way to use OpenRouter. Send standard HTTP requests to the [`/api
 
 > [!NOTE]
 >
-> The examples below use `~openai/gpt-sol-latest`, a [latest alias](guides/features/latest-resolution.md) that always resolves to the newest model in the OpenAI GPT Sol family, so your code keeps using the freshest version without redeploying. You can substitute any model slug here. Browse the full catalog at [openrouter.ai/models](https://openrouter.ai/models), or list every available slug programmatically via the [`GET /api/v1/models`](api/api-reference/models/list-all-models-and-their-properties.md) endpoint.
+> The examples below use `~openai/gpt-sol-latest`, a [latest alias](guides/features/latest-resolution.md) that always resolves to the newest model in the OpenAI GPT Sol family, so your code keeps using the freshest version without redeploying. You can substitute any text/chat model slug that supports this endpoint. Browse the full catalog at [openrouter.ai/models](https://openrouter.ai/models), or list available text/chat slugs programmatically via [`GET /api/v1/models`](api/api-reference/models/list-all-models-and-their-properties.md).
+>
+> Building beyond text chat? OpenRouter also provides dedicated endpoints for [Decisions](guides/features/decisions.md) (`POST /api/alpha/decisions`), [Embeddings](api_reference/embeddings.md) (`POST /api/v1/embeddings`), [Image Generation](guides/overview/multimodal/image-generation.md) (`POST /api/v1/images/generations`), [Text-to-Speech](guides/overview/multimodal/tts.md) (`POST /api/v1/audio/speech`), [Speech-to-Text](guides/overview/multimodal/stt.md) (`POST /api/v1/audio/transcriptions`), [Video Generation](guides/overview/multimodal/video-generation.md) (`POST /api/v1/videos`), and [Batch](batch-quickstart.md) (`POST /api/v1/batches`). To discover decision or non-text models via `GET /api/v1/models`, pass `?output_modalities=decisions`, `image`, `transcription`, or `all`.
 
 ```python title="Python" lines theme={null}
 import requests
@@ -238,7 +240,12 @@ if (response.status !== 'completed') {
 }
 
 const message = response.output.find((item) => item.type === 'message');
-console.log(message?.content.find((part) => part.type === 'output_text')?.text);
+const text = message?.content.find((part) => part.type === 'output_text')?.text;
+if (!text) {
+  // A completed response can still carry no text. Handle it instead of showing a blank.
+  throw new Error(`Empty reply (response ${response.id})`);
+}
+console.log(text);
 ```
 
 ```python title="Python" lines theme={null}
@@ -255,8 +262,15 @@ with OpenRouter(api_key=os.getenv("OPENROUTER_API_KEY")) as client:
         message = response.error.message if response.error else f"Response ended as {response.status}"
         raise RuntimeError(message)
 
-    message = next(item for item in response.output if item.type == "message")
-    print(next(part.text for part in message.content if part.type == "output_text"))
+    text = "".join(
+        part.text
+        for item in response.output if item.type == "message"
+        for part in item.content if part.type == "output_text"
+    )
+    if not text:
+        # A completed response can still carry no text. Handle it instead of showing a blank.
+        raise RuntimeError(f"Empty reply (response {response.id})")
+    print(text)
 ```
 
 ```go title="Go" lines theme={null}
@@ -317,12 +331,14 @@ func main() {
 			continue
 		}
 		for _, part := range item.Content {
-			if part.Type == "output_text" {
+			if part.Type == "output_text" && part.Text != "" {
 				fmt.Println(part.Text)
 				return
 			}
 		}
 	}
+	// A completed response can still carry no text. Handle it instead of showing a blank.
+	log.Fatal("Empty reply")
 }
 
 ```
@@ -334,7 +350,7 @@ curl -sS https://openrouter.ai/api/v1/responses \
   -d '{
   "model": "~openai/gpt-sol-latest",
   "input": "What is the meaning of life?"
-}' | jq -er 'if .status != "completed" then error(.error.message // "Response ended as \(.status)") else .output[] | select(.type == "message") | .content[] | select(.type == "output_text") | .text end'
+}' | jq -er 'if .status != "completed" then error(.error.message // "Response ended as \(.status)") else [.output[] | select(.type == "message") | .content[] | select(.type == "output_text") | .text] | join("") | if . == "" then error("Empty reply") else . end end'
 ```
 
 ```text title="Output" theme={null}
@@ -589,6 +605,16 @@ async function main() {
     input: 'What is the meaning of life?',
   });
 
+  if (response.status !== 'completed') {
+    throw new Error(
+      response.error?.message ??
+        `Response ended as ${response.status}${response.incomplete_details ? `: ${response.incomplete_details.reason}` : ''}`,
+    );
+  }
+  if (!response.output_text) {
+    // A response can carry no text. Handle it instead of showing a blank.
+    throw new Error(`Empty reply (response ${response.id})`);
+  }
   console.log(response.output_text);
 }
 
@@ -612,6 +638,14 @@ response = client.responses.create(
   input="What is the meaning of life?"
 )
 
+if response.status != "completed":
+    if response.error:
+        raise RuntimeError(response.error.message)
+    reason = f": {response.incomplete_details.reason}" if response.incomplete_details else ""
+    raise RuntimeError(f"Response ended as {response.status}{reason}")
+if not response.output_text:
+    # A response can carry no text. Handle it instead of showing a blank.
+    raise RuntimeError(f"Empty reply (response {response.id})")
 print(response.output_text)
 ```
 
@@ -645,6 +679,10 @@ func main() {
 	defer resp.Body.Close()
 
 	var response struct {
+		Status            string `json:"status"`
+		IncompleteDetails *struct {
+			Reason string `json:"reason"`
+		} `json:"incomplete_details"`
 		Error *struct {
 			Message string `json:"message"`
 		} `json:"error"`
@@ -659,8 +697,14 @@ func main() {
 	if err := json.NewDecoder(resp.Body).Decode(&response); err != nil {
 		log.Fatal(err)
 	}
-	if response.Error != nil {
-		log.Fatal(response.Error.Message)
+	if response.Status != "completed" {
+		if response.Error != nil {
+			log.Fatal(response.Error.Message)
+		}
+		if response.IncompleteDetails != nil {
+			log.Fatalf("Response ended as %s: %s", response.Status, response.IncompleteDetails.Reason)
+		}
+		log.Fatalf("Response ended as %s", response.Status)
 	}
 
 	text := ""
@@ -672,6 +716,10 @@ func main() {
 				}
 			}
 		}
+	}
+	if text == "" {
+		// A response can carry no text. Handle it instead of showing a blank.
+		log.Fatal("Empty reply")
 	}
 	fmt.Println(text)
 }
@@ -687,7 +735,7 @@ curl https://openrouter.ai/api/v1/responses \
   -d '{
   "model": "~openai/gpt-sol-latest",
   "input": "What is the meaning of life?"
-}' | jq -r '[.output[] | select(.type == "message") | .content[] | select(.type == "output_text") | .text] | join("")'
+}' | jq -r 'if .status != "completed" then error(.error.message // "Response ended as \(.status)\(if .incomplete_details then ": \(.incomplete_details.reason)" else "" end)") else . end | [.output[] | select(.type == "message") | .content[] | select(.type == "output_text") | .text] | join("") | if . == "" then error("Empty reply") else . end'
 
 ```
 

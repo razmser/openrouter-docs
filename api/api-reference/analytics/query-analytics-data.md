@@ -169,6 +169,20 @@ paths:
                 start: '2025-01-01T00:00:00Z'
             schema:
               properties:
+                api_key_tag_key:
+                  description: >-
+                    Tag key to group by when `dimensions` includes
+                    `api_key_tag`, e.g. `team`. Each API key has at most one
+                    value per tag key, so groups do not overlap: keys with the
+                    tag group under its value, and keys with the tag but no
+                    value under the key name. Keys without the tag are left out
+                    of the results. Without this field, each `key:value` tag is
+                    its own group and a key with several tags counts toward
+                    each.
+                  example: team
+                  maxLength: 32
+                  minLength: 1
+                  type: string
                 classifier_dimensions:
                   description: >-
                     Group results by custom classifier tags, breaking down

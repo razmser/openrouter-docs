@@ -229,6 +229,29 @@ paths:
                   maxLength: 256
                   minLength: 1
                   type: string
+                tags:
+                  description: >-
+                    Replace the API key's tags with this set (at most 5). Send
+                    an empty array to remove all tags.
+                  example:
+                    - key: team
+                      value: billing
+                    - key: beta
+                  items:
+                    properties:
+                      key:
+                        example: team
+                        type: string
+                      value:
+                        example: billing
+                        type:
+                          - string
+                          - 'null'
+                    required:
+                      - key
+                    type: object
+                  maxItems: 5
+                  type: array
                 workspace_id:
                   description: >-
                     Move the API key to this workspace. The key keeps its value;
@@ -443,6 +466,32 @@ paths:
                         description: Name of the API key
                         example: My Production Key
                         type: string
+                      tags:
+                        description: Custom key-value tags attached to this API key.
+                        example:
+                          - key: team
+                            value: billing
+                          - key: beta
+                            value: null
+                        items:
+                          properties:
+                            key:
+                              description: Tag key, as it was entered.
+                              example: team
+                              type: string
+                            value:
+                              description: >-
+                                Tag value, as it was entered, or null when the
+                                tag is just a key.
+                              example: billing
+                              type:
+                                - string
+                                - 'null'
+                          required:
+                            - key
+                            - value
+                          type: object
+                        type: array
                       updated_at:
                         description: >-
                           ISO 8601 timestamp of when the API key was last
@@ -513,6 +562,7 @@ paths:
                       - external_user
                       - creator_user_id
                       - workspace_id
+                      - tags
                     type: object
                 required:
                   - data

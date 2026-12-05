@@ -4,7 +4,7 @@
 
 # Update a capacity policy
 
-> Replace a capacity policy's name and config, and optionally its assignments. Enterprise private beta feature. [Management key](../../../guides/overview/auth/management-api-keys.md) required.
+> Replace a capacity policy's name and config, and optionally its assignments. Enterprise private beta feature: organizations without access receive 403. [Management key](../../../guides/overview/auth/management-api-keys.md) required.
 
 
 
@@ -143,7 +143,8 @@ paths:
       summary: Update a capacity policy
       description: >-
         Replace a capacity policy's name and config, and optionally its
-        assignments. Enterprise private beta feature. [Management
+        assignments. Enterprise private beta feature: organizations without
+        access receive 403. [Management
         key](/docs/guides/overview/auth/management-api-keys) required.
       operationId: updateCapacityPolicy
       parameters:
@@ -195,10 +196,14 @@ paths:
               example:
                 error:
                   code: 403
-                  message: Only management keys can perform this operation
+                  message: >-
+                    Capacity policies are only available to Enterprise customers
+                    in the private beta.
               schema:
                 $ref: '#/components/schemas/ForbiddenResponse'
-          description: Forbidden - Authentication successful but insufficient permissions
+          description: >-
+            Forbidden - Insufficient permissions, or the organization does not
+            have access to the Enterprise private beta
         '404':
           content:
             application/json:

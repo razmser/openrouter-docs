@@ -1249,9 +1249,19 @@ components:
         max:
           format: double
           type: number
+        max_pixels:
+          description: >-
+            `input_references` only: largest accepted pixel count (width x
+            height) of each reference image. Absent when none is declared.
+          type: integer
         min:
           format: double
           type: number
+        min_edge:
+          description: >-
+            `input_references` only: smallest accepted shorter side of each
+            reference image, in pixels. Absent when none is declared.
+          type: integer
         type:
           enum:
             - range

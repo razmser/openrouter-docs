@@ -1043,7 +1043,7 @@ with OpenRouter(
 
 ## list\_capacity\_policies
 
-List the capacity policies in a workspace. Enterprise private beta feature. [Management key](https://openrouter.ai/docs/client-sdks/python/docs/guides/overview/auth/management-api-keys) required.
+List the capacity policies in a workspace. Enterprise private beta feature: organizations without access receive 403. [Management key](https://openrouter.ai/docs/client-sdks/python/docs/guides/overview/auth/management-api-keys) required.
 
 ### Example Usage
 
@@ -1097,7 +1097,7 @@ with OpenRouter(
 
 ## create\_capacity\_policy
 
-Create a capacity policy in a workspace. Enterprise private beta feature. [Management key](https://openrouter.ai/docs/client-sdks/python/docs/guides/overview/auth/management-api-keys) required.
+Create a capacity policy in a workspace. Enterprise private beta feature: organizations without access receive 403. [Management key](https://openrouter.ai/docs/client-sdks/python/docs/guides/overview/auth/management-api-keys) required.
 
 ### Example Usage
 
@@ -1169,7 +1169,7 @@ with OpenRouter(
 
 ## delete\_capacity\_policy
 
-Delete a capacity policy. Enterprise private beta feature. [Management key](https://openrouter.ai/docs/client-sdks/python/docs/guides/overview/auth/management-api-keys) required.
+Delete a capacity policy. Enterprise private beta feature: organizations without access receive 403. [Management key](https://openrouter.ai/docs/client-sdks/python/docs/guides/overview/auth/management-api-keys) required.
 
 ### Example Usage
 
@@ -1221,7 +1221,7 @@ with OpenRouter(
 
 ## get\_capacity\_policy
 
-Get a capacity policy with its member and API key assignments. Enterprise private beta feature. [Management key](https://openrouter.ai/docs/client-sdks/python/docs/guides/overview/auth/management-api-keys) required.
+Get a capacity policy with its member and API key assignments. Enterprise private beta feature: organizations without access receive 403. [Management key](https://openrouter.ai/docs/client-sdks/python/docs/guides/overview/auth/management-api-keys) required.
 
 ### Example Usage
 
@@ -1272,7 +1272,7 @@ with OpenRouter(
 
 ## update\_capacity\_policy
 
-Replace a capacity policy's name and config, and optionally its assignments. Enterprise private beta feature. [Management key](https://openrouter.ai/docs/client-sdks/python/docs/guides/overview/auth/management-api-keys) required.
+Replace a capacity policy's name and config, and optionally its assignments. Enterprise private beta feature: organizations without access receive 403. [Management key](https://openrouter.ai/docs/client-sdks/python/docs/guides/overview/auth/management-api-keys) required.
 
 ### Example Usage
 

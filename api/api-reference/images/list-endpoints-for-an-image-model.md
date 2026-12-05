@@ -393,6 +393,15 @@ components:
           items:
             type: string
           type: array
+        input_image_role:
+          description: >-
+            How this endpoint uses input_references: edit transforms the input
+            image; reference guides a new generation.
+          enum:
+            - edit
+            - reference
+          example: edit
+          type: string
         input_modalities:
           description: >-
             Typed inputs the model accepts, following the Models API V2
@@ -1316,9 +1325,19 @@ components:
         max:
           format: double
           type: number
+        max_pixels:
+          description: >-
+            `input_references` only: largest accepted pixel count (width x
+            height) of each reference image. Absent when none is declared.
+          type: integer
         min:
           format: double
           type: number
+        min_edge:
+          description: >-
+            `input_references` only: smallest accepted shorter side of each
+            reference image, in pixels. Absent when none is declared.
+          type: integer
         type:
           enum:
             - range

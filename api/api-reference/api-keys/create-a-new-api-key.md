@@ -250,6 +250,34 @@ paths:
                   maxLength: 256
                   minLength: 1
                   type: string
+                tags:
+                  description: >-
+                    Custom key-value tags for the API key (at most 5, each tag
+                    key at most once). Keys are 1-32 characters of letters,
+                    numbers, spaces and - _ . /; the optional value is 1-64
+                    characters and may also contain ':'. Matching is
+                    case-insensitive. Your plan limits how many distinct tag
+                    keys your account uses and how many distinct values each key
+                    has.
+                  example:
+                    - key: team
+                      value: billing
+                    - key: beta
+                  items:
+                    properties:
+                      key:
+                        example: team
+                        type: string
+                      value:
+                        example: billing
+                        type:
+                          - string
+                          - 'null'
+                    required:
+                      - key
+                    type: object
+                  maxItems: 5
+                  type: array
                 workspace_id:
                   description: >-
                     The workspace to create the API key in. Defaults to the
@@ -468,6 +496,32 @@ paths:
                         description: Name of the API key
                         example: My Production Key
                         type: string
+                      tags:
+                        description: Custom key-value tags attached to this API key.
+                        example:
+                          - key: team
+                            value: billing
+                          - key: beta
+                            value: null
+                        items:
+                          properties:
+                            key:
+                              description: Tag key, as it was entered.
+                              example: team
+                              type: string
+                            value:
+                              description: >-
+                                Tag value, as it was entered, or null when the
+                                tag is just a key.
+                              example: billing
+                              type:
+                                - string
+                                - 'null'
+                          required:
+                            - key
+                            - value
+                          type: object
+                        type: array
                       updated_at:
                         description: >-
                           ISO 8601 timestamp of when the API key was last
@@ -538,6 +592,7 @@ paths:
                       - external_user
                       - creator_user_id
                       - workspace_id
+                      - tags
                     type: object
                   key:
                     description: The actual API key string (only shown once)

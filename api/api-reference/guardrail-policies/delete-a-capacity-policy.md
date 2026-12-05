@@ -4,7 +4,7 @@
 
 # Delete a capacity policy
 
-> Delete a capacity policy. Enterprise private beta feature. [Management key](../../../guides/overview/auth/management-api-keys.md) required.
+> Delete a capacity policy. Enterprise private beta feature: organizations without access receive 403. [Management key](../../../guides/overview/auth/management-api-keys.md) required.
 
 
 
@@ -142,7 +142,8 @@ paths:
         - Guardrail Policies
       summary: Delete a capacity policy
       description: >-
-        Delete a capacity policy. Enterprise private beta feature. [Management
+        Delete a capacity policy. Enterprise private beta feature: organizations
+        without access receive 403. [Management
         key](/docs/guides/overview/auth/management-api-keys) required.
       operationId: deleteCapacityPolicy
       parameters:
@@ -201,10 +202,14 @@ paths:
               example:
                 error:
                   code: 403
-                  message: Only management keys can perform this operation
+                  message: >-
+                    Capacity policies are only available to Enterprise customers
+                    in the private beta.
               schema:
                 $ref: '#/components/schemas/ForbiddenResponse'
-          description: Forbidden - Authentication successful but insufficient permissions
+          description: >-
+            Forbidden - Insufficient permissions, or the organization does not
+            have access to the Enterprise private beta
         '404':
           content:
             application/json:

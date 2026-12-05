@@ -568,8 +568,9 @@ components:
     SpeechInputModality:
       description: >-
         An input the model accepts. `audio` and `image` are `input_references`
-        for voice cloning and voice design; `video` is a reference video the
-        generated audio is made for.
+        for voice cloning and voice design, and `audio` is also the clip
+        `separate_tracks` splits; `video` is a reference video the generated
+        audio is made for.
       example:
         type: text
       oneOf:
@@ -597,7 +598,10 @@ components:
               description: >-
                 `references` is how many audio clips a request may send. With
                 more than one, some providers require the text to address every
-                clip with an `@AudioN` placeholder.
+                clip with an `@AudioN` placeholder. An endpoint may accept a
+                clip only for voice cloning, only for `separate_tracks`, or
+                both: check `supported_parameters` for `separate_tracks` and
+                `voice` before cloning a voice.
               properties:
                 references:
                   $ref: '#/components/schemas/SpeechReferenceCount'
@@ -724,6 +728,11 @@ components:
           max: 4
           min: 0.25
           type: range
+        stream_format:
+          type: enum
+          values:
+            - audio
+            - sse
         timestamp_granularities:
           type: enum
           values:
@@ -739,8 +748,21 @@ components:
           $ref: '#/components/schemas/SpeechUnknownParameter'
         response_format:
           $ref: '#/components/schemas/SpeechEnumParameter'
+        separate_tracks:
+          allOf:
+            - $ref: '#/components/schemas/SpeechUnknownParameter'
+            - description: >-
+                Present when the endpoint accepts `separate_tracks` (split one
+                audio clip into speech, sound effect and music tracks). Absent:
+                track separation is not supported.
         speed:
           $ref: '#/components/schemas/SpeechRangeParameter'
+        stream_format:
+          allOf:
+            - $ref: '#/components/schemas/SpeechEnumParameter'
+            - description: >-
+                The `stream_format` values the endpoint supports (`audio`,
+                `sse`).
         timestamp_granularities:
           allOf:
             - $ref: '#/components/schemas/SpeechEnumParameter'

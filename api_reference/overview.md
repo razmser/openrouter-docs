@@ -8,7 +8,26 @@
 
 OpenRouter's request and response schemas are very similar to OpenAI's APIs, with a few small differences. At a high level, **OpenRouter normalizes the schema across models and providers** so you only need to learn one.
 
-OpenRouter supports two request shapes: the [Responses API](responses/overview.md) (`POST /api/v1/responses`) and the Chat Completions API (`POST /api/v1/chat/completions`). Where this page shows both, the Responses API comes first. The TypeScript schemas below describe Chat Completions; the Responses API schema is in the [Responses API reference](responses/overview.md).
+OpenRouter supports two text-generation request shapes: the [Responses API](responses/overview.md) (`POST /api/v1/responses`) and the Chat Completions API (`POST /api/v1/chat/completions`). Where this page shows both, the Responses API comes first. The TypeScript schemas below describe Chat Completions; the Responses API schema is in the [Responses API reference](responses/overview.md).
+
+## Endpoints by modality and task
+
+Beyond text chat and responses, OpenRouter provides dedicated endpoints for specialized models and workloads:
+
+| Task | Endpoint | Model discovery | Guide |
+| - | - | - | - |
+| **Decisions** (typed `choice`, `noul`, `score`, `box` judgments with probabilities) | `POST /api/alpha/decisions` | `GET /api/v1/models?output_modalities=decisions` | [Decisions API](../guides/features/decisions.md) |
+| **Extractions** (structured field extraction) | `POST /api/alpha/extractions` | `GET /api/v1/models?endpoints=/api/alpha/extractions` | [Extractions API](../guides/community/extractions.md) |
+| **Embeddings** (semantic search and retrieval) | `POST /api/v1/embeddings` | `GET /api/v1/embeddings/models` | [Embeddings](embeddings.md) |
+| **Images** (generation and editing) | `POST /api/v1/images/generations` | `GET /api/v1/models?output_modalities=image` | [Image Generation](../guides/overview/multimodal/image-generation.md) |
+| **Speech / TTS** (text-to-speech) | `POST /api/v1/audio/speech` | `GET /api/v1/audio/speech/models` | [Text-to-Speech](../guides/overview/multimodal/tts.md) |
+| **Transcription / STT** (speech-to-text) | `POST /api/v1/audio/transcriptions` | `GET /api/v1/models?output_modalities=transcription` | [Speech-to-Text](../guides/overview/multimodal/stt.md) |
+| **Videos** (async video generation) | `POST /api/v1/videos` | `GET /api/v1/videos/models` | [Video Generation](../guides/overview/multimodal/video-generation.md) |
+| **Batch** (async high-volume jobs) | `POST /api/v1/batches` | — | [Batch API](../batch-quickstart.md) |
+
+> [!NOTE]
+>
+> `GET /api/v1/models` returns text/chat models by default. Pass `?output_modalities=all` — or a specific modality such as `?output_modalities=decisions`, `image`, or `transcription` — to discover decision and non-text models.
 
 ## OpenAPI specification
 

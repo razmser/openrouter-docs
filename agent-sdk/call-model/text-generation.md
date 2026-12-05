@@ -183,33 +183,16 @@ resp, err := http.DefaultClient.Do(req)
 ```
 
 ```bash title="cURL" lines theme={null}
-result=$(curl -s https://openrouter.ai/api/v1/responses \
-  -H "Authorization: Bearer $OPENROUTER_API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "model": "openai/gpt-5-nano",
-    "input": "What is the speed of light?"
-  }')
-```
-
-```bash title="cURL" lines theme={null}
-result=$(curl -s https://openrouter.ai/api/v1/responses \
-  -H "Authorization: Bearer $OPENROUTER_API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "model": "openai/gpt-5-nano",
-    "input": "What is the speed of light?"
-  }')
-```
-
-```bash title="cURL" lines theme={null}
-result=$(curl -s https://openrouter.ai/api/v1/responses \
-  -H "Authorization: Bearer $OPENROUTER_API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "model": "openai/gpt-5-nano",
-    "input": "What is the speed of light?"
-  }')
+result=$(
+  curl -fsS https://openrouter.ai/api/v1/responses \
+    -H "Authorization: Bearer $OPENROUTER_API_KEY" \
+    -H "Content-Type: application/json" \
+    -d '{
+      "model": "openai/gpt-5-nano",
+      "input": "What is the speed of light?"
+    }'
+) &&
+  jq -r '.output[] | select(.type == "message") | .content[] | select(.type == "output_text") | .text' <<< "$result"
 ```
 
 ```text title="Output" theme={null}
@@ -744,26 +727,6 @@ resp, err := http.DefaultClient.Do(req)
 ```
 
 ```bash title="cURL" lines theme={null}
-result=$(curl -s https://openrouter.ai/api/v1/responses \
-  -H "Authorization: Bearer $OPENROUTER_API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "model": "anthropic/claude-sonnet-4.5",
-    "input": "Hello!"
-  }')
-```
-
-```bash title="cURL" lines theme={null}
-result=$(curl -s https://openrouter.ai/api/v1/responses \
-  -H "Authorization: Bearer $OPENROUTER_API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "model": "anthropic/claude-sonnet-4.5",
-    "input": "Hello!"
-  }')
-```
-
-```bash title="cURL" lines theme={null}
 curl -s https://openrouter.ai/api/v1/responses \
   -H "Authorization: Bearer $OPENROUTER_API_KEY" \
   -H "Content-Type: application/json" \
@@ -771,7 +734,6 @@ curl -s https://openrouter.ai/api/v1/responses \
     "model": "anthropic/claude-sonnet-4.5",
     "input": "Hello!"
   }' | jq -r '.output[] | select(.type == "message") | .content[] | select(.type == "output_text") | .text'
-
 ```
 
 ```text title="Output" theme={null}
@@ -810,26 +772,6 @@ req.Header.Set("Authorization", "Bearer "+os.Getenv("OPENROUTER_API_KEY"))
 req.Header.Set("Content-Type", "application/json")
 
 resp, err := http.DefaultClient.Do(req)
-```
-
-```bash title="cURL" lines theme={null}
-result=$(curl -s https://openrouter.ai/api/v1/responses \
-  -H "Authorization: Bearer $OPENROUTER_API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "models": ["anthropic/claude-sonnet-4.5", "openai/gpt-5.2"],
-    "input": "Hello!"
-  }')
-```
-
-```bash title="cURL" lines theme={null}
-result=$(curl -s https://openrouter.ai/api/v1/responses \
-  -H "Authorization: Bearer $OPENROUTER_API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "models": ["anthropic/claude-sonnet-4.5", "openai/gpt-5.2"],
-    "input": "Hello!"
-  }')
 ```
 
 ```bash title="cURL" lines theme={null}
@@ -1460,25 +1402,6 @@ func main() {
 ```
 
 ```bash title="cURL" lines theme={null}
-result=$(curl -s https://openrouter.ai/api/v1/responses \
-  -H "Authorization: Bearer $OPENROUTER_API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "model": "openai/gpt-5-nano",
-    "input": "List three programming languages as a JSON object.",
-    "text": {
-      "format": {
-        "type": "json_object"
-      }
-    }
-  }')
-
-text=$(echo "$result" | jq -r '.output[] | select(.type == "message") | .content[] | select(.type == "output_text") | .text')
-data=$(echo "$text" | jq '.')
-
-```
-
-```bash title="cURL" lines theme={null}
 curl -s https://openrouter.ai/api/v1/responses \
   -H "Authorization: Bearer $OPENROUTER_API_KEY" \
   -H "Content-Type: application/json" \
@@ -1491,7 +1414,6 @@ curl -s https://openrouter.ai/api/v1/responses \
       }
     }
   }' | jq -r '.output[] | select(.type == "message") | .content[] | select(.type == "output_text") | .text' | jq .
-
 ```
 
 ```json title="Output" theme={null}

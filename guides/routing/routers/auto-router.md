@@ -700,38 +700,6 @@ func main() {
 ```
 
 ```bash title="cURL" lines theme={null}
-RESPONSE=$(curl -s https://openrouter.ai/api/v1/responses \
-  -H "Authorization: Bearer $OPENROUTER_API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "model": "openrouter/auto",
-    "input": "Explain quantum entanglement",
-    "plugins": [
-      {
-        "id": "auto-router",
-        "allowed_models": ["anthropic/*", "openai/gpt-5.1"]
-      }
-    ]
-  }')
-```
-
-```bash title="cURL" lines theme={null}
-RESPONSE=$(curl -s https://openrouter.ai/api/v1/responses \
-  -H "Authorization: Bearer $OPENROUTER_API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "model": "openrouter/auto",
-    "input": "Explain quantum entanglement",
-    "plugins": [
-      {
-        "id": "auto-router",
-        "allowed_models": ["anthropic/*", "openai/gpt-5.1"]
-      }
-    ]
-  }')
-```
-
-```bash title="cURL" lines theme={null}
 curl -s https://openrouter.ai/api/v1/responses \
   -H "Authorization: Bearer $OPENROUTER_API_KEY" \
   -H "Content-Type: application/json" \
@@ -747,7 +715,6 @@ curl -s https://openrouter.ai/api/v1/responses \
   }' | jq -r '
     ([.output[] | select(.type == "message")] | last | .content[] | select(.type == "output_text") | .text),
     "Model used: \(.model)"'
-
 ```
 
 ```text title="Output" theme={null}
@@ -844,27 +811,7 @@ plugins: [
 ]
 ```
 
-```bash title="cURL" lines theme={null}
-"plugins": [
-  {
-    "id": "auto-router",
-    "allowed_models": ["anthropic/*", "openai/*"],
-    "excluded_models": ["openai/gpt-4o"]
-  }
-]
-```
-
-```bash title="cURL" lines theme={null}
-"plugins": [
-  {
-    "id": "auto-router",
-    "allowed_models": ["anthropic/*", "openai/*"],
-    "excluded_models": ["openai/gpt-4o"]
-  }
-]
-```
-
-Use exclusions for compliance restrictions, cost ceilings, or models that underperform for your task. If your restrictions leave no eligible model, the request fails with `404`, and the error names the fields to change, such as `widen allowed_models` or `remove excluded_models`.
+Use exclusions for compliance restrictions, cost ceilings, or models that underperform for your task. If your restrictions leave no eligible model, the request fails with `404`, and the error names the fields to change, such as `widen allowed_models` or `remove excluded_models`. On the decisions router, if no eligible pool model's context length or `max_prompt_tokens` can fit the input (at least 20% of the input when input compression is enabled), the request fails with `400`.
 
 ## Cost tier
 
@@ -884,14 +831,6 @@ plugins: [{ id: 'auto-router', cost_tier: 'medium' }]
 "plugins": []map[string]any{
 	{"id": "auto-router", "cost_tier": "medium"},
 },
-```
-
-```bash title="cURL" lines theme={null}
-"plugins": [{ "id": "auto-router", "cost_tier": "medium" }]
-```
-
-```bash title="cURL" lines theme={null}
-"plugins": [{ "id": "auto-router", "cost_tier": "medium" }]
 ```
 
 ```bash title="cURL" lines theme={null}
@@ -983,51 +922,22 @@ if err := json.NewDecoder(res.Body).Decode(&response); err != nil {
 ```
 
 ```bash title="cURL" lines theme={null}
-RESPONSE=$(curl -s https://openrouter.ai/api/v1/responses \
-  -H "Authorization: Bearer $OPENROUTER_API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "model": "openrouter/auto",
-    "input": "Summarize this paragraph",
-    "plugins": [
-      {
-        "id": "auto-router",
-        "cost_tier": "high"
-      }
-    ]
-  }')
-```
-
-```bash title="cURL" lines theme={null}
-RESPONSE=$(curl -s https://openrouter.ai/api/v1/responses \
-  -H "Authorization: Bearer $OPENROUTER_API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "model": "openrouter/auto",
-    "input": "Summarize this paragraph",
-    "plugins": [
-      {
-        "id": "auto-router",
-        "cost_tier": "high"
-      }
-    ]
-  }')
-```
-
-```bash title="cURL" lines theme={null}
-response=$(curl -s https://openrouter.ai/api/v1/responses \
-  -H "Authorization: Bearer $OPENROUTER_API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "model": "openrouter/auto",
-    "input": "Summarize this paragraph",
-    "plugins": [
-      {
-        "id": "auto-router",
-        "cost_tier": "high"
-      }
-    ]
-  }')
+response=$(
+  curl -fsS https://openrouter.ai/api/v1/responses \
+    -H "Authorization: Bearer $OPENROUTER_API_KEY" \
+    -H "Content-Type: application/json" \
+    -d '{
+      "model": "openrouter/auto",
+      "input": "Summarize this paragraph",
+      "plugins": [
+        {
+          "id": "auto-router",
+          "cost_tier": "high"
+        }
+      ]
+    }'
+) &&
+  jq -r '.output[] | select(.type == "message") | .content[] | select(.type == "output_text") | .text' <<< "$response"
 ```
 
 ### Deprecated settings

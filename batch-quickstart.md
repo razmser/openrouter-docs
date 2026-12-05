@@ -915,6 +915,7 @@ curl -X POST https://openrouter.ai/api/v1/batches/batch_123/cancel \
 ```
 
 ```typescript title="TypeScript (fetch)" lines theme={null}
+const batchId = 'batch_123'; // Replace with the ID of your running batch.
 const response = await fetch(`https://openrouter.ai/api/v1/batches/${batchId}/cancel`, {
   method: 'POST',
   headers: {
@@ -932,6 +933,7 @@ const batch = await response.json();
 import os
 import requests
 
+batch_id = "batch_123"  # Replace with the ID of your running batch.
 response = requests.post(
     f"https://openrouter.ai/api/v1/batches/{batch_id}/cancel",
     headers={"Authorization": f"Bearer {os.environ['OPENROUTER_API_KEY']}"},
@@ -1026,7 +1028,7 @@ OpenRouter also deletes provider-side files, whatever `upstream.status` says:
 
 This includes input left behind by a submission that failed.
 
-`upstream` is left out when no provider was assigned. A `200` means every cleanup step finished, and a later `GET` returns `404`. A `5xx` means cleanup stopped part-way. Send the same request again to resume.
+`upstream` is left out when no provider was assigned. A `200` means your OpenRouter-stored batch data and any native upstream batch record were deleted, and a later `GET` returns `404`; if a provider's file-deletion API fails transiently, OpenRouter retries upstream file cleanup in the background for up to 30 days (or until the original BYOK key is removed, if you delete that key earlier). A `5xx` means local cleanup, native batch deletion, or saving the background retry marker stopped part-way (even if local artifacts were already removed). Send the same request again to resume.
 
 Deleting a batch does not refund it. Billing, generation, and audit records stay. To delete a BYOK batch, the provider key it ran on must still be enabled. Otherwise the request returns `409`.
 

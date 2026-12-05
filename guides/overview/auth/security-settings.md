@@ -10,7 +10,7 @@ The [Security settings page](https://openrouter.ai/settings/security) helps you 
 
 > [!NOTE]
 >
-> Personal accounts and organization administrators can edit the maximum key lifetime setting. On the Enterprise plan, they can also edit the IP allowlist. Organization administrators can see every key in the organization and copy a list of key owners. Organization members see only the keys they created.
+> Personal accounts and organization administrators can edit the maximum key lifetime setting. On the Enterprise plan, they can also edit the IP allowlist. Organization administrators and [organization viewers](roles-and-permissions.md) can see every key in the organization, and organization administrators can copy a list of key owners. Organization members see only the keys they created.
 
 ## Overview
 

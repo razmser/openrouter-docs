@@ -12,6 +12,10 @@ OpenRouter offers its own routers and also provides routers and composite models
 
 Model routing sits on top of [provider routing](../provider-selection.md). Once a router picks a model, OpenRouter chooses among the providers that host it using your provider preferences, live uptime and latency, price, and prompt cache state, the same way it does for a direct request to that model.
 
+> [!NOTE]
+>
+> Looking to classify, triage, or judge inputs with a **decision model** directly (instead of routing a chat prompt)? Use the [Decisions API](../../features/decisions.md) (`POST /api/alpha/decisions`) for typed answers (`choice`, `noul`, `score`, `box`) with calibrated probabilities, and discover available decision models with `GET /api/v1/models?output_modalities=decisions`.
+
 ## Choose a router
 
 ### Auto Router

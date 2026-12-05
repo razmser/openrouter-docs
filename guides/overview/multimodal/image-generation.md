@@ -323,6 +323,16 @@ payload = {
 }
 
 response = requests.post(url, headers=headers, json=payload)
+if not 200 <= response.status_code < 300:
+    try:
+        body = response.json()
+    except ValueError:
+        body = None
+    error = body.get("error") if isinstance(body, dict) else None
+    message = error.get("message") if isinstance(error, dict) else None
+    detail = f": {message}" if isinstance(message, str) and message else ""
+    raise RuntimeError(f"Image generation failed (HTTP {response.status_code}){detail}")
+
 result = response.json()
 
 for image in result["data"]:
@@ -348,6 +358,13 @@ const response = await fetch('https://openrouter.ai/api/v1/images', {
     response_format: 'url',
   }),
 });
+
+if (!response.ok) {
+  const body = await response.json().catch(() => null);
+  const message = body?.error?.message;
+  const detail = typeof message === 'string' && message ? `: ${message}` : '';
+  throw new Error(`Image generation failed (HTTP ${response.status})${detail}`);
+}
 
 const result = await response.json();
 
@@ -577,6 +594,8 @@ Pass one or more reference images via `input_references` to edit an existing ima
 }
 ```
 
+Some models also limit the size of each reference image: `min_edge` is the smallest accepted shorter side in pixels, and `max_pixels` is the largest accepted width × height. When a field is absent, the catalog does not advertise that limit; the provider may still reject an image outside its own limits. For example, once its endpoint declares them, FLUX.3 klein lists `{ "type": "range", "min": 0, "max": 10, "min_edge": 256, "max_pixels": 16777216 }`.
+
 To list all models that accept `input_references` along with each model's allowed `min` and `max` reference count (`min: 1` indicates an edit model that requires at least one source image), filter `GET /api/v1/images/models` by `supported_parameters.input_references`:
 
 ```bash lines theme={null}
@@ -642,7 +661,9 @@ out, _ := json.MarshalIndent(result, "", "  ")
 fmt.Println(string(out))
 ```
 
-```text title="Output" theme={null}
+Example output (the model list can change):
+
+```json title="Output" theme={null}
 [
   {
     "id": "microsoft/mai-image-2.7-flash",
@@ -683,6 +704,8 @@ fmt.Println(string(out))
       "min": 0,
       "max": 16
     }
+  }
+]
 ```
 
 > [!NOTE]

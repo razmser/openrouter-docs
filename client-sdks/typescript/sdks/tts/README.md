@@ -37,6 +37,7 @@ async function run() {
     speechRequest: {
       input: "Hello world",
       model: "mistralai/voxtral-mini-tts-2603",
+      responseFormat: "pcm",
       speed: 1,
       voice: "en_paul_neutral",
     },
@@ -70,6 +71,7 @@ async function run() {
     speechRequest: {
       input: "Hello world",
       model: "mistralai/voxtral-mini-tts-2603",
+      responseFormat: "pcm",
       speed: 1,
       voice: "en_paul_neutral",
     },
