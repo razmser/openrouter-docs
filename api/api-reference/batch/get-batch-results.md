@@ -1109,8 +1109,7 @@ components:
                               type: integer
                             turns:
                               description: Upstream model calls the run made
-                              exclusiveMinimum: true
-                              minimum: 0
+                              exclusiveMinimum: 0
                               type: integer
                           required:
                             - turns
@@ -1315,8 +1314,7 @@ components:
                                 - 16
                               type: number
                             channels:
-                              exclusiveMinimum: true
-                              minimum: 0
+                              exclusiveMinimum: 0
                               type: integer
                             data:
                               description: >-
@@ -1329,8 +1327,7 @@ components:
                                 - pcm
                               type: string
                             sample_rate:
-                              exclusiveMinimum: true
-                              minimum: 0
+                              exclusiveMinimum: 0
                               type: integer
                           required:
                             - format
@@ -1346,20 +1343,17 @@ components:
                                 - 16
                               type: number
                             byte_length:
-                              exclusiveMinimum: true
-                              minimum: 0
+                              exclusiveMinimum: 0
                               type: integer
                             channels:
-                              exclusiveMinimum: true
-                              minimum: 0
+                              exclusiveMinimum: 0
                               type: integer
                             format:
                               enum:
                                 - pcm
                               type: string
                             sample_rate:
-                              exclusiveMinimum: true
-                              minimum: 0
+                              exclusiveMinimum: 0
                               type: integer
                             sha256:
                               pattern: ^[0-9a-f]{64}$
@@ -7061,8 +7055,7 @@ components:
           type: integer
         turns:
           description: Upstream model calls the run made
-          exclusiveMinimum: true
-          minimum: 0
+          exclusiveMinimum: 0
           type: integer
       required:
         - turns

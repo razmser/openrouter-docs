@@ -511,9 +511,8 @@ components:
             Upscale factor for video upscaling models only. This parameter is
             not supported by video generation models.
           example: 2
-          exclusiveMinimum: true
+          exclusiveMinimum: 0
           format: double
-          minimum: 0
           type: number
         user:
           description: >-

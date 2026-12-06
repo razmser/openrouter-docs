@@ -192,14 +192,6 @@ paths:
                     Optional partner-defined identity associated with the
                     created API key.
                   properties:
-                    api_key:
-                      description: >-
-                        Optional partner-supplied API key with a minimum length
-                        of 32 characters and sufficient entropy. Stored as a
-                        SHA-256 hash and never returned.
-                      maxLength: 512
-                      minLength: 32
-                      type: string
                     user:
                       description: >-
                         Partner's external user identifier for attribution: 1 to

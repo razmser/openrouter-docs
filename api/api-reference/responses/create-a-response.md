@@ -10398,8 +10398,7 @@ components:
           type: integer
         turns:
           description: Upstream model calls the run made
-          exclusiveMinimum: true
-          minimum: 0
+          exclusiveMinimum: 0
           type: integer
       required:
         - turns
