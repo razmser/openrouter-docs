@@ -459,10 +459,14 @@ When `source=artificial-analysis`, each item carries one score per Artificial An
 | `economics_index` | Economics Index (Capability Index) | 0–100 |
 | `cyber_index` | Cyber Index | 0–100 |
 | `openness_index` | Openness Index | 0–100 |
-| `multilingual_index` | Multilingual Index | 0–1 |
+| `multilingual_index` | Multilingual Index | 0–100 |
 | `decision_index` | Decision Index, published for decision models and the language models Artificial Analysis evaluates on decision tasks | 0–100 |
 | `coding_index` | Coding Index (deprecated) | always `null` |
 | `agentic_index` | Agentic Index (deprecated) | always `null` |
+
+> [!WARNING]
+>
+> `multilingual_index` used a 0–1 scale until December 2026 and now matches Artificial Analysis's 0–100 scale. The `min_multilingual_index` and `max_multilingual_index` filters on `GET /models` use the same scale, so multiply any fractional threshold by 100: `min_multilingual_index=0.5` becomes `min_multilingual_index=50`.
 
 > [!WARNING]
 >
@@ -490,7 +494,7 @@ These scores are published by [Artificial Analysis](https://artificialanalysis.a
       "economics_index": 57.2,
       "cyber_index": 36.4,
       "openness_index": 33.3,
-      "multilingual_index": 0.82,
+      "multilingual_index": 82,
       "decision_index": null,
       "pricing": {
         "prompt": "0.0000025",

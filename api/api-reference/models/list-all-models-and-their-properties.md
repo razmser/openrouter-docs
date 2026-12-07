@@ -850,33 +850,31 @@ paths:
               - number
               - 'null'
         - description: >-
-            Minimum Artificial Analysis Multilingual Index score (0-1); unscored
-            models are excluded.
+            Minimum Artificial Analysis Multilingual Index score (0-100);
+            unscored models are excluded.
           in: query
           name: min_multilingual_index
           required: false
           schema:
             description: >-
-              Minimum Artificial Analysis Multilingual Index score (0-1);
+              Minimum Artificial Analysis Multilingual Index score (0-100);
               unscored models are excluded.
-            example: 0.5
-            maximum: 1
+            example: 50
             minimum: 0
             type:
               - number
               - 'null'
         - description: >-
-            Maximum Artificial Analysis Multilingual Index score (0-1); unscored
-            models are excluded.
+            Maximum Artificial Analysis Multilingual Index score (0-100);
+            unscored models are excluded.
           in: query
           name: max_multilingual_index
           required: false
           schema:
             description: >-
-              Maximum Artificial Analysis Multilingual Index score (0-1);
+              Maximum Artificial Analysis Multilingual Index score (0-100);
               unscored models are excluded.
-            example: 1
-            maximum: 1
+            example: 100
             minimum: 0
             type:
               - number
@@ -1805,7 +1803,7 @@ components:
           healthcare_and_medical_index: 56.9
           intelligence_index: 71.4
           legal_index: 52.3
-          multilingual_index: 0.82
+          multilingual_index: 82
           openness_index: 33.3
           strategy_and_ops_index: 61.7
         design_arena:
@@ -2201,7 +2199,7 @@ components:
         healthcare_and_medical_index: 56.9
         intelligence_index: 71.4
         legal_index: 52.3
-        multilingual_index: 0.82
+        multilingual_index: 82
         openness_index: 33.3
         strategy_and_ops_index: 61.7
       properties:
@@ -2322,11 +2320,11 @@ components:
             - 'null'
         multilingual_index:
           description: >-
-            Artificial Analysis Multilingual Index score, as a fraction from 0
-            to 1: the model's best across the configurations Artificial Analysis
+            Artificial Analysis Multilingual Index score, on a 0-100 scale: the
+            model's best across the configurations Artificial Analysis
             evaluated. Higher is better. Null when Artificial Analysis has not
             published a score for the model.
-          example: 0.82
+          example: 82
           format: double
           type:
             - number

@@ -344,7 +344,7 @@ paths:
                     intelligence_index: 71.4
                     legal_index: 52.3
                     model_permaslug: openai/gpt-4o
-                    multilingual_index: 0.82
+                    multilingual_index: 82
                     openness_index: 33.3
                     pricing:
                       completion: '0.00001'
@@ -430,7 +430,7 @@ components:
             intelligence_index: 71.4
             legal_index: 52.3
             model_permaslug: openai/gpt-4o
-            multilingual_index: 0.82
+            multilingual_index: 82
             openness_index: 33.3
             pricing:
               completion: '0.00001'
@@ -574,7 +574,7 @@ components:
         intelligence_index: 71.4
         legal_index: 52.3
         model_permaslug: openai/gpt-4o
-        multilingual_index: 0.82
+        multilingual_index: 82
         openness_index: 33.3
         pricing:
           completion: '0.00001'
@@ -707,11 +707,11 @@ components:
           type: string
         multilingual_index:
           description: >-
-            Artificial Analysis Multilingual Index score, as a fraction from 0
-            to 1: the model's best across the configurations Artificial Analysis
+            Artificial Analysis Multilingual Index score, on a 0-100 scale: the
+            model's best across the configurations Artificial Analysis
             evaluated. Higher is better. Null when Artificial Analysis has not
             published a score for the model.
-          example: 0.82
+          example: 82
           format: double
           type:
             - number
