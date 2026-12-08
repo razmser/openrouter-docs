@@ -4,7 +4,7 @@
 
 # Get a SCIM group policy assignment
 
-> Get the guardrail policies attached to one SCIM group mapping. Requires `scim:view` and `guardrails:view`. Enterprise private beta feature. [Management key](../../../guides/overview/auth/management-api-keys.md) required.
+> Get the guardrail policies attached to one SCIM group mapping. For Custom keys, requires `scim:read` and `guardrails:read`. Enterprise private beta feature. [Management key](../../../guides/overview/auth/management-api-keys.md) required.
 
 
 
@@ -142,10 +142,10 @@ paths:
         - Guardrail Policies
       summary: Get a SCIM group policy assignment
       description: >-
-        Get the guardrail policies attached to one SCIM group mapping. Requires
-        `scim:view` and `guardrails:view`. Enterprise private beta feature.
-        [Management key](/docs/guides/overview/auth/management-api-keys)
-        required.
+        Get the guardrail policies attached to one SCIM group mapping. For
+        Custom keys, requires `scim:read` and `guardrails:read`. Enterprise
+        private beta feature. [Management
+        key](/docs/guides/overview/auth/management-api-keys) required.
       operationId: getScimGroupPolicyAssignment
       parameters:
         - in: path

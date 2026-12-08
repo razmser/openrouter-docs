@@ -456,6 +456,16 @@ components:
             - 'null'
         max_tokens:
           type: integer
+        mcp_servers:
+          description: >-
+            MCP servers whose tools the model can call. Used only with
+            deferred_tools: OpenRouter runs them as openrouter:mcp server tools
+            in its own loop, so the response carries no mcp_tool_use or
+            mcp_tool_result blocks for their calls. Without deferred_tools,
+            entries without a connection_id are ignored.
+          items:
+            $ref: '#/components/schemas/MessagesMcpServer'
+          type: array
         messages:
           items:
             $ref: '#/components/schemas/MessagesMessageParam'
@@ -1265,6 +1275,58 @@ components:
           type: string
       required:
         - model
+      type: object
+    MessagesMcpServer:
+      description: >-
+        A remote MCP server whose tools the model can call. OpenRouter connects
+        to it and runs the calls.
+      example:
+        name: linear
+        type: url
+        url: https://mcp.linear.app/mcp
+      properties:
+        authorization_token:
+          description: OAuth access token sent to the server as a bearer token.
+          type:
+            - string
+            - 'null'
+        connection_id:
+          description: >-
+            ID (a UUID) of an MCP connection stored in the caller's workspace,
+            used instead of url and authorization_token. Needs deferred_tools;
+            without it the request is refused. Not yet available: a request
+            naming one is refused until stored connections are enabled.
+          type:
+            - string
+            - 'null'
+        name:
+          description: Name of the MCP server; prefixes its tools.
+          type: string
+        tool_configuration:
+          properties:
+            allowed_tools:
+              items:
+                type: string
+              type:
+                - array
+                - 'null'
+            enabled:
+              type:
+                - boolean
+                - 'null'
+          type:
+            - object
+            - 'null'
+        type:
+          enum:
+            - url
+          type: string
+        url:
+          description: Streamable HTTP address of the server.
+          type: string
+      required:
+        - type
+        - name
       type: object
     MessagesMessageParam:
       description: Anthropic message with OpenRouter extensions
@@ -4055,6 +4117,7 @@ components:
       type: object
     ProviderName:
       enum:
+        - Hyperbolic
         - Modal
         - AkashML
         - AI21
@@ -4096,6 +4159,7 @@ components:
         - DigitalOcean
         - Doubleword
         - ElevenLabs
+        - Fal
         - Featherless
         - Fireworks
         - Fish Audio
@@ -4340,6 +4404,9 @@ components:
           additionalProperties: {}
           type: object
         fake-provider:
+          additionalProperties: {}
+          type: object
+        fal:
           additionalProperties: {}
           type: object
         featherless:
@@ -5900,6 +5967,7 @@ components:
                 - DigitalOcean
                 - Doubleword
                 - ElevenLabs
+                - Fal
                 - Featherless
                 - Fireworks
                 - Fish Audio

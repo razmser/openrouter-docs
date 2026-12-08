@@ -4,7 +4,7 @@
 
 # Text-to-Speech
 
-> Generate speech audio from text with OpenRouter's unified Text-to-Speech API across OpenAI, Gemini, ElevenLabs, Fish Audio, and more
+> Generate speech audio from text with OpenRouter's unified Text-to-Speech API across ElevenLabs, Gemini, Fish Audio, MiniMax, and more
 
 OpenRouter supports text-to-speech (TTS) via a dedicated `/api/v1/audio/speech` endpoint that is compatible with the [OpenAI Audio Speech API](https://platform.openai.com/docs/api-reference/audio/createSpeech). Send text and receive a raw audio byte stream in your chosen format by default, or opt into a 24-hour signed download URL with `output_delivery: "url"`.
 
@@ -339,8 +339,11 @@ Generation ID: gen-tts-1795432965-I0l4lmqIVyoTcf5pkYi0
 | `instructions` | string | No | Delivery instructions for the whole request, such as `Speak in a warm and friendly tone.` For the selected endpoint in the [Speech Models API](#via-the-speech-models-api), look for `supported_parameters.instructions` in the `output_modalities` entry with `type: speech`. |
 | `response_format` | string | No | Audio output format: `mp3`, `pcm`, or `wav`. Defaults to `pcm`, or to `mp3` when `timestamp_granularities` is nonempty. `wav` is supported only by Gemini TTS (24 kHz mono, up to 32 MiB of audio); other models return a 400 for it. HeyGen Voice and Gemini TTS don't support `mp3` and return a 400 for it. MiniMax returns `pcm` only after the whole clip is synthesized, while its `mp3` streams; MiniMax `pcm` clips longer than about 2.5 minutes return a 502, so use `mp3` or shorter inputs for long clips |
 | `output_delivery` | string | No | Audio delivery mode: `stream` (default) returns a raw audio byte stream; `url` stores the generated audio and returns a JSON response with a signed download `url` (expires after 24 hours), `expires_at`, and `media_type`. Falls back to raw audio streaming when zero-data-retention applies or the request has no workspace |
-| `speed` | number | No | Playback speed multiplier. Honored by models that support it (e.g., OpenAI TTS). Other providers either ignore it or return a 400 for a non-default value when the model has no speed control. Defaults to `1.0` |
+| `timestamp_granularities` | array | No | Return word and/or character timings with the audio: `["word"]`, `["character"]`, or both. A nonempty array makes the response JSON instead of raw bytes: base64 `audio` by default, or a signed `url` with `output_delivery: "url"`. Only routed to endpoints that list it under `supported_parameters`. See [Word and Character Timestamps](#word-and-character-timestamps) below |
+| `stream_format` | string | No | Response framing: `audio` (default) returns raw audio bytes, or buffered JSON when `timestamp_granularities` is nonempty; `sse` streams `text/event-stream` events with audio chunks and timings. Only routed to endpoints that list `sse` under `supported_parameters.stream_format`, and can't be combined with `output_delivery: "url"`. See [Streaming Timestamps with SSE](#streaming-timestamps-with-sse) |
+| `speed` | number | No | Playback speed multiplier. Honored by models that list `speed` under `supported_parameters` in the [Speech Models API](#via-the-speech-models-api), with its allowed `min` and `max` (for example 0.7 to 1.2 for ElevenLabs). Other providers either ignore it or return a 400 for a non-default value when the model has no speed control. Defaults to `1.0` |
 | `input_references` | array | No | Reference content for stateless voice cloning or voice design: one to three `input_audio` parts (each optionally paired with a `text` transcript), optionally plus one `image_url` scene image on providers that support it, exactly one `image_url` part on its own, or exactly one `video_url` part, alone or with one to three `input_audio` parts. See [Voice Cloning](#voice-cloning) below |
+| `separate_tracks` | boolean | No | Split one existing audio clip into separate tracks (speech, sound effects, background music) instead of generating speech. The response is always JSON, and tracks default to `mp3` rather than `pcm`. Only routed to endpoints that list `separate_tracks` under `supported_parameters`. See [Track Separation](#track-separation) below |
 | `provider` | object | No | Provider routing preferences (`order`, `only`, `ignore`, `allow_fallbacks`), data policy routing preferences (`zdr`, `data_collection`), and provider-specific passthrough options under `provider.options`. With `zdr: true`, the request only routes to [Zero Data Retention](../../features/zdr.md) endpoints |
 | `user` | string | No | Stable identifier for your end-user, forwarded to Broadcast and private logging as the end-user ID; never sent to the provider |
 | `session_id` | string | No | Unique identifier (max 256 characters) for grouping related requests in Broadcast and private logging; never sent to the provider. Overrides the `x-session-id` header if both are set. |
@@ -543,6 +546,57 @@ For most TTS models, `input` is read aloud verbatim. Seed Audio 1.0 instead trea
 
 Seed Audio 1.0 caps generated audio at 120 seconds per request; see [Seed Audio 1.0](#seed-audio-10) below for its other limits.
 
+### Track Separation
+
+[Seed Audio 1.5](https://openrouter.ai/bytedance-seed/seed-audio-1-5) can split an existing audio clip into separate tracks instead of generating speech. Set `separate_tracks` to `true`, send exactly one `input_audio` part in `input_references`, and use `input` to describe how to split the clip:
+
+```bash lines theme={null}
+curl https://openrouter.ai/api/v1/audio/speech \
+  -H "Authorization: Bearer $OPENROUTER_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "bytedance-seed/seed-audio-1-5",
+    "separate_tracks": true,
+    "output_delivery": "url",
+    "input": "Split this audio into three tracks: all speech in one track, background music in one track, and all sound effects in one track.",
+    "input_references": [
+      {
+        "type": "input_audio",
+        "input_audio": { "url": "https://arkdocs-en.tos-ap-southeast-1.volces.com/audio/audio-generation/seed-audio-1-5-separate-input.mp3" }
+      }
+    ]
+  }'
+```
+
+The response is always `application/json` with one entry per track. Each track has a `type` (`speaker`, `sfx`, `bgm`, or `composite`), an optional `description` written by the provider, and its `media_type`. With `output_delivery: "url"`, each track carries a signed `url` and `expires_at`:
+
+```json lines theme={null}
+{
+  "tracks": [
+    {
+      "type": "speaker",
+      "description": "all speech",
+      "media_type": "audio/mpeg",
+      "url": "https://...",
+      "expires_at": 1796756253
+    },
+    { "type": "sfx", "description": "all sound effects", "media_type": "audio/mpeg", "url": "https://...", "expires_at": 1796756254 },
+    { "type": "bgm", "description": "background music", "media_type": "audio/mpeg", "url": "https://...", "expires_at": 1796756254 }
+  ]
+}
+```
+
+Without `output_delivery: "url"`, each track carries its audio inline as base64 `audio` instead of `url` and `expires_at`. When OpenRouter can't issue signed URLs (zero-data-retention, no workspace, or a storage failure), a `url` request also returns inline base64 `audio` per track, as long as the tracks fit the 10 MiB inline cap; larger output returns a 502.
+
+Requirements and limits:
+
+* `input_references` must hold exactly one `input_audio` clip in WAV or MP3 and nothing else. The clip must be between 2 seconds and 6 minutes long.
+* `voice`, `timestamp_granularities`, and `stream_format: "sse"` can't be combined with `separate_tracks`, and `speed` must be omitted or `1`.
+* Tracks are `mp3` unless `response_format` is set.
+* The provider returns up to six tracks, each at most 6 minutes and 36 minutes in total. The whole output is buffered before the response is sent and capped at 10 MiB of decoded audio across all tracks inline, or 32 MiB with `url` delivery.
+* Track separation is billed per minute of returned audio, summed across every track, at the endpoint's track separation rate. A 30-second clip split into three tracks bills 90 seconds.
+* Generated SDKs type the speech response as binary audio, so call the HTTP endpoint directly and parse the JSON.
+
 ### Provider-Specific Options
 
 You can pass provider-specific options using the `provider` parameter. Options are keyed by provider slug, and only the options for the matched provider are forwarded:
@@ -639,7 +693,7 @@ By default (`output_delivery` omitted or set to `stream`), the TTS endpoint retu
 
 | Header | Description |
 | - | - |
-| `Content-Type` | `audio/mpeg`, `audio/pcm`, or `audio/wav` for streamed audio responses, or `application/json` when a signed download URL is returned |
+| `Content-Type` | `audio/mpeg`, `audio/pcm`, or `audio/wav` for streamed audio responses, `application/json` when a signed download URL or timestamps are returned, or `text/event-stream` when `stream_format` is `sse` |
 | `X-Generation-Id` | The unique generation ID for the request, useful for tracking and debugging |
 
 ### Output Formats
@@ -756,6 +810,75 @@ else:
 }
 ```
 
+### Word and Character Timestamps
+
+Set `timestamp_granularities` to `["word"]`, `["character"]`, or both to get the time at which each word or character is spoken, for example to sync subtitles or highlight text during playback. Models that support it list `timestamp_granularities` (with the granularities they return) under `supported_parameters` in the [Speech Models API](#via-the-speech-models-api); requests only route to endpoints that return every requested granularity, and fail with a 404 if none do. ElevenLabs splits words on whitespace, so text without spaces (such as Japanese or Chinese) can come back as a single word span; request `character` timings for finer-grained highlighting.
+
+With a nonempty `timestamp_granularities`, the response is always `application/json`. With the default delivery it carries the audio as base64: `{audio, media_type, words?, characters?}`. With `output_delivery: "url"` it is the signed URL response plus the same arrays, or the inline base64 response with no `url` when a URL can't be issued (for example under zero-data-retention), so check whether the body has `url` or `audio` rather than relying on `Content-Type` alone. Each timing entry is `{text, start, end}`, in seconds from the start of the audio. With the default `stream_format: "audio"`, a timed response is sent once the whole clip is generated and is capped at 10 MiB of decoded audio; longer outputs return an error, so use a shorter input, `mp3`, or [`stream_format: "sse"`](#streaming-timestamps-with-sse).
+
+The generated SDKs type the speech response as binary audio, so call the HTTP endpoint directly and parse the JSON when you request timestamps.
+
+```bash title="cURL" lines theme={null}
+curl https://openrouter.ai/api/v1/audio/speech \
+  -H "Authorization: Bearer <OPENROUTER_API_KEY>" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "elevenlabs/eleven-flash-v2.5",
+    "input": "Hi there.",
+    "voice": "sarah",
+    "response_format": "mp3",
+    "timestamp_granularities": ["word"]
+  }'
+```
+
+```json title="Response" theme={null}
+{
+  "audio": "<base64 audio>",
+  "media_type": "audio/mpeg",
+  "words": [
+    { "text": "Hi", "start": 0, "end": 0.163 },
+    { "text": "there.", "start": 0.221, "end": 0.697 }
+  ]
+}
+```
+
+#### Streaming Timestamps with SSE
+
+Set `stream_format` to `"sse"` to receive audio and timings as they are generated instead of one buffered JSON response. The response is `text/event-stream` with these events, and the `X-Audio-Media-Type` header carries the audio media type:
+
+* `speech.audio.delta`: a base64 `audio` chunk.
+* `speech.timestamps.delta`: new `words` and/or `characters` entries, when `timestamp_granularities` is nonempty.
+* `speech.audio.done`: the final event, with `media_type` and `usage`.
+* `error`: sent if the request fails mid-stream.
+
+SSE responses have no 10 MiB cap. Only endpoints that list `sse` under `supported_parameters.stream_format` in the [Speech Models API](#via-the-speech-models-api) accept it (and every requested granularity when you request timestamps), and it can't be combined with `output_delivery: "url"`.
+
+```bash title="cURL" lines theme={null}
+curl -N https://openrouter.ai/api/v1/audio/speech \
+  -H "Authorization: Bearer <OPENROUTER_API_KEY>" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "elevenlabs/eleven-flash-v2.5",
+    "input": "Hi there.",
+    "voice": "sarah",
+    "response_format": "mp3",
+    "stream_format": "sse",
+    "timestamp_granularities": ["word"]
+  }'
+```
+
+```text title="Response" theme={null}
+data: {"type":"speech.audio.delta","audio":"<base64 audio>"}
+
+data: {"type":"speech.timestamps.delta","words":[{"text":"Hi","start":0,"end":0.197}]}
+
+data: {"type":"speech.audio.delta","audio":"<base64 audio>"}
+
+data: {"type":"speech.timestamps.delta","words":[{"text":"there.","start":0.255,"end":0.743}]}
+
+data: {"type":"speech.audio.done","media_type":"audio/mpeg","usage":{"input_characters":9}}
+```
+
 ## Pricing
 
 Most TTS models are priced **per character** of input text. Some audio generation models, such as Seed Audio 1.0, are priced **per second** of generated audio instead. Pricing varies by model and provider. You can check the per-character or per-second cost for each model on the [Models page](../models.md) or via the [Models API](../../../api/api-reference/models/list-all-models-and-their-properties.md), where per-second models report their rate under `pricing.completion`. That rate excludes video: a request with a [video reference](#video-references) bills at the endpoint's separate video rate (for Seed Audio 1.5, $0.015 per second instead of $0.0025), shown as its own line in the model's pricing. Before the request runs, OpenRouter checks your balance against the longest audio the model can generate (360 seconds, $5.40 at the video rate). You are billed only for the seconds generated, so a 10-second clip costs $0.15, but the request needs enough credit to cover the full check.
@@ -836,7 +959,7 @@ HTTP 200: saved 22866 bytes to output.mp3
 * **Choose the right format**: Use `mp3` for storage and general playback. Use `pcm` for real-time streaming pipelines where latency matters
 * **Voice selection**: Different providers offer different voices. Check the model's documentation or experiment with available voices to find the best fit for your use case
 * **Input length**: For very long texts, consider splitting the input into smaller segments and concatenating the audio output. This can improve reliability and reduce latency for the first audio chunk
-* **Speed parameter**: The `speed` parameter is only supported by certain providers (e.g., OpenAI). Providers that don't support it either ignore it or reject a non-default value with a 400 when the model has no speed control, so omit it unless the model documents speed
+* **Speed parameter**: The `speed` parameter is only supported by certain models; check `supported_parameters.speed` in the Speech Models API for the allowed range. Providers that don't support it either ignore it or reject a non-default value with a 400 when the model has no speed control, so omit it unless the model documents speed
 
 ## Troubleshooting
 

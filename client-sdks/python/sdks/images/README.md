@@ -13,6 +13,8 @@ Images endpoints
 ### Available Operations
 
 * [generate](#generate) - Generate an image
+* [create\_job](#create_job) - Create an image generation job
+* [get\_job](#get_job) - Poll an image generation job
 * [list\_models](#list_models) - List image generation models
 * [list\_model\_endpoints](#list_model_endpoints) - List endpoints for an image model
 
@@ -92,6 +94,131 @@ with OpenRouter(
 | errors.BadGatewayResponseError | 502 | application/json |
 | errors.EdgeNetworkTimeoutResponseError | 524 | application/json |
 | errors.ProviderOverloadedResponseError | 529 | application/json |
+| errors.OpenRouterDefaultError | 4XX, 5XX | \*/\* |
+
+## create\_job
+
+Submits an asynchronous image generation job and returns `202` with a job (`ImageGenerationJobResponse`) as soon as it is accepted. Poll `GET /images/jobs/{jobId}` (the returned `polling_url`) until `status` is `completed` or `failed`. Outputs are always delivered as signed download URLs (`response_format` is treated as `url`), so the request is rejected with a 400 when URLs cannot be issued for the caller: `stream: true`, zero data retention (`provider.zdr`, or any zero-data-retention setting on the account or its guardrails, even one the synchronous request would not apply), stored URLs not being available for the account, or layer decomposition, whose layer metadata a job does not return. A job never routes to a zero-data-retention endpoint, and fails when no other endpoint is available or the outputs cannot be stored. At 15 minutes, cancellation is initiated and callers should keep polling until `status` is `completed` or `failed` (a run that already delivered while settling can still complete). Completed results stay readable until the earlier of 24 hours or `expires_at` (signed URL expiry); failed jobs stay readable for 24 hours.
+
+### Example Usage
+
+```python theme={null}
+from openrouter import OpenRouter
+import os
+
+
+with OpenRouter(
+    http_referer="<value>",
+    x_open_router_title="<value>",
+    x_open_router_categories="<value>",
+    api_key=os.getenv("OPENROUTER_API_KEY", ""),
+) as open_router:
+
+    res = open_router.images.create_job(model="bytedance-seed/seedream-4.5", prompt="a red panda astronaut floating in space, studio lighting")
+
+    # Handle response
+    print(res)
+
+```
+
+### Parameters
+
+| Parameter | Type | Required | Description | Example |
+| - | - | - | - | - |
+| `model` | *str* | ✔️ | The image generation model to use | bytedance-seed/seedream-4.5 |
+| `http_referer` | *Optional\[str]* | ➖ | The app identifier should be your app's URL and is used as the primary identifier for rankings. This is used to track API usage per application.  | |
+| `x_open_router_title` | *Optional\[str]* | ➖ | The app display name allows you to customize how your app appears in OpenRouter's dashboard.  | |
+| `x_open_router_categories` | *Optional\[str]* | ➖ | Comma-separated list of app categories (e.g. "cli-agent,cloud-agent"). Used for marketplace rankings.  | |
+| `aspect_ratio` | [Optional\[components.ImageGenerationRequestAspectRatio\]](https://openrouter.ai/docs/client-sdks/python/components/imagegenerationrequestaspectratio.mdx) | ➖ | Normalized aspect ratio of the generated image. Providers clamp to their supported subset. | 16:9 |
+| `background` | [Optional\[components.ImageGenerationRequestBackground\]](https://openrouter.ai/docs/client-sdks/python/components/imagegenerationrequestbackground.mdx) | ➖ | Background treatment. `transparent` requires an output\_format that supports alpha (png or webp). | auto |
+| `frame_count` | *Optional\[int]* | ➖ | Number of animation frames (2-64) when `output_format` is `gif`. Only honored by models that produce animations; each accepts its own range and rejects values outside it. Ignored otherwise. | 8 |
+| `frame_duration_ms` | *Optional\[int]* | ➖ | Display time of each animation frame in milliseconds (20-2000) when `output_format` is `gif`. Ignored by models that do not produce animations. | 100 |
+| `input_references` | List\[[components.ContentPartImage](https://openrouter.ai/docs/client-sdks/python/components/contentpartimage.mdx)] | ➖ | Reference images to guide image-to-image generation, as base64 data URLs or HTTP(S) URLs. | |
+| `markup` | [Optional\[components.Markup\]](https://openrouter.ai/docs/client-sdks/python/components/markup.mdx) | ➖ | A transparent PNG overlay (arrows, circles, annotations) with the same dimensions as the first reference image, as a base64 data URL or HTTP(S) URL, guiding where an edit applies. Image-to-image requests only; honored by models with markup-guided editing (OpenAI gpt-image-2.6) and ignored otherwise. | \{ "image\_url": \{ "url": "[https://example.com/image.png](https://example.com/image.png)" }, "type": "image\_url" } |
+| `n` | *Optional\[int]* | ➖ | Upper bound on the number of images to generate (1-10). Providers may return fewer images, and providers that only support single-image generation reject n > 1. | 1 |
+| `output_compression` | *Optional\[int]* | ➖ | Compression level (0-100) for jpeg/webp output. Ignored by providers without a compression knob; providers that honor it may reject it with other output formats (e.g. OpenAI requires output\_format "jpeg" or "webp"). | 100 |
+| `output_format` | [Optional\[components.ImageGenerationRequestOutputFormat\]](https://openrouter.ai/docs/client-sdks/python/components/imagegenerationrequestoutputformat.mdx) | ➖ | Encoding of the returned image bytes. Most models produce raster formats (png, jpeg, webp). SVG is supported by vectorization models (e.g. Quiver) — the SVG markup is UTF-8 base64-encoded in `b64_json`. GIF produces an animation on models that support it (OpenAI gpt-image-2.6; see `frame_count`). | png |
+| `prompt` | *Optional\[str]* | ➖ | Text description of the desired image. Required by every model except image-only tools such as background removal, which reject requests without an input image instead. | a red panda astronaut floating in space, studio lighting |
+| `provider` | [Optional\[components.ImageGenerationProviderPreferences\]](https://openrouter.ai/docs/client-sdks/python/components/imagegenerationproviderpreferences.mdx) | ➖ | Provider routing preferences and provider-specific passthrough configuration. | \{ "allow\_fallbacks": false, "only": \[ "google-ai-studio" ] } |
+| `quality` | [Optional\[components.ImageGenerationRequestQuality\]](https://openrouter.ai/docs/client-sdks/python/components/imagegenerationrequestquality.mdx) | ➖ | Rendering quality. Providers without a quality knob ignore this. | high |
+| `resolution` | [Optional\[components.ImageGenerationRequestResolution\]](https://openrouter.ai/docs/client-sdks/python/components/imagegenerationrequestresolution.mdx) | ➖ | Normalized resolution tier of the generated image. Concrete pixel dimensions are derived per-provider. | 2K |
+| `response_format` | [Optional\[components.ImageGenerationRequestResponseFormat\]](https://openrouter.ai/docs/client-sdks/python/components/imagegenerationrequestresponseformat.mdx) | ➖ | `b64_json` (default) returns the image bytes inline. `url` stores each output in OpenRouter storage and returns a signed download URL in place of the bytes. The URL is a bearer link: anyone holding it can download the image until it expires, up to 24 hours after the image was stored (use `expires_at`); the stored copy is deleted by the storage lifecycle within the following day. The response falls back to `b64_json` when a URL cannot be issued: streaming responses, zero-data-retention requests (account settings, guardrails or `provider.zdr`) or endpoints, or storage being unavailable. | url |
+| `seed` | *Optional\[int]* | ➖ | If specified, the generation will sample deterministically, such that repeated requests with the same seed and parameters should return the same result. Determinism is not guaranteed for all providers. | |
+| `session_id` | *Optional\[str]* | ➖ | A unique identifier for grouping related requests (e.g., a conversation or agent workflow). Used for observability grouping in Broadcast and private logging; never sent to the provider. If provided in both the request body and the x-session-id header, the body value takes precedence. Maximum of 256 characters. | session-1234 |
+| `size` | *Optional\[str]* | ➖ | Optional. A convenience shorthand for output dimensions — pass a tier ("2K", "4K") or explicit pixels ("2048x2048"). A tier size is equivalent to setting `resolution` and combines with `aspect_ratio`. Explicit pixel sizes are provider-dependent: providers that accept them treat the value as authoritative and reject a mismatched `resolution` or `aspect_ratio` alongside it with a 400. xAI and Sourceful V2/V2.5 reject explicit pixel sizes (use `resolution` and `aspect_ratio` there); Sourceful V2.6 supports them within its dimension limits and does not allow combining them with `resolution` or `aspect_ratio`. | 2K |
+| `stream` | *Optional\[bool]* | ➖ | If true, partial images are streamed as SSE events as they become available. Only supported by providers with native streaming (currently OpenAI). Non-streaming providers ignore this flag and return a buffered response. | |
+| `trace` | [Optional\[components.TraceConfig\]](https://openrouter.ai/docs/client-sdks/python/components/traceconfig.mdx) | ➖ | Metadata for observability and tracing. Known keys (trace\_id, trace\_name, span\_name, generation\_name, parent\_span\_id) have special handling. Additional keys are passed through as custom metadata to configured broadcast destinations. | \{ "trace\_id": "trace-abc123", "trace\_name": "my-app-trace" } |
+| `user` | *Optional\[str]* | ➖ | A stable identifier for your end-users. Used to help detect and prevent abuse. Never sent to providers verbatim: for providers whose data policy requires user IDs, it is folded into a hashed, per-account upstream user identifier. | end-user-abc123 |
+| `retries` | [Optional\[utils.RetryConfig\]](https://openrouter.ai/docs/client-sdks/python/models/utils/retryconfig.mdx) | ➖ | Configuration to override the default retry behavior of the client. | |
+
+### Response
+
+**[components.ImageGenerationJobResponse](https://openrouter.ai/docs/client-sdks/python/components/imagegenerationjobresponse.mdx)**
+
+### Errors
+
+| Error Type | Status Code | Content Type |
+| - | - | - |
+| errors.BadRequestResponseError | 400 | application/json |
+| errors.UnauthorizedResponseError | 401 | application/json |
+| errors.PaymentRequiredResponseError | 402 | application/json |
+| errors.ForbiddenResponseError | 403 | application/json |
+| errors.NotFoundResponseError | 404 | application/json |
+| errors.PayloadTooLargeResponseError | 413 | application/json |
+| errors.TooManyRequestsResponseError | 429 | application/json |
+| errors.InternalServerResponseError | 500 | application/json |
+| errors.BadGatewayResponseError | 502 | application/json |
+| errors.EdgeNetworkTimeoutResponseError | 524 | application/json |
+| errors.ProviderOverloadedResponseError | 529 | application/json |
+| errors.OpenRouterDefaultError | 4XX, 5XX | \*/\* |
+
+## get\_job
+
+Returns the status of an asynchronous image generation job started via `POST /images/jobs`, and its signed download URLs once it has completed
+
+### Example Usage
+
+```python theme={null}
+from openrouter import OpenRouter
+import os
+
+
+with OpenRouter(
+    http_referer="<value>",
+    x_open_router_title="<value>",
+    x_open_router_categories="<value>",
+    api_key=os.getenv("OPENROUTER_API_KEY", ""),
+) as open_router:
+
+    res = open_router.images.get_job(job_id="gen-img-1789480874-Ab3dEf9hIjKlMnOpQrSt")
+
+    # Handle response
+    print(res)
+
+```
+
+### Parameters
+
+| Parameter | Type | Required | Description | Example |
+| - | - | - | - | - |
+| `job_id` | *str* | ✔️ | N/A | gen-img-1789480874-Ab3dEf9hIjKlMnOpQrSt |
+| `http_referer` | *Optional\[str]* | ➖ | The app identifier should be your app's URL and is used as the primary identifier for rankings. This is used to track API usage per application.  | |
+| `x_open_router_title` | *Optional\[str]* | ➖ | The app display name allows you to customize how your app appears in OpenRouter's dashboard.  | |
+| `x_open_router_categories` | *Optional\[str]* | ➖ | Comma-separated list of app categories (e.g. "cli-agent,cloud-agent"). Used for marketplace rankings.  | |
+| `retries` | [Optional\[utils.RetryConfig\]](https://openrouter.ai/docs/client-sdks/python/models/utils/retryconfig.mdx) | ➖ | Configuration to override the default retry behavior of the client. | |
+
+### Response
+
+**[components.ImageGenerationJobResponse](https://openrouter.ai/docs/client-sdks/python/components/imagegenerationjobresponse.mdx)**
+
+### Errors
+
+| Error Type | Status Code | Content Type |
+| - | - | - |
+| errors.UnauthorizedResponseError | 401 | application/json |
+| errors.ForbiddenResponseError | 403 | application/json |
+| errors.NotFoundResponseError | 404 | application/json |
+| errors.InternalServerResponseError | 500 | application/json |
 | errors.OpenRouterDefaultError | 4XX, 5XX | \*/\* |
 
 ## list\_models

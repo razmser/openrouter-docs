@@ -1024,6 +1024,7 @@ components:
             - DigitalOcean
             - Doubleword
             - ElevenLabs
+            - Fal
             - Featherless
             - Fireworks
             - Fish Audio

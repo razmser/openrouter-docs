@@ -927,6 +927,7 @@ components:
         - digitalocean
         - doubleword
         - elevenlabs
+        - fal
         - featherless
         - fireworks
         - fish-audio
@@ -936,6 +937,7 @@ components:
         - google-vertex
         - groq
         - heygen
+        - hyperbolic
         - inception
         - inceptron
         - inferact-vllm

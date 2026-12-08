@@ -212,6 +212,8 @@ paths:
                       duration_seconds_with_audio_4k: '0.60'
                       duration_seconds_without_audio: '0.20'
                       duration_seconds_without_audio_4k: '0.40'
+                    required_input_modalities:
+                      - text
                     seed: true
                     supported_aspect_ratios:
                       - '16:9'
@@ -223,6 +225,7 @@ paths:
                     supported_frame_images:
                       - first_frame
                       - last_frame
+                    supported_qualities: null
                     supported_resolutions:
                       - 720p
                       - 1080p
@@ -234,6 +237,7 @@ paths:
                       - 720x1280
                       - 3840x2160
                       - 2160x3840
+                    supported_tasks: null
                     upscale_factor: null
               schema:
                 $ref: '#/components/schemas/VideoModelsListResponse'
@@ -324,6 +328,8 @@ components:
               duration_seconds_with_audio_4k: '0.60'
               duration_seconds_without_audio: '0.20'
               duration_seconds_without_audio_4k: '0.40'
+            required_input_modalities:
+              - text
             seed: true
             supported_aspect_ratios:
               - '16:9'
@@ -335,6 +341,7 @@ components:
             supported_frame_images:
               - first_frame
               - last_frame
+            supported_qualities: null
             supported_resolutions:
               - 720p
               - 1080p
@@ -346,6 +353,7 @@ components:
               - 720x1280
               - 3840x2160
               - 2160x3840
+            supported_tasks: null
             upscale_factor: null
       properties:
         data:
@@ -460,6 +468,8 @@ components:
           duration_seconds_with_audio_4k: '0.60'
           duration_seconds_without_audio: '0.20'
           duration_seconds_without_audio_4k: '0.40'
+        required_input_modalities:
+          - text
         seed: true
         supported_aspect_ratios:
           - '16:9'
@@ -471,6 +481,7 @@ components:
         supported_frame_images:
           - first_frame
           - last_frame
+        supported_qualities: null
         supported_resolutions:
           - 720p
           - 1080p
@@ -482,6 +493,7 @@ components:
           - 720x1280
           - 3840x2160
           - 2160x3840
+        supported_tasks: null
         upscale_factor: null
       properties:
         allowed_passthrough_parameters:
@@ -513,7 +525,10 @@ components:
             with greater accuracy.
           type: string
         generate_audio:
-          description: Whether the model supports generating audio alongside video
+          description: >-
+            Whether the model generates audio alongside video by default (models
+            with always-on audio report true here and omit generate_audio from
+            output_modalities supported_parameters)
           type:
             - boolean
             - 'null'
@@ -554,6 +569,22 @@ components:
           type:
             - object
             - 'null'
+        required_input_modalities:
+          description: >-
+            Baseline input modalities required for requests to the model (union
+            of model-declared and adapter-enforced requirements). Empty when
+            none are required. Some models allow a provider passthrough option
+            to substitute for a required modality at request time (for example,
+            HeyGen Avatar IV accepts an allowed provider.options.heygen.voice_id
+            in place of an audio reference).
+          items:
+            enum:
+              - text
+              - image
+              - audio
+              - video
+            type: string
+          type: array
         seed:
           description: >-
             Whether the model supports deterministic generation via seed
@@ -595,6 +626,16 @@ components:
             enum:
               - first_frame
               - last_frame
+            type: string
+          type:
+            - array
+            - 'null'
+        supported_qualities:
+          description: Supported rendering quality tiers (e.g. low, high)
+          items:
+            enum:
+              - low
+              - high
             type: string
           type:
             - array
@@ -710,6 +751,19 @@ components:
           type:
             - array
             - 'null'
+        supported_tasks:
+          description: >-
+            Request task values the model accepts (generate, edit, extend). Null
+            means generate only.
+          items:
+            enum:
+              - generate
+              - edit
+              - extend
+            type: string
+          type:
+            - array
+            - 'null'
         upscale_factor:
           description: Supported upscale factor range for video upscaling models
           properties:
@@ -732,15 +786,18 @@ components:
         - name
         - created
         - supported_resolutions
+        - supported_qualities
         - supported_aspect_ratios
         - supported_sizes
         - supported_durations
         - supported_frame_images
+        - supported_tasks
         - upscale_factor
         - creativity
         - generate_audio
         - seed
         - allowed_passthrough_parameters
+        - required_input_modalities
       type: object
     BadRequestResponseErrorData:
       description: Error data for BadRequestResponse

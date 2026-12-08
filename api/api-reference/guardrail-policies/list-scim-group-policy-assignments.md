@@ -4,7 +4,7 @@
 
 # List SCIM group policy assignments
 
-> List the guardrail policies attached to each SCIM group mapping in the organization. Requires `scim:view` and `guardrails:view`. Enterprise private beta feature. [Management key](../../../guides/overview/auth/management-api-keys.md) required.
+> List the guardrail policies attached to each SCIM group mapping in the organization. For Custom keys, requires `scim:read` and `guardrails:read`. Enterprise private beta feature. [Management key](../../../guides/overview/auth/management-api-keys.md) required.
 
 
 
@@ -143,8 +143,8 @@ paths:
       summary: List SCIM group policy assignments
       description: >-
         List the guardrail policies attached to each SCIM group mapping in the
-        organization. Requires `scim:view` and `guardrails:view`. Enterprise
-        private beta feature. [Management
+        organization. For Custom keys, requires `scim:read` and
+        `guardrails:read`. Enterprise private beta feature. [Management
         key](/docs/guides/overview/auth/management-api-keys) required.
       operationId: listScimGroupPolicyAssignments
       responses:

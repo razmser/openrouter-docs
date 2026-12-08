@@ -2,7 +2,7 @@
 
 Markdown mirror of [OpenRouter's documentation](https://openrouter.ai/docs/quickstart).
 
-Contains **590 pages**, discovered from the [page index](https://openrouter.ai/docs/llms.txt) and [supplementary index](https://openrouter.ai/docs/sitemap.xml).
+Contains **592 pages**, discovered from the [page index](https://openrouter.ai/docs/llms.txt) and [supplementary index](https://openrouter.ai/docs/sitemap.xml).
 
 Links to mirrored pages point to local files; external links and images remain online. Code examples and OpenAPI blocks are preserved.
 
@@ -129,9 +129,11 @@ Generated files are replaced by the next successful sync. Original content belon
 - [List key assignments for a guardrail](api/api-reference/guardrails/list-key-assignments-for-a-guardrail.md)
 - [List member assignments for a guardrail](api/api-reference/guardrails/list-member-assignments-for-a-guardrail.md)
 - [Update a guardrail](api/api-reference/guardrails/update-a-guardrail.md)
+- [Create an image generation job](api/api-reference/images/create-an-image-generation-job.md)
 - [Generate an image](api/api-reference/images/generate-an-image.md)
 - [List endpoints for an image model](api/api-reference/images/list-endpoints-for-an-image-model.md)
 - [List image generation models](api/api-reference/images/list-image-generation-models.md)
+- [Poll an image generation job](api/api-reference/images/poll-an-image-generation-job.md)
 - [Get a model by its slug](api/api-reference/models/get-a-model-by-its-slug.md)
 - [Get total count of available models](api/api-reference/models/get-total-count-of-available-models.md)
 - [List all models and their properties](api/api-reference/models/list-all-models-and-their-properties.md)

@@ -5232,6 +5232,17 @@ components:
             - type: 'null'
         authorization:
           type: string
+        connection_id:
+          description: >-
+            ID (a UUID) of an MCP connection stored in the caller's workspace,
+            used instead of server_url, authorization and headers. OpenRouter
+            reaches the connection's server with its stored credential, which
+            never leaves OpenRouter's vault. Needs deferred_tools. Not yet
+            available: a request naming one is refused until stored connections
+            are enabled.
+          type:
+            - string
+            - 'null'
         connector_id:
           type: string
         headers:

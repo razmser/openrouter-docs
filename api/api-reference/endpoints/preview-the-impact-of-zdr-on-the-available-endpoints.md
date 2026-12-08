@@ -760,10 +760,13 @@ components:
       description: >-
         Endpoint performance over the last 30 minutes, keyed by the kind of
         request served (e.g. `text_generation`, `image_generation`). Additive to
-        the legacy singular latency and throughput fields; image and video
-        generation report end-to-end latency. Only visible when authenticated
+        the legacy singular latency and throughput fields. Image and video
+        report end-to-end generation time. 3D measures time from job admission
+        to artifact storage, excluding download. Only visible when authenticated
         with an API key or cookie.
       properties:
+        3d_generation:
+          $ref: '#/components/schemas/ThreeDGeneration'
         decisions:
           $ref: '#/components/schemas/Decisions'
         embeddings:
@@ -865,6 +868,7 @@ components:
       type: object
     ProviderName:
       enum:
+        - Hyperbolic
         - Modal
         - AkashML
         - AI21
@@ -906,6 +910,7 @@ components:
         - DigitalOcean
         - Doubleword
         - ElevenLabs
+        - Fal
         - Featherless
         - Fireworks
         - Fish Audio
@@ -1099,6 +1104,36 @@ components:
         - required
         - function
       type: object
+    ThreeDGeneration:
+      properties:
+        latency:
+          allOf:
+            - $ref: '#/components/schemas/PercentileStats'
+            - description: >-
+                Latency percentiles in milliseconds for this workload. Image and
+                video report end-to-end generation time. 3D measures time from
+                job admission to artifact storage, excluding download. Other
+                workloads report time to first token or result.
+        request_count:
+          description: >-
+            Total 3D generation rows that qualify for the endpoint performance
+            rollup in the window, not all accepted 3D jobs.
+          type:
+            - integer
+            - 'null'
+        throughput:
+          allOf:
+            - $ref: '#/components/schemas/PercentileStats'
+            - description: >-
+                Throughput percentiles in tokens per second; pN is the speed
+                that N% of requests reached or exceeded, so p90 is lower than
+                p50. Only meaningful for text generation; null for workloads
+                without token throughput.
+      required:
+        - latency
+        - throughput
+        - request_count
+      type: object
     Decisions:
       properties:
         latency:
@@ -1106,9 +1141,9 @@ components:
             - $ref: '#/components/schemas/PercentileStats'
             - description: >-
                 Latency percentiles in milliseconds for this workload. Image and
-                video generation report full end-to-end generation time, because
-                their raw latency only measures request acknowledgement; every
-                other workload reports time to first token or result.
+                video report end-to-end generation time. 3D measures time from
+                job admission to artifact storage, excluding download. Other
+                workloads report time to first token or result.
         request_count:
           description: Total requests admitted for this workload in the window.
           type:
@@ -1134,9 +1169,9 @@ components:
             - $ref: '#/components/schemas/PercentileStats'
             - description: >-
                 Latency percentiles in milliseconds for this workload. Image and
-                video generation report full end-to-end generation time, because
-                their raw latency only measures request acknowledgement; every
-                other workload reports time to first token or result.
+                video report end-to-end generation time. 3D measures time from
+                job admission to artifact storage, excluding download. Other
+                workloads report time to first token or result.
         request_count:
           description: Total requests admitted for this workload in the window.
           type:
@@ -1162,9 +1197,9 @@ components:
             - $ref: '#/components/schemas/PercentileStats'
             - description: >-
                 Latency percentiles in milliseconds for this workload. Image and
-                video generation report full end-to-end generation time, because
-                their raw latency only measures request acknowledgement; every
-                other workload reports time to first token or result.
+                video report end-to-end generation time. 3D measures time from
+                job admission to artifact storage, excluding download. Other
+                workloads report time to first token or result.
         request_count:
           description: Total requests admitted for this workload in the window.
           type:
@@ -1190,9 +1225,9 @@ components:
             - $ref: '#/components/schemas/PercentileStats'
             - description: >-
                 Latency percentiles in milliseconds for this workload. Image and
-                video generation report full end-to-end generation time, because
-                their raw latency only measures request acknowledgement; every
-                other workload reports time to first token or result.
+                video report end-to-end generation time. 3D measures time from
+                job admission to artifact storage, excluding download. Other
+                workloads report time to first token or result.
         request_count:
           description: Total requests admitted for this workload in the window.
           type:
@@ -1218,9 +1253,9 @@ components:
             - $ref: '#/components/schemas/PercentileStats'
             - description: >-
                 Latency percentiles in milliseconds for this workload. Image and
-                video generation report full end-to-end generation time, because
-                their raw latency only measures request acknowledgement; every
-                other workload reports time to first token or result.
+                video report end-to-end generation time. 3D measures time from
+                job admission to artifact storage, excluding download. Other
+                workloads report time to first token or result.
         request_count:
           description: Total requests admitted for this workload in the window.
           type:
@@ -1246,9 +1281,9 @@ components:
             - $ref: '#/components/schemas/PercentileStats'
             - description: >-
                 Latency percentiles in milliseconds for this workload. Image and
-                video generation report full end-to-end generation time, because
-                their raw latency only measures request acknowledgement; every
-                other workload reports time to first token or result.
+                video report end-to-end generation time. 3D measures time from
+                job admission to artifact storage, excluding download. Other
+                workloads report time to first token or result.
         request_count:
           description: Total requests admitted for this workload in the window.
           type:
@@ -1274,9 +1309,9 @@ components:
             - $ref: '#/components/schemas/PercentileStats'
             - description: >-
                 Latency percentiles in milliseconds for this workload. Image and
-                video generation report full end-to-end generation time, because
-                their raw latency only measures request acknowledgement; every
-                other workload reports time to first token or result.
+                video report end-to-end generation time. 3D measures time from
+                job admission to artifact storage, excluding download. Other
+                workloads report time to first token or result.
         request_count:
           description: Total requests admitted for this workload in the window.
           type:
@@ -1302,9 +1337,9 @@ components:
             - $ref: '#/components/schemas/PercentileStats'
             - description: >-
                 Latency percentiles in milliseconds for this workload. Image and
-                video generation report full end-to-end generation time, because
-                their raw latency only measures request acknowledgement; every
-                other workload reports time to first token or result.
+                video report end-to-end generation time. 3D measures time from
+                job admission to artifact storage, excluding download. Other
+                workloads report time to first token or result.
         request_count:
           description: Total requests admitted for this workload in the window.
           type:
@@ -1330,9 +1365,9 @@ components:
             - $ref: '#/components/schemas/PercentileStats'
             - description: >-
                 Latency percentiles in milliseconds for this workload. Image and
-                video generation report full end-to-end generation time, because
-                their raw latency only measures request acknowledgement; every
-                other workload reports time to first token or result.
+                video report end-to-end generation time. 3D measures time from
+                job admission to artifact storage, excluding download. Other
+                workloads report time to first token or result.
         request_count:
           description: Total requests admitted for this workload in the window.
           type:
@@ -1358,9 +1393,9 @@ components:
             - $ref: '#/components/schemas/PercentileStats'
             - description: >-
                 Latency percentiles in milliseconds for this workload. Image and
-                video generation report full end-to-end generation time, because
-                their raw latency only measures request acknowledgement; every
-                other workload reports time to first token or result.
+                video report end-to-end generation time. 3D measures time from
+                job admission to artifact storage, excluding download. Other
+                workloads report time to first token or result.
         request_count:
           description: Total requests admitted for this workload in the window.
           type:

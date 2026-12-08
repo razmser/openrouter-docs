@@ -631,8 +631,9 @@ components:
         voice:
           description: >-
             Voice identifier (provider-specific). Required by most providers;
-            only Seed Audio, HeyGen, Fish Audio, AssemblyAI, Speechify accept
-            requests without it.
+            only Seed Audio, HeyGen, Fish Audio, AssemblyAI, Speechify,
+            Qwen-Audio 3.1 TTS Next accept requests without it. Qwen-Audio 3.1
+            TTS Next ignores it; describe the speaker in `input` instead.
           example: en_paul_neutral
           minLength: 1
           type: string
@@ -946,6 +947,7 @@ components:
         - $ref: '#/components/schemas/SpeechInputReferenceVideo'
     ProviderName:
       enum:
+        - Hyperbolic
         - Modal
         - AkashML
         - AI21
@@ -987,6 +989,7 @@ components:
         - DigitalOcean
         - Doubleword
         - ElevenLabs
+        - Fal
         - Featherless
         - Fireworks
         - Fish Audio
@@ -1231,6 +1234,9 @@ components:
           additionalProperties: {}
           type: object
         fake-provider:
+          additionalProperties: {}
+          type: object
+        fal:
           additionalProperties: {}
           type: object
         featherless:

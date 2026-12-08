@@ -4,7 +4,7 @@
 
 # Update a SCIM group policy assignment
 
-> Attach or remove guardrail policies on one SCIM group mapping, then update its members' policies. Every type in the request is applied, or none is. Requires `scim:view`, `guardrails:view` and `guardrails:update`. Enterprise private beta feature. [Management key](../../../guides/overview/auth/management-api-keys.md) required.
+> Attach or remove guardrail policies on one SCIM group mapping, then update its members' policies. Every type in the request is applied, or none is. For Custom keys, requires `scim:read` and `guardrails:write`. Enterprise private beta feature. [Management key](../../../guides/overview/auth/management-api-keys.md) required.
 
 
 
@@ -144,8 +144,8 @@ paths:
       description: >-
         Attach or remove guardrail policies on one SCIM group mapping, then
         update its members' policies. Every type in the request is applied, or
-        none is. Requires `scim:view`, `guardrails:view` and
-        `guardrails:update`. Enterprise private beta feature. [Management
+        none is. For Custom keys, requires `scim:read` and `guardrails:write`.
+        Enterprise private beta feature. [Management
         key](/docs/guides/overview/auth/management-api-keys) required.
       operationId: updateScimGroupPolicyAssignment
       parameters:

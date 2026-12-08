@@ -466,6 +466,16 @@ components:
                 - boolean
                 - 'null'
           type: object
+        quality:
+          description: >-
+            Rendering quality tier for models that support speed vs. quality
+            modes (e.g. low = fast, high = quality). Only accepted by models
+            that advertise supported_qualities.
+          enum:
+            - low
+            - high
+          example: high
+          type: string
         resolution:
           description: Resolution of the generated video
           enum:
@@ -503,6 +513,23 @@ components:
             format (e.g. "1280x720"). Interchangeable with resolution +
             aspect_ratio.
           example: 1280x720
+          type: string
+        task:
+          description: >-
+            What to do with the request. `generate` makes a new video, and
+            treats any `video_url` input reference as a reference; omit `task`
+            to keep each model's earlier behavior, where some models (such as
+            Gemini Omni) treat a lone `video_url` as the source to edit; `edit`
+            transforms the source video passed as a `video_url` input reference;
+            `extend` continues it (or the `previous_job_id` video, on models
+            that support continuation), and `duration` sets the length of the
+            added segment. Only models that list the value in supported_tasks
+            accept `edit` or `extend`.
+          enum:
+            - generate
+            - edit
+            - extend
+          example: edit
           type: string
         trace:
           $ref: '#/components/schemas/TraceConfig'
@@ -867,6 +894,7 @@ components:
         - $ref: '#/components/schemas/ContentPartVideo'
     ProviderName:
       enum:
+        - Hyperbolic
         - Modal
         - AkashML
         - AI21
@@ -908,6 +936,7 @@ components:
         - DigitalOcean
         - Doubleword
         - ElevenLabs
+        - Fal
         - Featherless
         - Fireworks
         - Fish Audio
@@ -1152,6 +1181,9 @@ components:
           additionalProperties: {}
           type: object
         fake-provider:
+          additionalProperties: {}
+          type: object
+        fal:
           additionalProperties: {}
           type: object
         featherless:

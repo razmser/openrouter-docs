@@ -6,6 +6,10 @@
 
 > Cache prompt messages
 
+> [!NOTE]
+>
+> **Looking for exact-match response caching for any model?** This page covers **provider prompt caching** (prefix reuse at the upstream provider). To cache full responses for identical requests to the same model at the OpenRouter layer — supported for every model and provider, with zero billing on cache hits (`X-OpenRouter-Cache: true`) and streaming replay — see [Response Caching](../features/response-caching.md).
+
 To save on inference costs, you can enable prompt caching on supported providers and models.
 
 Most providers automatically enable prompt caching, but note that some (see Alibaba and Anthropic below) require you to enable it on a per-message basis.

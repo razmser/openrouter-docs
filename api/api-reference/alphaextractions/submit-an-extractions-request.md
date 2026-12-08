@@ -2077,6 +2077,7 @@ components:
       type: object
     ProviderName:
       enum:
+        - Hyperbolic
         - Modal
         - AkashML
         - AI21
@@ -2118,6 +2119,7 @@ components:
         - DigitalOcean
         - Doubleword
         - ElevenLabs
+        - Fal
         - Featherless
         - Fireworks
         - Fish Audio
@@ -2362,6 +2364,9 @@ components:
           additionalProperties: {}
           type: object
         fake-provider:
+          additionalProperties: {}
+          type: object
+        fal:
           additionalProperties: {}
           type: object
         featherless:
