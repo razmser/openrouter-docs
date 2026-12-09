@@ -849,12 +849,15 @@ components:
               type: array
             safeguard_results:
               description: >-
-                OpenRouter Armor's verdict for each client tool call of this
-                response, present whenever Armor evaluated the response (even
-                when nothing was flagged). Independent of the
-                `openrouter_metadata` opt-in.
+                The safeguard verdict for each client tool call of this
+                response: OpenRouter Armor's, or the provider's own server-side
+                safeguard results when it evaluated them. Present whenever a
+                safeguard evaluated the response (even when nothing was
+                flagged). Independent of the `openrouter_metadata` opt-in.
               items:
-                $ref: '#/components/schemas/ArmorSafeguardResult'
+                anyOf:
+                  - $ref: '#/components/schemas/AnthropicSafeguardResult'
+                  - $ref: '#/components/schemas/ArmorSafeguardResult'
               type: array
             service_tier:
               type:
@@ -4188,6 +4191,34 @@ components:
         - $ref: '#/components/schemas/OutputCustomToolCallItem'
         - $ref: '#/components/schemas/OutputToolSearchCallItem'
         - $ref: '#/components/schemas/OutputArmorBlockedItem'
+    AnthropicSafeguardResult:
+      additionalProperties: {}
+      description: >-
+        The outcome of a server-side safeguard, keyed by tool-use id where
+        applicable
+      example:
+        status:
+          tool_uses:
+            toolu_01ABC:
+              outcome: not_flagged
+              type: evaluated
+          type: available
+        type: dangerous_tool_use
+      properties:
+        status:
+          additionalProperties: {}
+          properties:
+            type:
+              type: string
+          required:
+            - type
+          type: object
+        type:
+          type: string
+      required:
+        - type
+        - status
+      type: object
     ArmorSafeguardResult:
       description: >-
         The outcome of OpenRouter Armor for each client tool call of the
@@ -7581,6 +7612,7 @@ components:
         - Amazon Bedrock
         - Amazon Nova
         - Anthropic
+        - AnyScale
         - Arcee AI
         - AssemblyAI
         - AtlasCloud

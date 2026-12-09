@@ -2,7 +2,7 @@
 
 Markdown mirror of [OpenRouter's documentation](https://openrouter.ai/docs/quickstart).
 
-Contains **592 pages**, discovered from the [page index](https://openrouter.ai/docs/llms.txt) and [supplementary index](https://openrouter.ai/docs/sitemap.xml).
+Contains **595 pages**, discovered from the [page index](https://openrouter.ai/docs/llms.txt) and [supplementary index](https://openrouter.ai/docs/sitemap.xml).
 
 Links to mirrored pages point to local files; external links and images remain online. Code examples and OpenAPI blocks are preserved.
 
@@ -194,9 +194,11 @@ Generated files are replaced by the next successful sync. Original content belon
 - [Submit a System One request](api/api-reference/systemone/submit-a-system-one-request.md)
 - [Get a server tool](api/api-reference/tools/get-a-server-tool.md)
 - [List server tools](api/api-reference/tools/list-server-tools.md)
+- [Create a speech generation job](api/api-reference/tts/create-a-speech-generation-job.md)
 - [Create speech](api/api-reference/tts/create-speech.md)
 - [Get a text-to-speech model](api/api-reference/tts/get-a-text-to-speech-model.md)
 - [List text-to-speech models](api/api-reference/tts/list-text-to-speech-models.md)
+- [Poll a speech generation job](api/api-reference/tts/poll-a-speech-generation-job.md)
 - [Copy workspace secrets to an intern](api/api-reference/vault/copy-workspace-secrets-to-an-intern.md)
 - [Delete a workspace secret](api/api-reference/vault/delete-a-workspace-secret.md)
 - [Delete an intern secret](api/api-reference/vault/delete-an-intern-secret.md)
@@ -555,6 +557,7 @@ Generated files are replaced by the next successful sync. Original content belon
 - [Ori](guides/ori/overview.md)
 - [Vault Secrets for Interns](guides/ori/vault.md)
 - [BYOK](guides/overview/auth/byok.md)
+- [Fine-Grained Management Keys](guides/overview/auth/fine-grained-management-keys.md)
 - [Management API Keys](guides/overview/auth/management-api-keys.md)
 - [OAuth PKCE](guides/overview/auth/oauth.md)
 - [Roles and Permissions](guides/overview/auth/roles-and-permissions.md)

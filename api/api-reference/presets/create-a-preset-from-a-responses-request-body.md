@@ -6222,6 +6222,7 @@ components:
         - Amazon Bedrock
         - Amazon Nova
         - Anthropic
+        - AnyScale
         - Arcee AI
         - AssemblyAI
         - AtlasCloud

@@ -523,6 +523,7 @@ components:
         - antdigital
         - anthropic
         - anthropic/2
+        - anyscale
         - arcee-ai
         - assemblyai
         - atlas-cloud

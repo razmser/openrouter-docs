@@ -4129,6 +4129,7 @@ components:
         - Amazon Bedrock
         - Amazon Nova
         - Anthropic
+        - AnyScale
         - Arcee AI
         - AssemblyAI
         - AtlasCloud
@@ -5898,7 +5899,6 @@ components:
               type: string
             provider:
               enum:
-                - AnyScale
                 - Atoma
                 - Cent-ML
                 - CrofAI
@@ -5937,6 +5937,7 @@ components:
                 - Amazon Bedrock
                 - Amazon Nova
                 - Anthropic
+                - AnyScale
                 - Arcee AI
                 - AssemblyAI
                 - AtlasCloud

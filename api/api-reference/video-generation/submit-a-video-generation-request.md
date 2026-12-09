@@ -378,12 +378,24 @@ components:
           type: string
         provider:
           description: >-
-            Provider routing preferences (order, only, ignore), request-level
-            data policy (zdr, data_collection) and provider-specific passthrough
-            configuration. Sorting by price, latency, or throughput and
-            automatic provider fallbacks are not supported. No video endpoint
-            currently offers Zero Data Retention, so `zdr: true` fails routing.
+            Provider routing preferences (order, allow_fallbacks, only, ignore),
+            request-level data policy (zdr, data_collection) and
+            provider-specific passthrough configuration. Sorting by price,
+            latency, or throughput and automatic retry fallbacks are not
+            supported. No video endpoint currently offers Zero Data Retention,
+            so `zdr: true` fails routing.
           properties:
+            allow_fallbacks:
+              description: >-
+                Whether to allow routing to providers outside `provider.order`
+                when none of the listed providers is eligible. Video generation
+                submits to one endpoint and is not retried on a backup provider
+                if submission fails. Setting `false` with `provider.order` fails
+                with a routing 404 if none of the listed providers can serve the
+                request.
+              type:
+                - boolean
+                - 'null'
             data_collection:
               description: >-
                 Data collection setting. If no available model provider meets
@@ -906,6 +918,7 @@ components:
         - Amazon Bedrock
         - Amazon Nova
         - Anthropic
+        - AnyScale
         - Arcee AI
         - AssemblyAI
         - AtlasCloud

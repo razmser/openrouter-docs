@@ -171,7 +171,7 @@ The request body is `application/x-www-form-urlencoded` and must stay under 32 K
 
 ### Manage your organization with an access token
 
-A policy that acts as a management key issues tokens with `"scope": "management"`. Send that token as the bearer to the [management API](management-api-keys.md) exactly as you would send the management key itself. It has the same access level and permissions as the key, so a read-only management key yields a read-only token. A `management` token is refused on inference endpoints, and an `inference` token is refused on management endpoints.
+A policy that acts as a management key issues tokens with `"scope": "management"`. Send that token as the bearer to [management API](management-api-keys.md) routes that accept management-scoped federated tokens. It has the same access level and permissions as the key, so a read-only management key yields a read-only token and a [Custom management key](fine-grained-management-keys.md) yields a token with the same resource grants. A `management` token is refused on inference endpoints, and an `inference` token is refused on management endpoints.
 
 > [!WARNING]
 >

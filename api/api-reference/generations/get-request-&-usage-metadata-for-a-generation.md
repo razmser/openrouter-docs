@@ -955,7 +955,6 @@ components:
         provider_name:
           description: Name of the provider
           enum:
-            - AnyScale
             - Atoma
             - Cent-ML
             - CrofAI
@@ -994,6 +993,7 @@ components:
             - Amazon Bedrock
             - Amazon Nova
             - Anthropic
+            - AnyScale
             - Arcee AI
             - AssemblyAI
             - AtlasCloud
