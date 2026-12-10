@@ -1,0 +1,609 @@
+> ## Documentation Index
+> Fetch the complete documentation index at: https://openrouter.ai/docs/llms.txt
+> Use this file to discover all available pages before exploring further.
+
+# List provider routing configurations
+
+> List saved routing configurations that your management key can access. Each configuration sets provider order, traffic splits, and request override rules for one workspace. Enterprise private beta feature. [Management key](../../../guides/overview/auth/management-api-keys.md) required.
+
+
+
+## OpenAPI
+
+````yaml /openapi/openapi.yaml get /routing/provider-configs
+openapi: 3.1.0
+info:
+  contact:
+    email: support@openrouter.ai
+    name: OpenRouter Support
+    url: https://openrouter.ai/docs
+  description: OpenAI-compatible API with additional OpenRouter features
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+  title: OpenRouter API
+  version: 1.0.0
+servers:
+  - description: Production server
+    url: https://openrouter.ai/api/v1
+    x-speakeasy-server-id: production
+security:
+  - apiKey: []
+tags:
+  - description: API key management endpoints
+    name: API Keys
+  - description: Analytics and usage endpoints
+    name: Analytics
+  - description: Anthropic Messages endpoints
+    name: Anthropic Messages
+  - description: BYOK endpoints
+    name: BYOK
+  - description: >-
+      Submit, list, poll, cancel, and delete asynchronous batches of inference
+      requests. See https://openrouter.ai/docs/batch-quickstart.
+    name: Batch
+  - description: Benchmarks endpoints
+    name: Benchmarks
+  - description: Chat completion endpoints
+    name: Chat
+  - description: Task classification market-share endpoints
+    name: Classifications
+  - description: Containers endpoints
+    name: Containers
+  - description: Credit management endpoints
+    name: Credits
+  - description: >-
+      Public OpenRouter usage datasets. Data returned by these endpoints is
+      licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/):
+      reuse and republish it, including commercially, with attribution to
+      OpenRouter.
+    name: Datasets
+  - description: Text embedding endpoints
+    name: Embeddings
+  - description: Endpoint information
+    name: Endpoints
+  - description: External Users endpoints
+    name: External Users
+  - description: Files endpoints
+    name: Files
+  - description: Generation history endpoints
+    name: Generations
+  - description: Guardrail Policies endpoints
+    name: Guardrail Policies
+  - description: Guardrails endpoints
+    name: Guardrails
+  - description: Images endpoints
+    name: Images
+  - description: Model information endpoints
+    name: Models
+  - description: OAuth authentication endpoints
+    name: OAuth
+  - description: Observability endpoints
+    name: Observability
+  - description: Organization endpoints
+    name: Organization
+  - description: Presets endpoints
+    name: Presets
+  - description: Private Endpoints endpoints
+    name: Private Endpoints
+  - description: Private Providers endpoints
+    name: Private Providers
+  - description: >-
+      Manage provider routing configurations for a workspace. Configure provider
+      order, traffic splits, and request override rules. Authenticate with a
+      management key. Enterprise private beta feature.
+    name: Provider Routing
+  - description: Provider information endpoints
+    name: Providers
+  - description: Rerank endpoints
+    name: Rerank
+  - description: OpenAI-compatible Responses API endpoints
+    name: Responses
+  - description: >-
+      Management endpoints for SCIM group-to-workspace mappings, authenticated
+      with a management key. These are not the SCIM 2.0 connector endpoints for
+      your identity provider. In your identity provider, enter the SCIM endpoint
+      URL shown when you enable provisioning under Settings > Members > SCIM
+      Mappings. See
+      https://openrouter.ai/docs/guides/features/scim-mappings#set-up-provisioning.
+    name: SCIM
+  - description: Speech-to-text endpoints
+    name: STT
+    x-displayName: Transcriptions
+  - description: >-
+      System One endpoints for models such as Jev, compatible with the TypeSafe
+      SDKs. See https://openrouter.ai/docs/guides/community/typesafe-sdk.
+    name: SystemOne
+    x-displayName: System One
+  - description: Text-to-speech endpoints
+    name: TTS
+    x-displayName: Speech
+  - description: >-
+      The catalog of server tools OpenRouter runs on behalf of a model: accepted
+      `tools[].type` spellings per API format, engines and pricing, and which
+      endpoints run each tool natively. See
+      https://openrouter.ai/docs/guides/features/server-tools.
+    name: Tools
+  - description: >-
+      Store host-bound secrets for a workspace or for one intern. Scope is
+      selected by the API key. Responses return metadata only, never secret
+      values. See https://openrouter.ai/docs/guides/ori/vault.
+    name: Vault
+  - description: Video Generation endpoints
+    name: Video Generation
+  - description: Workspaces endpoints
+    name: Workspaces
+  - description: Alpha feature endpoints for Decisions requests
+    name: alpha.decisions
+  - description: Alpha feature endpoints for Extractions requests
+    name: alpha.extractions
+externalDocs:
+  description: OpenRouter Documentation
+  url: https://openrouter.ai/docs
+paths:
+  /routing/provider-configs:
+    get:
+      tags:
+        - Provider Routing
+      summary: List provider routing configurations
+      description: >-
+        List saved routing configurations that your management key can access.
+        Each configuration sets provider order, traffic splits, and request
+        override rules for one workspace. Enterprise private beta feature.
+        [Management key](/docs/guides/overview/auth/management-api-keys)
+        required.
+      operationId: listProviderRoutingConfigs
+      responses:
+        '200':
+          content:
+            application/json:
+              example:
+                data:
+                  - created_at: '2026-04-01T12:00:00.000Z'
+                    default:
+                      - split:
+                          - provider: anthropic
+                            share: 70
+                            type: byok
+                          - provider: amazon-bedrock
+                            share: 30
+                            type: byok
+                      - provider: anthropic
+                        type: public
+                    id: 7f1d9c6a-8c34-4a5b-9e8e-1f6d0b4e2a11
+                    models:
+                      openai/gpt-4o-2024-08-06:
+                        - provider: openai
+                          type: byok
+                    request_overrides:
+                      default_action: ignore
+                      fields:
+                        provider.order: reject
+                    updated_at: '2026-04-02T15:30:00.000Z'
+                    workspace_id: 550e8400-e29b-41d4-a716-446655440000
+              schema:
+                $ref: '#/components/schemas/ListProviderRoutingConfigsResponse'
+          description: Saved routing configurations
+        '401':
+          content:
+            application/json:
+              example:
+                error:
+                  code: 401
+                  message: Missing Authentication header
+              schema:
+                $ref: '#/components/schemas/UnauthorizedResponse'
+          description: Unauthorized - Authentication required or invalid credentials
+        '403':
+          content:
+            application/json:
+              example:
+                error:
+                  code: 403
+                  message: Only management keys can perform this operation
+              schema:
+                $ref: '#/components/schemas/ForbiddenResponse'
+          description: Forbidden - Authentication successful but insufficient permissions
+        '404':
+          content:
+            application/json:
+              example:
+                error:
+                  code: 404
+                  message: Resource not found
+              schema:
+                $ref: '#/components/schemas/NotFoundResponse'
+          description: Not Found - Resource does not exist
+        '500':
+          content:
+            application/json:
+              example:
+                error:
+                  code: 500
+                  message: Internal Server Error
+              schema:
+                $ref: '#/components/schemas/InternalServerResponse'
+          description: Internal Server Error - Unexpected server error
+components:
+  schemas:
+    ListProviderRoutingConfigsResponse:
+      properties:
+        data:
+          description: Routing configurations that the management key can access
+          items:
+            $ref: '#/components/schemas/ProviderRoutingConfigSummary'
+          type: array
+      required:
+        - data
+      type: object
+    UnauthorizedResponse:
+      description: Unauthorized - Authentication required or invalid credentials
+      example:
+        error:
+          code: 401
+          message: Missing Authentication header
+      properties:
+        error:
+          $ref: '#/components/schemas/UnauthorizedResponseErrorData'
+        openrouter_metadata:
+          additionalProperties: {}
+          type:
+            - object
+            - 'null'
+        user_id:
+          type:
+            - string
+            - 'null'
+      required:
+        - error
+      type: object
+    ForbiddenResponse:
+      description: Forbidden - Authentication successful but insufficient permissions
+      example:
+        error:
+          code: 403
+          message: Only management keys can perform this operation
+      properties:
+        error:
+          $ref: '#/components/schemas/ForbiddenResponseErrorData'
+        openrouter_metadata:
+          additionalProperties: {}
+          type:
+            - object
+            - 'null'
+        user_id:
+          type:
+            - string
+            - 'null'
+      required:
+        - error
+      type: object
+    NotFoundResponse:
+      description: Not Found - Resource does not exist
+      example:
+        error:
+          code: 404
+          message: Resource not found
+      properties:
+        error:
+          $ref: '#/components/schemas/NotFoundResponseErrorData'
+        openrouter_metadata:
+          additionalProperties: {}
+          type:
+            - object
+            - 'null'
+        user_id:
+          type:
+            - string
+            - 'null'
+      required:
+        - error
+      type: object
+    InternalServerResponse:
+      description: Internal Server Error - Unexpected server error
+      example:
+        error:
+          code: 500
+          message: Internal Server Error
+      properties:
+        error:
+          $ref: '#/components/schemas/InternalServerResponseErrorData'
+        openrouter_metadata:
+          additionalProperties: {}
+          type:
+            - object
+            - 'null'
+        user_id:
+          type:
+            - string
+            - 'null'
+      required:
+        - error
+      type: object
+    ProviderRoutingConfigSummary:
+      properties:
+        created_at:
+          description: ISO 8601 timestamp when the API created the configuration.
+          example: '2026-04-01T12:00:00.000Z'
+          format: date-time
+          type: string
+        default:
+          description: >-
+            Ordered default provider list and optional traffic splits used when
+            no per-model list matches. Null when unset. Split shares must total
+            100, and every split member counts toward the 8-route limit.
+          items:
+            anyOf:
+              - additionalProperties: false
+                properties:
+                  provider:
+                    maxLength: 128
+                    pattern: ^[a-z0-9]+(?:-[a-z0-9]+)*(?:\/(?:org|user)_[a-z0-9]+)?$
+                    type: string
+                  type:
+                    enum:
+                      - public
+                      - byok
+                      - onprem
+                    type: string
+                required:
+                  - provider
+                  - type
+                type: object
+              - additionalProperties: false
+                properties:
+                  split:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        provider:
+                          maxLength: 128
+                          pattern: >-
+                            ^[a-z0-9]+(?:-[a-z0-9]+)*(?:\/(?:org|user)_[a-z0-9]+)?$
+                          type: string
+                        share:
+                          maximum: 99
+                          minimum: 1
+                          type: integer
+                        type:
+                          enum:
+                            - public
+                            - byok
+                            - onprem
+                          type: string
+                      required:
+                        - provider
+                        - type
+                        - share
+                      type: object
+                    maxItems: 8
+                    minItems: 2
+                    type: array
+                required:
+                  - split
+                type: object
+          maxItems: 8
+          minItems: 1
+          type:
+            - array
+            - 'null'
+        id:
+          description: Unique identifier of the routing configuration
+          example: 7f1d9c6a-8c34-4a5b-9e8e-1f6d0b4e2a11
+          format: uuid
+          type: string
+        models:
+          additionalProperties:
+            items:
+              anyOf:
+                - additionalProperties: false
+                  properties:
+                    provider:
+                      maxLength: 128
+                      pattern: ^[a-z0-9]+(?:-[a-z0-9]+)*(?:\/(?:org|user)_[a-z0-9]+)?$
+                      type: string
+                    type:
+                      enum:
+                        - public
+                        - byok
+                        - onprem
+                      type: string
+                  required:
+                    - provider
+                    - type
+                  type: object
+                - additionalProperties: false
+                  properties:
+                    split:
+                      items:
+                        additionalProperties: false
+                        properties:
+                          provider:
+                            maxLength: 128
+                            pattern: >-
+                              ^[a-z0-9]+(?:-[a-z0-9]+)*(?:\/(?:org|user)_[a-z0-9]+)?$
+                            type: string
+                          share:
+                            maximum: 99
+                            minimum: 1
+                            type: integer
+                          type:
+                            enum:
+                              - public
+                              - byok
+                              - onprem
+                            type: string
+                        required:
+                          - provider
+                          - type
+                          - share
+                        type: object
+                      maxItems: 8
+                      minItems: 2
+                      type: array
+                  required:
+                    - split
+                  type: object
+            maxItems: 8
+            minItems: 1
+            type: array
+          description: >-
+            Per-model provider lists keyed by model permaslug. Empty object when
+            unset. Each list holds at most 8 routes (counting every split
+            member), and split shares must total 100.
+          type: object
+        request_overrides:
+          additionalProperties: false
+          description: >-
+            Rules for client routing overrides (such as provider.order or
+            provider.only) that allow, ignore, or reject each field. Null when
+            unset.
+          properties:
+            default_action:
+              enum:
+                - ignore
+                - reject
+              type: string
+            fields:
+              properties:
+                provider.allow_fallbacks:
+                  enum:
+                    - allow
+                    - ignore
+                    - reject
+                  type: string
+                provider.ignore:
+                  enum:
+                    - allow
+                    - ignore
+                    - reject
+                  type: string
+                provider.only:
+                  enum:
+                    - allow
+                    - ignore
+                    - reject
+                  type: string
+                provider.order:
+                  enum:
+                    - allow
+                    - ignore
+                    - reject
+                  type: string
+                provider.sort:
+                  enum:
+                    - allow
+                    - ignore
+                    - reject
+                  type: string
+              type: object
+          required:
+            - default_action
+            - fields
+          type:
+            - object
+            - 'null'
+        updated_at:
+          description: >-
+            ISO 8601 timestamp of the last update. Send this value as updated_at
+            on PATCH or DELETE to enforce optimistic concurrency.
+          example: '2026-04-02T15:30:00.000Z'
+          format: date-time
+          type: string
+        workspace_id:
+          description: Workspace ID for this routing configuration
+          example: 550e8400-e29b-41d4-a716-446655440000
+          format: uuid
+          type: string
+      required:
+        - id
+        - workspace_id
+        - default
+        - models
+        - request_overrides
+        - created_at
+        - updated_at
+      type: object
+    UnauthorizedResponseErrorData:
+      description: Error data for UnauthorizedResponse
+      example:
+        code: 401
+        message: Missing Authentication header
+      properties:
+        code:
+          type: integer
+        message:
+          type: string
+        metadata:
+          additionalProperties: {}
+          type:
+            - object
+            - 'null'
+      required:
+        - code
+        - message
+      type: object
+    ForbiddenResponseErrorData:
+      description: Error data for ForbiddenResponse
+      example:
+        code: 403
+        message: Only management keys can perform this operation
+      properties:
+        code:
+          type: integer
+        message:
+          type: string
+        metadata:
+          additionalProperties: {}
+          type:
+            - object
+            - 'null'
+      required:
+        - code
+        - message
+      type: object
+    NotFoundResponseErrorData:
+      description: Error data for NotFoundResponse
+      example:
+        code: 404
+        message: Resource not found
+      properties:
+        code:
+          type: integer
+        message:
+          type: string
+        metadata:
+          additionalProperties: {}
+          type:
+            - object
+            - 'null'
+      required:
+        - code
+        - message
+      type: object
+    InternalServerResponseErrorData:
+      description: Error data for InternalServerResponse
+      example:
+        code: 500
+        message: Internal Server Error
+      properties:
+        code:
+          type: integer
+        message:
+          type: string
+        metadata:
+          additionalProperties: {}
+          type:
+            - object
+            - 'null'
+      required:
+        - code
+        - message
+      type: object
+  securitySchemes:
+    apiKey:
+      description: API key as bearer token in Authorization header
+      scheme: bearer
+      type: http
+
+````

@@ -88,6 +88,11 @@ tags:
     name: Private Endpoints
   - description: Private Providers endpoints
     name: Private Providers
+  - description: >-
+      Manage provider routing configurations for a workspace. Configure provider
+      order, traffic splits, and request override rules. Authenticate with a
+      management key. Enterprise private beta feature.
+    name: Provider Routing
   - description: Provider information endpoints
     name: Providers
   - description: Rerank endpoints
@@ -541,6 +546,7 @@ components:
         - claude-on-aws
         - cloudflare
         - cohere
+        - confidential-ai
         - coreweave
         - cosine
         - crusoe
@@ -593,6 +599,7 @@ components:
         - nex-agi
         - nextbit
         - novita
+        - nscale
         - nvidia
         - ollama
         - open-inference

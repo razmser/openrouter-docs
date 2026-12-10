@@ -88,6 +88,11 @@ tags:
     name: Private Endpoints
   - description: Private Providers endpoints
     name: Private Providers
+  - description: >-
+      Manage provider routing configurations for a workspace. Configure provider
+      order, traffic splits, and request override rules. Authenticate with a
+      management key. Enterprise private beta feature.
+    name: Provider Routing
   - description: Provider information endpoints
     name: Providers
   - description: Rerank endpoints
@@ -160,6 +165,7 @@ paths:
                     canonical_slug: google/veo-3.1-20260320
                     created: 1774277148
                     creativity: null
+                    default_resolution: 720p
                     description: Google video generation model
                     generate_audio: true
                     hugging_face_id: null
@@ -190,6 +196,7 @@ paths:
                           generate_audio:
                             type: boolean
                           resolution:
+                            default: 720p
                             type: enum
                             values:
                               - 720p
@@ -276,6 +283,7 @@ components:
             canonical_slug: google/veo-3.1-20260320
             created: 1774277148
             creativity: null
+            default_resolution: 720p
             description: Google video generation model
             generate_audio: true
             hugging_face_id: null
@@ -306,6 +314,7 @@ components:
                   generate_audio:
                     type: boolean
                   resolution:
+                    default: 720p
                     type: enum
                     values:
                       - 720p
@@ -416,6 +425,7 @@ components:
         canonical_slug: google/veo-3.1-20260320
         created: 1774277148
         creativity: null
+        default_resolution: 720p
         description: Google video generation model
         generate_audio: true
         hugging_face_id: null
@@ -446,6 +456,7 @@ components:
               generate_audio:
                 type: boolean
               resolution:
+                default: 720p
                 type: enum
                 values:
                   - 720p
@@ -518,6 +529,20 @@ components:
           type:
             - array
             - 'null'
+        default_resolution:
+          description: >-
+            Resolution the model renders and bills at when the request omits
+            resolution. Omitted when the model does not publish one.
+          enum:
+            - 360p
+            - 480p
+            - 720p
+            - 768p
+            - 1080p
+            - 1K
+            - 2K
+            - 4K
+          type: string
         description:
           description: Description of the model
           example: >-

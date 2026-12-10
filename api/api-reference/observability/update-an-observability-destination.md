@@ -4,7 +4,7 @@
 
 # Update an observability destination
 
-> Update an existing observability destination. Only the fields provided in the request body are updated. Enabling a disabled destination returns 400 while the workspace already has 5 enabled destinations. A workspace-scoped management key only reaches destinations in its own workspace; any other `id` returns 404. [Management key](../../../guides/overview/auth/management-api-keys.md) required.
+> Update an existing observability destination. Only the fields provided in the request body are updated. Enabling a disabled destination returns 400 if the workspace is at or above its limit for enabled destinations. A workspace-scoped management key only reaches destinations in its own workspace; any other `id` returns 404. [Management key](../../../guides/overview/auth/management-api-keys.md) required.
 
 
 
@@ -88,6 +88,11 @@ tags:
     name: Private Endpoints
   - description: Private Providers endpoints
     name: Private Providers
+  - description: >-
+      Manage provider routing configurations for a workspace. Configure provider
+      order, traffic splits, and request override rules. Authenticate with a
+      management key. Enterprise private beta feature.
+    name: Provider Routing
   - description: Provider information endpoints
     name: Providers
   - description: Rerank endpoints
@@ -144,8 +149,8 @@ paths:
       description: >-
         Update an existing observability destination. Only the fields provided
         in the request body are updated. Enabling a disabled destination returns
-        400 while the workspace already has 5 enabled destinations. A
-        workspace-scoped management key only reaches destinations in its own
+        400 if the workspace is at or above its limit for enabled destinations.
+        A workspace-scoped management key only reaches destinations in its own
         workspace; any other `id` returns 404. [Management
         key](/docs/guides/overview/auth/management-api-keys) required.
       operationId: updateObservabilityDestination

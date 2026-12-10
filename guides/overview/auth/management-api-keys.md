@@ -522,6 +522,15 @@ The following documented routes reject regular API keys and must be called with 
 | `DELETE` | `/api/v1/private-providers/{slug}` | [Delete a private provider](../../../api/api-reference/private-providers/delete-a-private-provider.md) |
 | `PATCH` | `/api/v1/private-providers/{slug}` | [Update a private provider](../../../api/api-reference/private-providers/update-a-private-provider.md) |
 
+### Provider Routing
+
+| Method | Route | Reference |
+| - | - | - |
+| `GET` | `/api/v1/routing/provider-configs` | [List provider routing configurations](../../../api/api-reference/provider-routing/list-provider-routing-configurations.md) |
+| `GET` | `/api/v1/routing/provider-configs/{workspace_id}` | [Get a workspace provider routing configuration](../../../api/api-reference/provider-routing/get-a-workspace-provider-routing-configuration.md) |
+| `DELETE` | `/api/v1/routing/provider-configs/{workspace_id}` | [Delete a workspace provider routing configuration](../../../api/api-reference/provider-routing/delete-a-workspace-provider-routing-configuration.md) |
+| `PATCH` | `/api/v1/routing/provider-configs/{workspace_id}` | [Create or update a workspace provider routing configuration](../../../api/api-reference/provider-routing/create-or-update-a-workspace-provider-routing-configuration.md) |
+
 ### SCIM
 
 | Method | Route | Reference |

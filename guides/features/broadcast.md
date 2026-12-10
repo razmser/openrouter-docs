@@ -18,7 +18,9 @@ To enable broadcast for your account or organization:
 
 > [!NOTE]
 >
-> Each [workspace](workspaces.md) can have up to 5 enabled destinations across all destination types. Disabled destinations do not count toward the limit. A workspace already above the limit keeps its enabled destinations but cannot add or enable more until fewer than 5 are enabled. Every enabled destination in a workspace can receive a trace for each request made in that workspace, subject to its [API key filtering](#api-key-filtering) and [sampling rate](#sampling-rate). A destination in another workspace only receives that workspace's requests.
+> Each [workspace](workspaces.md) has one limit for enabled destinations across all destination types. See the [API reference](../../api/api-reference/observability/create-an-observability-destination.md) for the default; some workspaces have a higher limit. Disabled destinations do not count. A workspace above its limit keeps its enabled destinations, but it cannot add or enable more until the count drops below its limit.
+
+Every enabled destination in a workspace can receive a trace for each request made in that workspace, subject to its [API key filtering](#api-key-filtering) and [sampling rate](#sampling-rate). A destination in another workspace only receives that workspace's requests.
 
 > [!TIP]
 >
@@ -459,7 +461,7 @@ Your Application Trace
     └── openai/gpt-4o (generation from OpenRouter)
 ```
 
-OpenRouter reads these two fields from the request body's `trace` object or from the `x-openrouter-trace*` headers, and does not read a W3C `traceparent` header. Without `trace_id` it uses the generation's own id, so a request that carries only `traceparent` starts its own trace. To join an existing trace, copy its trace id and span id into the fields above, or into `x-openrouter-trace-trace-id` and `x-openrouter-trace-parent-span-id`.
+OpenRouter reads these two fields from the request body's `trace` object, then from the `x-openrouter-trace*` headers, such as `x-openrouter-trace-trace-id` and `x-openrouter-trace-parent-span-id`. If neither sets `trace_id` or `parent_span_id`, OpenRouter reads them from a W3C `traceparent` header, so an OpenTelemetry-instrumented client nests the generation under its active span without extra code. OpenRouter accepts only version `00` with lowercase hex ids and the sampled flag set, ignores a malformed or unsampled `traceparent`, and doesn't read `tracestate`. Generations that server tools run for the request, such as Fusion panels, nest under the same caller trace. Without any `trace_id`, OpenRouter uses the generation's own id, so the request starts its own trace.
 
 This enables you to:
 

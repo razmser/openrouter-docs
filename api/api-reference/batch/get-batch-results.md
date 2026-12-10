@@ -88,6 +88,11 @@ tags:
     name: Private Endpoints
   - description: Private Providers endpoints
     name: Private Providers
+  - description: >-
+      Manage provider routing configurations for a workspace. Configure provider
+      order, traffic splits, and request override rules. Authenticate with a
+      management key. Enterprise private beta feature.
+    name: Provider Routing
   - description: Provider information endpoints
     name: Providers
   - description: Rerank endpoints
@@ -298,6 +303,21 @@ paths:
           description: >-
             The batch service is unavailable, or an upstream provider operation
             failed.
+        '503':
+          content:
+            application/json:
+              example:
+                error:
+                  code: 503
+                  message: >-
+                    Batch job batch_abc123 was just accepted and is not readable
+                    yet.
+              schema:
+                $ref: '#/components/schemas/BatchErrorResponse'
+          description: >-
+            The batch was just accepted and its job record is not readable yet.
+            Retry after the number of seconds in the `Retry-After` response
+            header.
 components:
   schemas:
     BatchResultsPageResponse:
@@ -1399,6 +1419,7 @@ components:
                     - audio
                     - usage
                   type: object
+                - $ref: '#/components/schemas/STTResponse'
                 - $ref: '#/components/schemas/BatchImageGenerationResponse'
             request_id:
               type:
@@ -2161,6 +2182,82 @@ components:
       type:
         - object
         - 'null'
+    STTResponse:
+      description: STT response containing transcribed text and optional usage statistics
+      example:
+        text: Hello, this is a test of OpenAI speech-to-text transcription.
+        usage:
+          cost: 0.000508
+          input_tokens: 83
+          output_tokens: 30
+          seconds: 9.2
+          total_tokens: 113
+      properties:
+        confidence:
+          description: >-
+            Provider confidence for the whole transcript from 0 to 1, present
+            when response_format is verbose_json and the provider scores the
+            full transcript
+          example: 0.94
+          format: double
+          type: number
+        duration:
+          description: >-
+            Duration of the input audio in seconds, present when response_format
+            is verbose_json
+          example: 9.2
+          format: double
+          type: number
+        entities:
+          description: >-
+            Detected entities with character offsets into text, present when the
+            provider runs entity detection
+          items:
+            $ref: '#/components/schemas/STTEntity'
+          type: array
+        language:
+          description: >-
+            Detected or forced language, present when response_format is
+            verbose_json
+          example: english
+          type: string
+        language_confidence:
+          description: >-
+            Provider confidence in the detected language from 0 to 1, present
+            when response_format is verbose_json and the provider scores
+            language detection
+          example: 0.98
+          format: double
+          type: number
+        segments:
+          description: >-
+            Timestamped transcript segments, present when response_format is
+            verbose_json
+          items:
+            $ref: '#/components/schemas/STTSegment'
+          type: array
+        task:
+          description: The task performed, present when response_format is verbose_json
+          example: transcribe
+          type: string
+        text:
+          description: The transcribed text
+          example: >-
+            Hello, this is a test of OpenAI speech-to-text transcription. The
+            weather is sunny today and the temperature is around 72 degrees.
+          type: string
+        usage:
+          $ref: '#/components/schemas/STTUsage'
+        words:
+          description: >-
+            Timestamped words, present when the provider returns word-level
+            timestamps
+          items:
+            $ref: '#/components/schemas/STTWord'
+          type: array
+      required:
+        - text
+      type: object
     BatchImageGenerationResponse:
       description: >-
         Image generation result of a batch request: image links and when they
@@ -3511,6 +3608,224 @@ components:
         - caller
         - tool_use_id
         - content
+      type: object
+    STTEntity:
+      description: A detected entity, returned when the provider runs entity detection
+      example:
+        end_char: 25
+        start_char: 15
+        text: John Smith
+        type: name
+      properties:
+        end_char:
+          description: >-
+            Zero-based exclusive character offset of the entity end within the
+            response-level text (not seconds)
+          example: 25
+          type: integer
+        start_char:
+          description: >-
+            Zero-based character offset of the entity start within the
+            response-level text (not seconds)
+          example: 15
+          type: integer
+        text:
+          description: Entity text as it appears in the transcript
+          type: string
+        type:
+          description: Provider entity type label
+          example: name
+          type: string
+      required:
+        - text
+        - type
+        - start_char
+        - end_char
+      type: object
+    STTSegment:
+      description: >-
+        A timestamped transcript segment, returned when response_format is
+        verbose_json
+      example:
+        avg_logprob: -0.28
+        compression_ratio: 1.13
+        end: 3.2
+        id: 0
+        no_speech_prob: 0.01
+        seek: 0
+        speaker: 0
+        start: 0
+        temperature: 0
+        text: Hello there.
+        tokens:
+          - 50364
+          - 2425
+          - 456
+      properties:
+        avg_logprob:
+          description: Average log probability of the segment
+          format: double
+          type: number
+        channel:
+          description: >-
+            Zero-based audio channel index for the segment, present when the
+            provider transcribes channels separately
+          example: 0
+          type: integer
+        compression_ratio:
+          description: Compression ratio of the segment
+          format: double
+          type: number
+        end:
+          description: Segment end time in seconds
+          example: 3.2
+          format: double
+          type: number
+        id:
+          description: Segment index within the transcript
+          example: 0
+          type: integer
+        no_speech_prob:
+          description: Probability the segment contains no speech
+          format: double
+          type: number
+        seek:
+          description: Seek offset of the segment
+          example: 0
+          type: integer
+        speaker:
+          description: >-
+            Speaker index for the segment, present when the provider returns
+            diarization data
+          example: 0
+          type: integer
+        speaker_label:
+          description: >-
+            Provider speaker label for the segment, present when the provider
+            labels speakers with a string
+          example: speaker_0
+          type: string
+        start:
+          description: Segment start time in seconds
+          example: 0
+          format: double
+          type: number
+        temperature:
+          description: Temperature used for the segment
+          format: double
+          type: number
+        text:
+          description: Transcribed text of the segment
+          example: Hello there.
+          type: string
+        tokens:
+          description: Token IDs of the segment
+          items:
+            type: integer
+          type: array
+      required:
+        - id
+        - start
+        - end
+        - text
+      type: object
+    STTUsage:
+      description: Aggregated usage statistics for the request
+      example:
+        cost: 0.000508
+        input_tokens: 83
+        output_tokens: 30
+        seconds: 9.2
+        total_tokens: 113
+      properties:
+        cost:
+          description: Total cost of the request in USD
+          example: 0.000508
+          format: double
+          type: number
+        input_tokens:
+          description: Number of input tokens billed for this request
+          example: 83
+          type: integer
+        output_tokens:
+          description: Number of output tokens generated
+          example: 30
+          type: integer
+        seconds:
+          description: Duration of the input audio in seconds
+          example: 9.2
+          format: double
+          type: number
+        total_tokens:
+          description: Total number of tokens used (input + output)
+          example: 113
+          type: integer
+      type: object
+    STTWord:
+      description: >-
+        A timestamped word, returned when the provider includes word-level
+        timestamps
+      example:
+        confidence: 0.98
+        end: 0.4
+        speaker: 0
+        start: 0
+        word: Hello
+      properties:
+        channel:
+          description: >-
+            Zero-based audio channel index for the word, present when the
+            provider transcribes channels separately
+          example: 0
+          type: integer
+        confidence:
+          description: >-
+            Provider confidence for the word from 0 to 1, present when the
+            provider returns per-word confidence
+          example: 0.98
+          format: double
+          type: number
+        end:
+          description: Word end time in seconds
+          example: 0.4
+          format: double
+          type: number
+        speaker:
+          description: >-
+            Speaker index for the word, present when the provider returns
+            diarization data
+          example: 0
+          type: integer
+        speaker_label:
+          description: >-
+            Provider speaker label for the word, present when the provider
+            labels speakers with a string
+          example: speaker_0
+          type: string
+        start:
+          description: Word start time in seconds
+          example: 0
+          format: double
+          type: number
+        type:
+          description: >-
+            Kind of entry; omitted or "word" for spoken words, "audio_event" for
+            non-speech sounds the provider tags with timestamps
+          enum:
+            - word
+            - audio_event
+          example: word
+          type: string
+        word:
+          description: >-
+            The transcribed word, or the event tag such as "(laughter)" when
+            type is audio_event
+          example: Hello
+          type: string
+      required:
+        - word
+        - start
+        - end
       type: object
     BatchImageGenerationImage:
       description: A generated image, as a link to its stored copy

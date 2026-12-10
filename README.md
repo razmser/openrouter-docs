@@ -2,7 +2,7 @@
 
 Markdown mirror of [OpenRouter's documentation](https://openrouter.ai/docs/quickstart).
 
-Contains **595 pages**, discovered from the [page index](https://openrouter.ai/docs/llms.txt) and [supplementary index](https://openrouter.ai/docs/sitemap.xml).
+Contains **602 pages**, discovered from the [page index](https://openrouter.ai/docs/llms.txt) and [supplementary index](https://openrouter.ai/docs/sitemap.xml).
 
 Links to mirrored pages point to local files; external links and images remain online. Code examples and OpenAPI blocks are preserved.
 
@@ -173,6 +173,10 @@ Generated files are replaced by the next successful sync. Original content belon
 - [Get a private provider](api/api-reference/private-providers/get-a-private-provider.md)
 - [List private providers](api/api-reference/private-providers/list-private-providers.md)
 - [Update a private provider](api/api-reference/private-providers/update-a-private-provider.md)
+- [Create or update a workspace provider routing configuration](api/api-reference/provider-routing/create-or-update-a-workspace-provider-routing-configuration.md)
+- [Delete a workspace provider routing configuration](api/api-reference/provider-routing/delete-a-workspace-provider-routing-configuration.md)
+- [Get a workspace provider routing configuration](api/api-reference/provider-routing/get-a-workspace-provider-routing-configuration.md)
+- [List provider routing configurations](api/api-reference/provider-routing/list-provider-routing-configurations.md)
 - [List all providers](api/api-reference/providers/list-all-providers.md)
 - [List all rerank models](api/api-reference/rerank/list-all-rerank-models.md)
 - [Submit a rerank request](api/api-reference/rerank/submit-a-rerank-request.md)
@@ -276,6 +280,7 @@ Generated files are replaced by the next successful sync. Original content belon
 - [Presets](client-sdks/go/sdks/presets/README.md)
 - [Private Endpoints](client-sdks/go/sdks/privateendpoints/README.md)
 - [Private Providers](client-sdks/go/sdks/privateproviders/README.md)
+- [Provider Routing](client-sdks/go/sdks/providerrouting/README.md)
 - [Providers](client-sdks/go/sdks/providers/README.md)
 - [Rerank](client-sdks/go/sdks/rerank/README.md)
 - [Responses](client-sdks/go/sdks/responses/README.md)
@@ -317,6 +322,7 @@ Generated files are replaced by the next successful sync. Original content belon
 - [Presets](client-sdks/python/sdks/presets/README.md)
 - [Private Endpoints](client-sdks/python/sdks/privateendpoints/README.md)
 - [Private Providers](client-sdks/python/sdks/privateproviders/README.md)
+- [Provider Routing](client-sdks/python/sdks/providerrouting/README.md)
 - [Providers](client-sdks/python/sdks/providers/README.md)
 - [Rerank](client-sdks/python/sdks/rerank/README.md)
 - [Responses](client-sdks/python/sdks/responses/README.md)
@@ -358,6 +364,7 @@ Generated files are replaced by the next successful sync. Original content belon
 - [Presets](client-sdks/typescript/sdks/presets/README.md)
 - [Private Endpoints](client-sdks/typescript/sdks/privateendpoints/README.md)
 - [Private Providers](client-sdks/typescript/sdks/privateproviders/README.md)
+- [Provider Routing](client-sdks/typescript/sdks/providerrouting/README.md)
 - [Providers](client-sdks/typescript/sdks/providers/README.md)
 - [Rerank](client-sdks/typescript/sdks/rerank/README.md)
 - [Responses](client-sdks/typescript/sdks/responses/README.md)

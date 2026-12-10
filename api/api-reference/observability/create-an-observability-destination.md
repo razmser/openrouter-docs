@@ -4,7 +4,7 @@
 
 # Create an observability destination
 
-> Create a new observability destination. A maximum of 5 enabled destinations per workspace, across all types, is allowed; disabled destinations do not count. A workspace already above the cap keeps its enabled destinations but cannot create or enable more until fewer than 5 are enabled. Defaults to the authenticated entity's default workspace, or a workspace-scoped management key's own workspace; use the `workspace_id` body field to scope to a different workspace. A workspace-scoped management key can only create in its own workspace; any other `workspace_id` returns 403. [Management key](../../../guides/overview/auth/management-api-keys.md) required.
+> Create a new observability destination. The default of 5 enabled destinations per workspace applies across all destination types. Some workspaces have a higher limit. Disabled destinations do not count. A workspace above its limit keeps its enabled destinations but cannot add or enable more until the count drops below its limit. Defaults to the authenticated entity's default workspace, or a workspace-scoped management key's own workspace; use the `workspace_id` body field to scope to a different workspace. A workspace-scoped management key can only create in its own workspace; any other `workspace_id` returns 403. [Management key](../../../guides/overview/auth/management-api-keys.md) required.
 
 
 
@@ -88,6 +88,11 @@ tags:
     name: Private Endpoints
   - description: Private Providers endpoints
     name: Private Providers
+  - description: >-
+      Manage provider routing configurations for a workspace. Configure provider
+      order, traffic splits, and request override rules. Authenticate with a
+      management key. Enterprise private beta feature.
+    name: Provider Routing
   - description: Provider information endpoints
     name: Providers
   - description: Rerank endpoints
@@ -142,16 +147,17 @@ paths:
         - Observability
       summary: Create an observability destination
       description: >-
-        Create a new observability destination. A maximum of 5 enabled
-        destinations per workspace, across all types, is allowed; disabled
-        destinations do not count. A workspace already above the cap keeps its
-        enabled destinations but cannot create or enable more until fewer than 5
-        are enabled. Defaults to the authenticated entity's default workspace,
-        or a workspace-scoped management key's own workspace; use the
-        `workspace_id` body field to scope to a different workspace. A
-        workspace-scoped management key can only create in its own workspace;
-        any other `workspace_id` returns 403. [Management
-        key](/docs/guides/overview/auth/management-api-keys) required.
+        Create a new observability destination. The default of 5 enabled
+        destinations per workspace applies across all destination types. Some
+        workspaces have a higher limit. Disabled destinations do not count. A
+        workspace above its limit keeps its enabled destinations but cannot add
+        or enable more until the count drops below its limit. Defaults to the
+        authenticated entity's default workspace, or a workspace-scoped
+        management key's own workspace; use the `workspace_id` body field to
+        scope to a different workspace. A workspace-scoped management key can
+        only create in its own workspace; any other `workspace_id` returns 403.
+        [Management key](/docs/guides/overview/auth/management-api-keys)
+        required.
       operationId: createObservabilityDestination
       requestBody:
         content:

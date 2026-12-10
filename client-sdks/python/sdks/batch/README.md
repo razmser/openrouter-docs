@@ -74,7 +74,7 @@ with OpenRouter(
 
 ## create\_batches
 
-Creates a batch of requests that run asynchronously against a single endpoint (`/v1/chat/completions`, `/v1/responses`, `/v1/messages`, `/v1/embeddings`, `/v1/audio/speech`, `/v1/images/generations`). Returns `202` with `status: "validating"`. Poll `GET /batches/{id}` for progress and results. See the [Batch API Quickstart](../../../../batch-quickstart.md).
+Creates a batch of requests that run asynchronously against a single endpoint (`/v1/chat/completions`, `/v1/responses`, `/v1/messages`, `/v1/embeddings`, `/v1/audio/speech`, `/v1/audio/transcriptions`, `/v1/images/generations`). Returns `202` with `status: "validating"`. Poll `GET /batches/{id}` for progress and results. See the [Batch API Quickstart](../../../../batch-quickstart.md).
 
 ### Example Usage: chatCompletions
 
@@ -280,7 +280,7 @@ with OpenRouter(
 | - | - | - |
 | errors.BatchPaymentRequiredResponseError | 402 | application/json |
 | errors.BatchErrorResponse | 401, 404, 410, 429 | application/json |
-| errors.BatchErrorResponse | 500, 502 | application/json |
+| errors.BatchErrorResponse | 500, 502, 503 | application/json |
 | errors.OpenRouterDefaultError | 4XX, 5XX | \*/\* |
 
 ## cancel
@@ -379,5 +379,5 @@ with OpenRouter(
 | - | - | - |
 | errors.BatchPaymentRequiredResponseError | 402 | application/json |
 | errors.BatchErrorResponse | 400, 401, 404, 409, 410, 413, 429 | application/json |
-| errors.BatchErrorResponse | 500, 502 | application/json |
+| errors.BatchErrorResponse | 500, 502, 503 | application/json |
 | errors.OpenRouterDefaultError | 4XX, 5XX | \*/\* |

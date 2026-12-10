@@ -24,7 +24,7 @@ For text generation, the cost estimate uses the output limit for the request for
 
 | Field | Required | Description |
 | - | - | - |
-| `endpoint` | Yes | `/v1/chat/completions`, `/v1/responses`, `/v1/messages`, `/v1/embeddings`, or `/v1/images/generations`. Every request uses this endpoint. |
+| `endpoint` | Yes | `/v1/chat/completions`, `/v1/responses`, `/v1/messages`, `/v1/embeddings`, `/v1/images/generations`, or `/v1/audio/transcriptions`. Every request uses this endpoint. |
 | `model` | Yes | The model for every request. A request body can leave out `model`. If it sets `model`, the value must match. |
 | `requests` | Yes, unless `input` is set | A non-empty array of `{ custom_id, body }`. `custom_id` must be unique in the batch. |
 | `input` | No | `{ "uri": "gs://bucket/object" }` or `{ "uri": "bq://project.dataset.table" }`: an input file in your own Cloud Storage bucket, or an input table in your own BigQuery dataset, sent in place of `requests`. Enabled per account, on Google Vertex with your own provider key only. See [BYOK](#byok). |
@@ -708,7 +708,7 @@ For large batches—or when polling an in-flight batch without risking a massive
 
 * **4 MiB row-byte budget:** A page stops before result-row bytes exceed 4 MiB even if fewer than `limit` rows were collected (the serialized JSON envelope and `next_cursor` add a small overhead beyond 4 MiB). Keep paging whenever `has_more` is `true` and `next_cursor` is non-null; never stop just because `data.length < limit`.
 * **Retry-safe, batch-bound cursors:** Each `next_cursor` is opaque and bound to its batch ID. Retrying a request with the same `cursor` returns the same slice of rows for the 30-day retention window without skipping or duplicating items. A malformed cursor or a cursor from another batch returns `400`.
-* **Poll `/results` directly for large batches:** Skip `GET /api/v1/batches/{id}` and poll the first `/results` page directly so you never download the full inline `results` array. Retry `409` while the batch is running, finalizing, or settling. Right after `202 Accepted`, allow a short bounded retry on `404` in case the job row is not visible yet.
+* **Poll `/results` directly for large batches:** Skip `GET /api/v1/batches/{id}` and poll the first `/results` page directly so you never download the full inline `results` array. Retry `409` while the batch is running, finalizing, or settling. Right after `202 Accepted`, the job row can take a moment to become readable; until then the request returns `503` with a `Retry-After` header. Retry it after that many seconds, within a bounded deadline (for example 16 minutes).
 * **Check batch status on an empty first page:** A failed, expired, or cancelled batch with no output artifact returns `200` with `data: []`, `has_more: false`, and `next_cursor: null`. When the first page is empty, call `GET /api/v1/batches/{id}` to inspect `status` and `error.message`.
 * **Unsupported batch types:** `/v1/audio/speech` batches and older caller-owned Vertex batches without a normalized artifact return `400`. Use `GET /api/v1/batches/{id}` (or `output.uri` for legacy Vertex batches) instead.
 
@@ -725,9 +725,9 @@ curl --fail-with-body "https://openrouter.ai/api/v1/batches/$BATCH_ID/results?li
 ```typescript title="TypeScript (fetch)" lines theme={null}
 async function readAllBatchResults(batchId: string, pollTimeoutMs = 96 * 60 * 60 * 1_000) {
   let cursor: string | null = null;
-  let notFoundRetries = 0;
   let transientRetries = 0;
   const pollDeadline = Date.now() + pollTimeoutMs;
+  const acceptDeadline = Date.now() + 16 * 60 * 1_000;
 
   while (true) {
     const params = new URLSearchParams({ limit: '500' });
@@ -738,11 +738,11 @@ async function readAllBatchResults(batchId: string, pollTimeoutMs = 96 * 60 * 60
       { headers: { Authorization: `Bearer ${process.env.OPENROUTER_API_KEY}` } },
     );
 
-    if (response.status === 404 && cursor === null && notFoundRetries < 3) {
-      // Freshly accepted batches can briefly return 404 before the job row is visible.
+    const retryAfter = response.headers.get('retry-after');
+    if (response.status === 503 && retryAfter !== null && Date.now() < acceptDeadline) {
+      // A just-accepted batch returns 503 with Retry-After until its job row is readable.
       await response.body?.cancel();
-      notFoundRetries += 1;
-      await new Promise((resolve) => setTimeout(resolve, 2_000));
+      await new Promise((resolve) => setTimeout(resolve, Number(retryAfter) * 1_000));
       continue;
     }
 
@@ -807,9 +807,9 @@ headers = {"Authorization": f"Bearer {os.environ['OPENROUTER_API_KEY']}"}
 
 def read_all_batch_results(batch_id: str, poll_timeout_s: float = 96 * 60 * 60) -> None:
     cursor: str | None = None
-    not_found_retries = 0
     transient_retries = 0
     poll_deadline = time.monotonic() + poll_timeout_s
+    accept_deadline = time.monotonic() + 16 * 60
 
     while True:
         params: dict[str, str | int] = {"limit": 500}
@@ -822,9 +822,10 @@ def read_all_batch_results(batch_id: str, poll_timeout_s: float = 96 * 60 * 60) 
             params=params,
         )
 
-        if response.status_code == 404 and cursor is None and not_found_retries < 3:
-            not_found_retries += 1
-            time.sleep(2)
+        retry_after = response.headers.get("Retry-After")
+        if response.status_code == 503 and retry_after is not None and time.monotonic() < accept_deadline:
+            # A just-accepted batch returns 503 with Retry-After until its job row is readable.
+            time.sleep(float(retry_after))
             continue
 
         if response.status_code == 409 and time.monotonic() < poll_deadline:
@@ -898,11 +899,12 @@ def read_all_batch_results(batch_id: str, poll_timeout_s: float = 96 * 60 * 60) 
 | - | - | - |
 | `400` | Invalid `limit` or `cursor`, cursor from another batch, `/v1/audio/speech` batch, or legacy caller-owned Vertex batch without a normalized artifact. | Fix query params or restart from page 1. For speech or legacy Vertex batches, use `GET /api/v1/batches/{id}`. |
 | `402` | Finalized batch cost exceeds your available balance (when payment gating is enforced). | Add credits and retry. The batch is not re-run. |
-| `404` | Batch does not exist, was deleted, or is not visible to this key. | Right after submit, retry briefly; otherwise stop. |
+| `404` | Batch does not exist, was deleted, or is not visible to this key. | Check the batch ID and API key. |
 | `409` | Batch is still running, finalizing, or settling. | Wait and retry the first page within your polling deadline. |
 | `410` | OpenRouter results artifact expired after 30 days. | OpenRouter-stored results cannot be recovered. For caller-owned Vertex input batches, read `output.uri` from `GET /api/v1/batches/{id}` if your GCS or BigQuery storage retained it. |
 | `413` | A single result row exceeds the 4 MiB row-byte budget. | Read via `GET /api/v1/batches/{id}` (inline batches) or `output.uri` from `GET /api/v1/batches/{id}` (caller-owned input batches). |
 | `429` | Rate limit exceeded. | Back off and retry with the same `cursor`. |
+| `503` with `Retry-After` | The batch was just accepted and its job row is not readable yet. | Retry after `Retry-After` seconds. |
 
 ### Paginating the batch list
 
@@ -1214,6 +1216,29 @@ The top-level batch `expires_at` is the provider's processing deadline, when kno
 
 If some provider image entries have unusable data, `data` lists the stored images and `missing_images` reports the unusable entries with a zero-based `index` and `message`. OpenRouter excludes missing image output from the charge but can still bill prompt tokens when a request partially succeeds. A row with no usable images returns an `error` and doesn't incur an OpenRouter charge. If you use your own provider key, the provider bills you separately.
 
+### Audio transcriptions
+
+Set `endpoint` to `/v1/audio/transcriptions` and pick a transcription model from the [batch models list](https://openrouter.ai/models?variant=batch). Each request `body` must pass a public HTTP(S) audio URL in `input_audio.url` (inline base64 audio via `input_audio.data` is rejected; use the synchronous `/api/v1/audio/transcriptions` endpoint for inline uploads). Optional parameters include `language`, `prompt` (honored by Together; ignored by Mistral), `temperature`, `response_format`, and `timestamp_granularities`. Sync-only options such as `stream`, `provider`, `diarize`, `keyterms`, `user`, `session_id`, and `trace` are rejected with `400`.
+
+```json title="Audio transcriptions" lines theme={null}
+{
+  "endpoint": "/v1/audio/transcriptions",
+  "model": "mistralai/voxtral-mini-2602",
+  "requests": [
+    {
+      "custom_id": "clip-1",
+      "body": {
+        "input_audio": {
+          "url": "https://example.com/audio/clip-1.flac",
+          "format": "flac"
+        },
+        "language": "en"
+      }
+    }
+  ]
+}
+```
+
 ***
 
 ## BYOK
@@ -1372,4 +1397,4 @@ A model covered by an exclusive key (`is_exclusive`) runs only on a covering exc
 
 **Content screening.** A batch that names an `input` file or table is not screened; see [BYOK](#byok). A batch can fail validation after `202 Accepted` when image screening rejects a request. The batch moves to `status: "failed"`, its `error` identifies the request and reports `This request contains prohibited content.`, and no requests in that batch are submitted to the provider. This refusal is terminal; do not retry the same content. By default, a temporary screening outage or a batch too large to screen in time does not hold or fail the batch. A batch can still stay in `validating` while OpenRouter retries screening; keep polling the same batch instead of submitting a replacement, which could leave both batches eligible to run. A batch that OpenRouter screens only in the background does not wait for screening. A batch can also fail with `This batch has too many images to screen within the submit window. Split it into smaller batches.` when its screening runs out of time; it will not succeed on retry, so split it into smaller batches.
 
-**Blocked API keys and end users.** OpenRouter can block one API key, or one end user you name in a request's `user` field, without blocking your account. A batch fails validation after `202 Accepted` when its API key, the end user that key is bound to, or the `user` of any of its requests is blocked. The batch moves to `status: "failed"`, its `error` identifies the request, and no requests in that batch are submitted to the provider. When the blocked end user is one a request names in `user`, remove that end user's requests and submit a new batch. When the block is on the API key, or on the end user that key is bound to, it applies to every request in the batch, so removing requests does not help; the block has to be lifted first. OpenRouter decides which API keys and end users to check when it accepts the batch, and checks them against the blocks in force when it validates the batch. If OpenRouter is interrupted after validating the batch and before submitting it to the provider, it checks them again when it resumes. A block added after the batch is accepted may or may not fail that batch. A batch that names an `input` file or table is checked differently, because OpenRouter does not read that file's requests. When OpenRouter validates the batch, the batch fails with `Batch \`input\` files are not available for this account. Send \`requests\`.\` if any API key or end user of your account is blocked at that moment, including one blocked after the batch was accepted. OpenRouter runs this check only for an account that already had a blocked API key or end user before the batch was accepted. A temporary outage of this check does not hold or fail a batch.
+**Blocked API keys and end users.** OpenRouter can block one API key, or one end user you name in a request's `user` field, without blocking your account. A batch fails validation after `202 Accepted` when its API key, the end user that key is bound to, or the `user` of any of its requests is blocked. The batch moves to `status: "failed"`, its `error` identifies the request, and no requests in that batch are submitted to the provider. When the blocked end user is one a request names in `user`, remove that end user's requests and submit a new batch. When the block is on the API key, or on the end user that key is bound to, it applies to every request in the batch, so removing requests does not help; the block has to be lifted first. A restriction on an API key or end user that covers only certain models, authors, providers, or image inputs fails the batch the same way when it covers the batch's model or provider, or when a request carries an image. A provider restriction does not apply to a batch that runs on your own provider key, and an author restriction spares open-weight models of the frontier US authors. OpenRouter decides which API keys and end users to check when it accepts the batch, and checks them against the blocks in force when it validates the batch. If OpenRouter is interrupted after validating the batch and before submitting it to the provider, it checks them again when it resumes. A block added after the batch is accepted may or may not fail that batch. A batch that names an `input` file or table is checked differently, because OpenRouter does not read that file's requests. When OpenRouter validates the batch, the batch fails with `Batch \`input\` files are not available for this account. Send \`requests\`.\` if any API key or end user of your account is blocked or restricted at that moment, including one blocked after the batch was accepted. OpenRouter runs this check only for an account that already had a blocked API key or end user before the batch was accepted. A temporary outage of this check does not hold or fail a batch.

@@ -183,9 +183,7 @@ See [Presets](../../guides/features/presets.md) for the full guide including cre
 
 Broadcast automatically sends traces from your OpenRouter requests to external observability platforms without additional instrumentation. Supported destinations include Datadog, Langfuse, LangSmith, Braintrust, OpenTelemetry Collector, S3, and more.
 
-Configure broadcast at [Settings > Observability](https://openrouter.ai/settings/observability). You can filter traces by API key, set sampling rates, and enable up to 5 destinations per workspace.
-
-See [Broadcast](../../guides/features/broadcast.md) for setup instructions and destination-specific walkthroughs.
+Configure Broadcast at [Settings > Observability](https://openrouter.ai/settings/observability). You can filter traces by API key and set sampling rates. See [Enabling Broadcast](../../guides/features/broadcast.md#enabling-broadcast) for setup instructions and destination limits.
 
 ### Input & Output Logging
 
