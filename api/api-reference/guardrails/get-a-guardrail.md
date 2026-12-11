@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://openrouter.ai/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://openrouter.ai/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -907,6 +915,19 @@ components:
           description: Optional label used in redaction placeholders or error messages
           example: '[API_KEY]'
           maxLength: 100
+          type:
+            - string
+            - 'null'
+        name:
+          description: >-
+            Optional name for this pattern, reported in guardrail events as
+            `custom_patterns_detected` so you can tell which pattern matched.
+            The entity type stays `CUSTOM`. Up to 50 letters, numbers, spaces,
+            underscores, hyphens or periods.
+          example: API key
+          maxLength: 50
+          minLength: 1
+          pattern: ^[\p{L}\p{N} _.-]+$
           type:
             - string
             - 'null'

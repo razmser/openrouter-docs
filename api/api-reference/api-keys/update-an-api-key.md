@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://openrouter.ai/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://openrouter.ai/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -569,6 +577,15 @@ paths:
                       - workspace_id
                       - tags
                     type: object
+                  propagation_seconds:
+                    description: >-
+                      Present when the request disabled the key. Requests using
+                      the key may still succeed for up to this many seconds
+                      while the change propagates during normal operation.
+                    enum:
+                      - 300
+                    example: 300
+                    type: number
                 required:
                   - data
                 type: object

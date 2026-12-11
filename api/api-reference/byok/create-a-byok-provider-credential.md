@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://openrouter.ai/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://openrouter.ai/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -373,7 +381,10 @@ components:
         key:
           description: >-
             The raw provider API key or credential. This value is encrypted at
-            rest and never returned in API responses.
+            rest and never returned in API responses. Amazon Bedrock key JSON
+            with an `authMode` field (IAM role keys) can only be added in the
+            OpenRouter dashboard, which generates their external ID; this
+            endpoint rejects it with a 400.
           example: sk-proj-abc123...
           minLength: 1
           type: string

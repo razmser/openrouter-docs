@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://openrouter.ai/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://openrouter.ai/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -274,7 +282,7 @@ with OpenRouter(
 | `broadcast_generation_cost_allocation` | *Optional\[bool]* | ➖ | Beta. When true, include openrouter\_cost\_allocation: per-token-kind usage and cost, sent only when they reconcile with the billed cost. | false |
 | `broadcast_generation_identity` | *Optional\[bool]* | ➖ | Whether to include identity generation metadata. | false |
 | `broadcast_generation_request_context` | *Optional\[bool]* | ➖ | Whether to include request-context generation metadata. | false |
-| `config` | Dict\[str, *Any*] | ➖ | Provider-specific configuration fields to update. Masked values are ignored; unset fields keep their current value. | \{ "baseUrl": "[https://us.cloud.langfuse.com](https://us.cloud.langfuse.com)", "publicKey": "pk-l...EfGh", "secretKey": "sk-l...AbCd" } |
+| `config` | Dict\[str, *Any*] | ➖ | Provider-specific configuration fields to update. Masked values are ignored; unset fields keep their current value; `null` clears a field so its default applies. | \{ "baseUrl": "[https://us.cloud.langfuse.com](https://us.cloud.langfuse.com)", "publicKey": "pk-l...EfGh", "secretKey": "sk-l...AbCd" } |
 | `enabled` | *Optional\[bool]* | ➖ | Whether the destination is enabled. | true |
 | `filter_rules` | [OptionalNullable\[components.ObservabilityFilterRulesConfigNullable\]](https://openrouter.ai/docs/client-sdks/python/components/observabilityfilterrulesconfignullable.mdx) | ➖ | N/A | null |
 | `name` | *Optional\[str]* | ➖ | Human-readable name for the destination. | Production Langfuse |

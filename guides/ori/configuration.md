@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://openrouter.ai/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://openrouter.ai/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -17,7 +25,7 @@ Ori has one set of settings and several ways to supply them. A setting is named 
 * **A machine policy file.** `/etc/ori/config.json`, or `C:\ProgramData\ori\config.json` on Windows. Owned by whoever administers the machine, and it beats a flag.
 * **macOS managed preferences.** An MDM payload for the `com.openrouter.ori` preference domain. Beats everything, including the machine file.
 
-If you administer a fleet, read [Configuring managed machines](#configuring-managed-machines).
+If you need firewall allowlists and quick IT settings before adopting Managed Machines, see [Network access](#network-access). If you administer a managed fleet, read [Configuring managed machines](#configuring-managed-machines).
 
 ## Which source wins
 
@@ -59,6 +67,47 @@ A config file can carry an `env` object of plain strings, named fields, or both.
 ### Command-line flags
 
 Only `--auto-update`, `--auto-update-restart`, `--update-interval`, `--drain-timeout`, `--alpha`, and `--stable` name a setting that also has a variable, so those are the only flags that take part in the list above. Every other flag is an argument to its command.
+
+## Network access
+
+Ori makes outbound `HTTPS` connections on TCP port `443` and requires no inbound firewall ports. During interactive `ori login`, the CLI briefly opens a local loopback callback on `127.0.0.1` to receive the browser redirect.
+
+The table below lists the public hosts Ori connects to outside of Managed Machines, along with the settings IT teams can use to redirect or disable optional traffic.
+
+| Purpose | Host | Port / Protocol | Trigger | How to control or disable |
+| - | - | - | - | - |
+| Inference, models, and account API | `openrouter.ai` (or `us.openrouter.ai` / `eu.openrouter.ai` when regional routing is set) | `443` / HTTPS | Required for API calls, model catalog, and key checks (`/api/v1/*`) | Pin a region with `ORI_OPENROUTER_REGION` (`global`, `us`, `eu`) or route through a proxy/gateway with `ORI_OPENROUTER_BASE_URL` |
+| Interactive browser sign-in | `openrouter.ai` and `clerk.openrouter.ai`. For OIDC sign-in with your own issuer, that issuer's host as well | `443` / HTTPS (and local `127.0.0.1` callback) | Running `ori login` | Skip if using `OPENROUTER_API_KEY`; point OIDC at a custom issuer with `ORI_OPENROUTER_OIDC_ISSUER` |
+| Installer, releases, and updates | `openrouter.ai` (`/labs/ori/*`), with GitHub fallback on `raw.githubusercontent.com`, `github.com`, `release-assets.githubusercontent.com`, and `objects.githubusercontent.com` (`OpenRouterLabs/ori-releases`) | `443` / HTTPS | Running the install script, `ori update`, or background update checks | Host releases internally with `ORI_RELEASE_BASE_URL`, or turn off all updates with `ORI_DISABLE_UPDATES=1`, which also makes `ori update` refuse. `ORI_DISABLE_AUTOUPDATER=1` turns off only automatic updates, so a manual `ori update` still reaches these hosts |
+| Usage telemetry | `openrouter.ai` (or `us.openrouter.ai` / `eu.openrouter.ai` when regional routing is set) | `443` / HTTPS | Product events (`/api/v1/ori/telemetry`) and OTLP metrics and logs (`/api/v1/ori/otlp`) | Defaults to `ORI_TELEMETRY_LEVEL=no-content`, which limits what is sent and does not stop these requests. It disables supported harness content options and filters forwarded log records. Forwarded traces, metrics, and metadata can still contain content. See [`ORI_TELEMETRY_LEVEL`](#settings-reference) |
+
+### Quick IT allowlist and local settings
+
+For most corporate networks, allowing outbound `HTTPS (443)` to `openrouter.ai` is enough to run `ori` with an API key (`OPENROUTER_API_KEY`) without configuring Managed Machines. Add `clerk.openrouter.ai` if developers sign in through the browser with `ori login`, `us.openrouter.ai` or `eu.openrouter.ai` if you use regional routing, and the GitHub release hosts if developers install or self-update from the public mirror.
+
+If you distribute binaries internally or want to pin a region and stop update checks in a shared environment, set these in `~/.ori/config.json` or a machine policy file:
+
+```json theme={null}
+{
+  "env": {
+    "ORI_OPENROUTER_REGION": "us",
+    "ORI_DISABLE_UPDATES": "1",
+    "ORI_TELEMETRY_LEVEL": "no-content"
+  }
+}
+```
+
+In a shell profile, export the same names instead:
+
+```bash theme={null}
+export ORI_OPENROUTER_REGION=us
+export ORI_DISABLE_UPDATES=1
+export ORI_TELEMETRY_LEVEL=no-content
+```
+
+> [!NOTE]
+>
+> External coding agents that Ori launches (such as Claude Code, Codex, or Cursor) may make their own outbound requests for their own updaters, plugins, or MCP servers. Review each harness's own network documentation if your firewall blocks general internet egress.
 
 ## Configuring managed machines
 
@@ -264,8 +313,7 @@ These settings work only in macOS managed preferences, the machine policy file a
 | `ORI_FALLBACK_MODELS` | comma-separated model slugs | Models the native harness tries in order when the run's model keeps failing. Defaults to `~google/gemini-flash-latest,~anthropic/claude-sonnet-latest`. An empty value turns fallback off. |
 | `ORI_MAX_TURNS` | count | Tool-turn limit for each native harness run. No limit by default. |
 | `ORI_OUTPUT` | `human`, `json` | Output mode for commands that support both. Ori otherwise picks `human` for a terminal. |
-| `ORI_TELEMETRY` | `0` or `false` to disable | Turns off Ori's usage telemetry. |
-| `ORI_TELEMETRY_LEVEL` | `full`, `no-content`, `off` | What telemetry leaves the machine. `full` sends Ori's and every harness's traces, metrics, and logs to your collector, including prompts, answers, tool calls, and file contents. `no-content` sends the same with every content option turned off. `off` sends nothing but model requests and the config download, and also turns off Ori's usage telemetry. |
+| `ORI_TELEMETRY_LEVEL` | `no-content`, `full` | `no-content` is the default. Ori disables supported harness content options and filters forwarded harness log records. Forwarded traces, metrics, and log resource or scope metadata can still contain content. At `full`, your configured collector can also receive content in harness logs and Ori error text. Harnesses may send telemetry through their own settings. Managed check-ins can include the hostname. |
 
 ### Claude Code and Codex
 

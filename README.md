@@ -2,7 +2,7 @@
 
 Markdown mirror of [OpenRouter's documentation](https://openrouter.ai/docs/quickstart).
 
-Contains **602 pages**, discovered from the [page index](https://openrouter.ai/docs/llms.txt) and [supplementary index](https://openrouter.ai/docs/sitemap.xml).
+Contains **610 pages**, discovered from the [page index](https://openrouter.ai/docs/llms.txt) and [supplementary index](https://openrouter.ai/docs/sitemap.xml).
 
 Links to mirrored pages point to local files; external links and images remain online. Code examples and OpenAPI blocks are preserved.
 
@@ -13,20 +13,26 @@ Generated files are replaced by the next successful sync. Original content belon
 - [Migrating to @openrouter/agent](agent-sdk/agent-migration.md)
 - [Agent SDK API Reference](agent-sdk/call-model/api-reference.md)
 - [Async Tools](agent-sdk/call-model/async-tools.md)
+- [Custom Stop Conditions](agent-sdk/call-model/custom-stop-conditions.md)
 - [Doom-Loop Detection](agent-sdk/call-model/doom-loop-detection.md)
 - [Dynamic Parameters](agent-sdk/call-model/dynamic-parameters.md)
+- [Skill with Options](agent-sdk/call-model/examples/skills-loader-options.md)
 - [Skills Loader](agent-sdk/call-model/examples/skills-loader.md)
 - [Weather Tool](agent-sdk/call-model/examples/weather-tool.md)
 - [Working with Items](agent-sdk/call-model/items.md)
 - [Lifecycle Hooks](agent-sdk/call-model/lifecycle-hooks.md)
+- [MCP Tools Caching](agent-sdk/call-model/mcp-tools-caching.md)
 - [MCP Tools](agent-sdk/call-model/mcp-tools.md)
 - [Message Formats](agent-sdk/call-model/message-formats.md)
 - [Next Turn Params](agent-sdk/call-model/next-turn-params.md)
 - [Call Model (Typescript)](agent-sdk/call-model/overview.md)
 - [Stop Conditions](agent-sdk/call-model/stop-conditions.md)
+- [Streaming with UI Frameworks](agent-sdk/call-model/streaming-ui.md)
 - [Streaming](agent-sdk/call-model/streaming.md)
 - [Text Generation](agent-sdk/call-model/text-generation.md)
 - [Tool Approval & State Persistence](agent-sdk/call-model/tool-approval-state.md)
+- [Tool Context](agent-sdk/call-model/tool-context.md)
+- [Tool Execution](agent-sdk/call-model/tool-execution.md)
 - [Tools](agent-sdk/call-model/tools.md)
 - [DevTools](agent-sdk/dev-tools/devtools.md)
 - [Agent SDK](agent-sdk/overview.md)
@@ -409,11 +415,13 @@ Generated files are replaced by the next successful sync. Original content belon
 - [Cursor](cookbook/coding-agents/cursor-integration.md)
 - [Deploy Coding Agents Across Your Company without handing out API keys](cookbook/coding-agents/deploy-coding-agents.md)
 - [Generate and Edit Images from Claude Code](cookbook/coding-agents/generate-images-in-claude-code.md)
+- [GitHub Copilot](cookbook/coding-agents/github-copilot-byok.md)
 - [Hermes Agent](cookbook/coding-agents/hermes-integration.md)
 - [Junie CLI](cookbook/coding-agents/junie.md)
 - [Using MCP Servers with OpenRouter](cookbook/coding-agents/mcp-servers.md)
 - [OpenClaw 🦞](cookbook/coding-agents/openclaw-integration.md)
 - [OpenCode](cookbook/coding-agents/opencode-integration.md)
+- [Build a Landing Page with Multiple Models via OpenRouter MCP](cookbook/design-and-frontend/multi-model-landing-page.md)
 - [Classify Reddit and YouTube Comments with Jev and ScrapeCreators](cookbook/evaluate-and-optimize/classify-reddit-comments-with-jev.md)
 - [Distillation](cookbook/evaluate-and-optimize/distillation.md)
 - [Extract Invoice Fields with ScaleDown Extract](cookbook/evaluate-and-optimize/extract-invoice-fields-with-scaledown.md)

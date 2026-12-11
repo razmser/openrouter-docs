@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://openrouter.ai/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://openrouter.ai/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -1081,7 +1089,8 @@ components:
             the caller-supplied key. Defaults on after endpoint validation
             accepts the field; otherwise off. Set false to opt out, or true to
             declare support explicitly. HIPAA and unknown workspace posture
-            withhold OpenRouter caching directives and the derived key; this
+            withhold OpenRouter caching directives and the derived key unless
+            OpenRouter has allowed HIPAA prompt caching on the endpoint; this
             does not control upstream retention.
           example: false
           type: boolean

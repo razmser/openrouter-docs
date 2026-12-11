@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://openrouter.ai/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://openrouter.ai/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -883,6 +891,14 @@ Set `stream_format` to `"sse"` to receive audio and timings as they are generate
 * `error`: sent if the request fails mid-stream.
 
 SSE responses have no 10 MiB cap. Only endpoints that list `sse` under `supported_parameters.stream_format` in the [Speech Models API](#via-the-speech-models-api) accept it (and every requested granularity when you request timestamps), and it can't be combined with `output_delivery: "url"`.
+
+Every model returns a raw audio byte stream by default (`stream_format: "audio"` with no `timestamp_granularities`). These models also list `sse`:
+
+* **ElevenLabs:** `elevenlabs/eleven-v4`, `elevenlabs/eleven-v4-turbo`, `elevenlabs/eleven-v3`, `elevenlabs/eleven-v3-conversational`, `elevenlabs/eleven-multilingual-v2`, `elevenlabs/eleven-flash-v2.5`, `elevenlabs/eleven-flash-v2`, `elevenlabs/eleven-turbo-v2.5`, and `elevenlabs/eleven-turbo-v2`.
+* **AssemblyAI:** `assemblyai/assemblyai-tts-1` and `assemblyai/assemblyai-tts-1-1`.
+* **ByteDance Seed:** `bytedance-seed/seed-tts-3-0`.
+
+The Speech Models API is the source of truth as models are added. A `stream_format: "sse"` request to a model without `sse` returns a 404 `No endpoints found that support stream_format sse.`
 
 ```bash title="cURL" lines theme={null}
 curl -N https://openrouter.ai/api/v1/audio/speech \

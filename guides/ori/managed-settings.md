@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://openrouter.ai/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://openrouter.ai/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -42,7 +50,7 @@ A few settings skip some of these sources. [Which source wins](configuration.md#
 
 ## Every setting
 
-These 331 settings come from the settings catalog of ori 0.17.6, the same list the Managed Machines page saves.
+These 332 settings come from the settings catalog of ori 0.17.6, the same list the Managed Machines page saves.
 
 The **Read by** column names the Apps that read each key:
 
@@ -56,6 +64,7 @@ The column names who reads a key, not which harnesses it controls: the section a
 
 | Setting | Key | Type | Default | Read by |
 | - | - | - | - | - |
+| Allow Ori Desktop | `ORI_ALLOW_ORI_DESKTOP` | boolean | `1` | `ori`, `ori-desktop` |
 | Allowed commands | `ORI_ENABLED_COMMANDS` | list | Unset | `ori` |
 | Allowed harnesses | `ORI_ENABLED_HARNESSES` | list | Unset | `ori`, `ori-desktop` |
 
@@ -112,7 +121,6 @@ Ori downloads the settings saved here with a key from this workspace, and a late
 
 | Setting | Key | Type | Default | Read by |
 | - | - | - | - | - |
-| Send ori telemetry | `ORI_TELEMETRY` | boolean | Unset | `ori`, `ori-desktop` |
 | Your collector | `ORI_TELEMETRY_COLLECTOR` | text | Unset | `ori`, `ori-desktop` |
 | Telemetry level | `ORI_TELEMETRY_LEVEL` | enum | `no-content` | `ori`, `ori-desktop` |
 | Add the engineer's email | `ORI_TELEMETRY_USER_EMAIL` | boolean | Unset | `ori` |
@@ -589,3 +597,11 @@ Ori passes these settings to Pi, but may filter out entries it manages. They are
 | transport | `pi.transport` | enum | `auto` | `pi` |
 | warnings | `pi.warnings` | json | Unset | `pi` |
 | websocketConnectTimeoutMs | `pi.websocketConnectTimeoutMs` | json | Unset | `pi` |
+
+### Workspace
+
+Claude Code, Claude Desktop and Codex show these Models first when they have no list of their own, then every other Model they may use.
+
+| Setting | Key | Type | Default | Read by |
+| - | - | - | - | - |
+| Workspace Models menu | `ORI_MODELS_MENU` | list | Unset | After ori 0.17.5 |

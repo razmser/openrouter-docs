@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://openrouter.ai/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://openrouter.ai/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -98,6 +106,7 @@ The response returns a `data` array where each model includes:
         "conditioningScale",
         "enhancePrompt"
       ],
+      "required_input_modalities": ["text"],
       "input_modalities": [
         { "type": "text" },
         {
@@ -148,6 +157,7 @@ The response returns a `data` array where each model includes:
 | `creativity` | Supported `creativity` levels (upscaling models), or `null` |
 | `pricing_skus` | Pricing information per SKU |
 | `allowed_passthrough_parameters` | Provider-specific parameters that can be passed through via the `provider` option |
+| `required_input_modalities` | Baseline input modalities required by the model (e.g., `["text", "image"]` for `tbc/mischief-1`, `["video"]` for `runway/aleph-2`, `["image", "audio"]` for `heygen/avatar-iv` unless a text script + `provider.options.heygen.voice_id` is supplied), or `[]` if none are declared |
 | `input_modalities` | Optional typed Models V2 input descriptors (`text`, `image` with `supported_inputs.role` values sent as `frame_images[].frame_type`, `video`, `audio`) |
 | `output_modalities` | Optional typed Models V2 `video` output descriptor with request-keyed `supported_parameters` (`task`, `resolution`, `aspect_ratio`, `size`, `duration`, `creativity`, `upscale_factor`, `generate_audio`, `seed`) |
 
@@ -980,9 +990,10 @@ If you have ZDR enforcement enabled (either via [account settings](https://openr
 
 **Submit returns `402` while your balance is positive?**
 
-* Each video job holds its estimated cost against your [in-flight spending budget](../../../api_reference/limits.md#in-flight-spending-budget) from submit until the job finishes, so jobs that are still rendering count against it
+* Each video job holds its estimated cost against your account's [in-flight spending budget](../../../api_reference/limits.md#in-flight-spending-budget) from submit until the job finishes, so jobs that are still rendering count against it. The same budget applies across all paid requests on your account (text/chat, image, and video models), whether sent through the API or the OpenRouter web UI (Playground and Chatroom)
+* On accounts subject to the in-flight budget, the budget is a fraction of your current credit balance (up to a ceiling), so a job can be rejected even when your balance is higher than the clip's final cost; exact fractions and exemption thresholds are managed dynamically and are not published
 * If `error.metadata.reason` is `in_flight_budget_exhausted`, wait for the `Retry-After` header and retry, or let running jobs finish first
-* If `error.metadata.reason` is `weight_exceeds_budget`, this one job costs more than your whole budget: add credits, or, on models whose price depends on `duration` and `resolution`, request a shorter or lower-resolution video (upscale models such as FLUX Video Upscale use a fixed estimate, so only adding credits helps)
+* If `error.metadata.reason` is `weight_exceeds_budget`, this single job's up-front hold exceeds your whole in-flight budget: add credits, or, on models whose price depends on `duration` and `resolution` (or video-to-video models that probe the source clip's duration), request a shorter or lower-resolution video. Models that use a fixed or maximum-duration estimate — such as Runway Aleph 2 (which holds for its maximum supported input duration and settles on the actual output length) and fixed-estimate upscale models such as FLUX Video Upscale — reserve that fixed up-front hold regardless of clip length, so only adding credits helps
 * `GET /api/v1/key` (`limit_remaining` and `effective_budget`) rules out a key limit or configured budget, but does not show in-flight capacity: you can see headroom there and still get `in_flight_budget_exhausted` while other jobs render
 
 **Model not found?**

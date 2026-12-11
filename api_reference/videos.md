@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://openrouter.ai/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://openrouter.ai/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -511,6 +519,7 @@ Each model entry includes capability matrices and pricing units:
         "conditioningScale",
         "enhancePrompt"
       ],
+      "required_input_modalities": ["text"],
       "input_modalities": [
         { "type": "text" },
         {
@@ -547,6 +556,7 @@ Use the model's entry in `GET /api/v1/videos/models` to choose parameter values 
 | `aspect_ratio` | `supported_aspect_ratios` | Must be one of the listed values. |
 | `size` | `supported_sizes` | Must be one of the listed `WIDTHxHEIGHT` values. |
 | `frame_images[].frame_type` | `supported_frame_images` | Each frame type must be listed. Omit `frame_images` when the field is `null`. |
+| `prompt`, `frame_images`, `input_references` | `required_input_modalities` | Lists the baseline input modalities required by the model (for example, `["text", "image"]` on image-to-video-only models like `tbc/mischief-1`, `["video"]` on video-to-video models like `runway/aleph-2`, or `["image", "audio"]` on `heygen/avatar-iv`), or `[]` when none are declared. Omitting a required modality returns `400` unless a provider option satisfies it (such as passing a text script with `provider.options.heygen.voice_id` on `heygen/avatar-iv` instead of an audio reference). |
 | `generate_audio` | `generate_audio` | Set to `true` only when the field is `true`. |
 | `seed` | `seed` | Send only when the field is `true`. |
 | `provider.options.<provider>` | `allowed_passthrough_parameters` | Only listed keys are forwarded. See [provider-specific video options](../cookbook/video-generation/provider-specific-video-options.md). |
@@ -621,7 +631,7 @@ These errors are returned before the job is created, so no job ID is issued and 
 | `400` | The model slug doesn't exist. | Check the slug against `GET /api/v1/videos/models`. |
 | `400` | Your account or key enforces [ZDR](#zero-data-retention-zdr-policy). Account-level enforcement can instead return `404` when it filters out every endpoint. | Turn off ZDR enforcement for video requests. |
 | `401` | The API key is missing or invalid. | Send `Authorization: Bearer <OPENROUTER_API_KEY>`. |
-| `402` | Your balance or key limit doesn't cover the estimated cost of the job. Holds for your other running jobs count toward this. | If the response has `Retry-After`, pending jobs are using the budget: wait and retry. Otherwise add credits or raise the key's limit. |
+| `402` | Your balance, key limit, or [in-flight spending budget](limits.md#in-flight-spending-budget) doesn't cover the estimated cost of the job. Holds for your other running requests (across text, image, and video, in both the API and web UI) count toward this. | If the response has `Retry-After`, pending requests are using the budget: wait and retry. Otherwise add credits or raise the key's limit. |
 | `403` | Your workspace is HIPAA-enabled. The Videos API isn't available to HIPAA workspaces. | Use a workspace without HIPAA enabled. Changing the prompt or provider doesn't help. |
 | `403` | A key or guardrail spending limit is reached, counting billed usage and holds for running jobs, even when the account has enough credits. | Raise the limit or wait for running jobs to settle. |
 | `403` | The model requires moderation on the selected provider and your prompt was flagged. The message lists the flagged categories and says no credits were charged. | Rewrite the prompt, or choose a model or provider that doesn't require moderation. |

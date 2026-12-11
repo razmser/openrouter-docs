@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://openrouter.ai/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://openrouter.ai/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -165,17 +173,29 @@ paths:
             application/json:
               example:
                 deleted: true
+                propagation_seconds: 300
               schema:
                 example:
                   deleted: true
+                  propagation_seconds: 300
                 properties:
                   deleted:
                     const: true
                     description: Confirmation that the API key was deleted
                     example: true
                     type: boolean
+                  propagation_seconds:
+                    description: >-
+                      Requests using the deleted key may still succeed for up to
+                      this many seconds while the change propagates during
+                      normal operation.
+                    enum:
+                      - 300
+                    example: 300
+                    type: number
                 required:
                   - deleted
+                  - propagation_seconds
                 type: object
           description: API key deleted successfully
         '401':

@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://openrouter.ai/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://openrouter.ai/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -43,7 +51,7 @@ mkdir -p ~/.claude/skills/code-review
 ## Basic Skills Tool
 
 ```typescript expandable lines theme={null}
-import { OpenRouter, tool } from '@openrouter/agent';
+import { OpenRouter, callModel, tool } from '@openrouter/agent';
 import { readFileSync, existsSync, readdirSync } from 'fs';
 import path from 'path';
 import { z } from 'zod';
@@ -742,6 +750,8 @@ When processing PDFs, you have access to:
 Load multiple skills in a single call:
 
 ```typescript expandable lines theme={null}
+const SKILL_NAME_PATTERN = /^(?!\.{1,2}$)[^/\\]+$/;
+
 const multiSkillLoader = tool({
   name: 'load_skills',
   description: 'Load multiple skills at once for complex tasks',
@@ -762,9 +772,16 @@ const multiSkillLoader = tool({
 
   nextTurnParams: {
     input: (params, context) => {
-      let newInput = Array.isArray(context.input) ? context.input : [context.input];
+      // A plain string input must become a message item before appending
+      let newInput =
+        typeof context.input === 'string'
+          ? [{ role: 'user' as const, content: context.input }]
+          : (context.input ?? []);
 
-      for (const skillName of params.skills) {
+      // The skill names come from the model, so accept plain directory names only
+      const requestedSkills = params.skills.filter((name) => SKILL_NAME_PATTERN.test(name));
+
+      for (const skillName of requestedSkills) {
         const skillMarker = `[Skill: ${skillName}]`;
 
         // Skip if already loaded
@@ -801,6 +818,11 @@ ${skillContent}`,
     const failed: Array<{ name: string; reason: string }> = [];
 
     for (const skill of skills) {
+      // Same check as the hook, so a name it skips is never reported as loaded
+      if (!SKILL_NAME_PATTERN.test(skill)) {
+        failed.push({ name: skill, reason: 'Invalid skill name' });
+        continue;
+      }
       const skillPath = path.join(SKILLS_DIR, skill, 'SKILL.md');
       if (existsSync(skillPath)) {
         loaded.push(skill);
@@ -814,7 +836,7 @@ ${skillContent}`,
 });
 
 // Usage
-const result = openrouter.callModel({
+const result = callModel(openrouter, {
   model: 'anthropic/claude-sonnet-4.5',
   input: 'I need to analyze a PDF report and create visualizations',
   tools: [multiSkillLoader],
@@ -916,283 +938,7 @@ for i := 0; i < 5; i++ {
 
 ## Extended: Skill with Options
 
-Skills that accept configuration:
-
-```typescript expandable lines theme={null}
-const configurableSkillLoader = tool({
-  name: 'configure_skill',
-  description: 'Load a skill with custom configuration options',
-
-  inputSchema: z.object({
-    skillName: z.string(),
-    options: z
-      .object({
-        verbosity: z.enum(['minimal', 'normal', 'detailed']).default('normal'),
-        strictMode: z.boolean().default(false),
-        outputFormat: z.enum(['json', 'markdown', 'plain']).default('markdown'),
-      })
-      .optional(),
-  }),
-
-  outputSchema: z.object({
-    status: z.enum(['loaded', 'already_loaded', 'not_found']),
-    message: z.string(),
-    configuration: z.record(z.unknown()).optional(),
-  }),
-
-  nextTurnParams: {
-    input: (params, context) => {
-      const skillMarker = `[Skill: ${params.skillName}]`;
-      if (JSON.stringify(context.input).includes(skillMarker)) {
-        return context.input;
-      }
-
-      const skillPath = path.join(SKILLS_DIR, params.skillName, 'SKILL.md');
-      if (!existsSync(skillPath)) {
-        return context.input;
-      }
-
-      const skillContent = readFileSync(skillPath, 'utf-8');
-      const options = params.options || {};
-
-      // Build configuration header
-      const configHeader = `
-## Skill Configuration
-- Verbosity: ${options.verbosity || 'normal'}
-- Strict Mode: ${options.strictMode || false}
-- Output Format: ${options.outputFormat || 'markdown'}
-`;
-
-      // A plain string input must become a message item before appending
-      const currentInput =
-        typeof context.input === 'string'
-          ? [{ role: 'user' as const, content: context.input }]
-          : (context.input ?? []);
-
-      return [
-        ...currentInput,
-        {
-          role: 'user' as const,
-          content: `${skillMarker}
-${configHeader}
-
-${skillContent}`,
-        },
-      ];
-    },
-
-    // Adjust model behavior based on skill
-    temperature: (params, context) => {
-      // Lower temperature for strict mode
-      if (params.options?.strictMode) {
-        return 0.3;
-      }
-      return context.temperature;
-    },
-  },
-
-  execute: async ({ skillName, options }) => {
-    const skillPath = path.join(SKILLS_DIR, skillName, 'SKILL.md');
-
-    if (!existsSync(skillPath)) {
-      return {
-        status: 'not_found' as const,
-        message: `Skill "${skillName}" not found`,
-      };
-    }
-
-    return {
-      status: 'loaded' as const,
-      message: `Skill "${skillName}" loaded with configuration`,
-      configuration: options || {},
-    };
-  },
-});
-```
-
-```python title="Python" lines theme={null}
-class SkillOptions(BaseModel):
-    verbosity: Literal["minimal", "normal", "detailed"] = "normal"
-    strict_mode: bool = False
-    output_format: Literal["json", "markdown", "plain"] = "markdown"
-
-
-class ConfigureSkillInput(BaseModel):
-    skill_name: str
-    options: SkillOptions | None = None
-
-
-class ConfigureSkillOutput(BaseModel):
-    status: Literal["loaded", "already_loaded", "not_found"]
-    message: str
-    configuration: dict[str, Any] | None = None
-
-
-# The skill name comes from the model, so accept a plain directory name only
-def is_skill_name(name: str) -> bool:
-    return name not in ("", ".", "..") and os.path.basename(name) == name
-
-
-def next_input(params, context):
-    # next_turn_params functions receive the raw tool-call arguments (a dict)
-    params = ConfigureSkillInput.model_validate(params)
-    skill_marker = f"[Skill: {params.skill_name}]"
-    current = context.get("input")
-    if skill_marker in json.dumps(current, default=str):
-        return current
-
-    skill_path = os.path.join(SKILLS_DIR, params.skill_name, "SKILL.md")
-    if not is_skill_name(params.skill_name) or not os.path.exists(skill_path):
-        return current
-
-    with open(skill_path, encoding="utf-8") as f:
-        skill_content = f.read()
-    options = params.options or SkillOptions()
-
-    # Build configuration header
-    config_header = f"""
-## Skill Configuration
-- Verbosity: {options.verbosity}
-- Strict Mode: {options.strict_mode}
-- Output Format: {options.output_format}
-"""
-
-    # A plain string input must become a message item before appending
-    if isinstance(current, str):
-        current = [{"role": "user", "content": current}]
-
-    return [
-        *(current or []),
-        {"role": "user", "content": f"{skill_marker}\n{config_header}\n\n{skill_content}"},
-    ]
-
-
-# Adjust model behavior based on skill
-def next_temperature(params, context):
-    params = ConfigureSkillInput.model_validate(params)
-    # Lower temperature for strict mode
-    if params.options and params.options.strict_mode:
-        return 0.3
-    return context.get("temperature")
-
-
-def execute_configure(params, ctx):
-    skill_path = os.path.join(SKILLS_DIR, params.skill_name, "SKILL.md")
-    if not is_skill_name(params.skill_name) or not os.path.exists(skill_path):
-        return ConfigureSkillOutput(status="not_found", message=f'Skill "{params.skill_name}" not found')
-    return ConfigureSkillOutput(
-        status="loaded",
-        message=f'Skill "{params.skill_name}" loaded with configuration',
-        configuration=params.options.model_dump() if params.options else {},
-    )
-
-
-configurable_skill_loader = tool(
-    name="configure_skill",
-    description="Load a skill with custom configuration options",
-    input_schema=ConfigureSkillInput,
-    output_schema=ConfigureSkillOutput,
-    next_turn_params={"input": next_input, "temperature": next_temperature},
-    execute=execute_configure,
-)
-
-```
-
-```go title="Go" lines theme={null}
-type skillOptions struct {
-	Verbosity    string `json:"verbosity,omitempty"`
-	StrictMode   bool   `json:"strictMode,omitempty"`
-	OutputFormat string `json:"outputFormat,omitempty"`
-}
-
-type configureSkillArgs struct {
-	SkillName string        `json:"skillName"`
-	Options   *skillOptions `json:"options,omitempty"`
-}
-
-var configurableSkillLoader = map[string]any{
-	"type": "function",
-	"function": map[string]any{
-		"name":        "configure_skill",
-		"description": "Load a skill with custom configuration options",
-		"parameters": map[string]any{
-			"type": "object",
-			"properties": map[string]any{
-				"skillName": map[string]any{"type": "string"},
-				"options": map[string]any{
-					"type": "object",
-					"properties": map[string]any{
-						"verbosity":    map[string]any{"type": "string", "enum": []string{"minimal", "normal", "detailed"}, "default": "normal"},
-						"strictMode":   map[string]any{"type": "boolean", "default": false},
-						"outputFormat": map[string]any{"type": "string", "enum": []string{"json", "markdown", "plain"}, "default": "markdown"},
-					},
-				},
-			},
-			"required": []string{"skillName"},
-		},
-	},
-}
-
-// Tool result: status, message, and optional configuration
-func executeConfigureSkill(args configureSkillArgs) map[string]any {
-	// The skill name comes from the model, so only accept skills that exist under skillsDir
-	if !slices.Contains(listAvailableSkills(), args.SkillName) {
-		return map[string]any{"status": "not_found", "message": fmt.Sprintf("Skill %q not found", args.SkillName)}
-	}
-	var configuration any = map[string]any{}
-	if args.Options != nil {
-		configuration = args.Options
-	}
-	return map[string]any{
-		"status":        "loaded",
-		"message":       fmt.Sprintf("Skill %q loaded with configuration", args.SkillName),
-		"configuration": configuration,
-	}
-}
-
-// Next-turn input: append the skill's instructions once, with a config header
-func nextTurnInput(args configureSkillArgs, messages []message) []message {
-	skillMarker := fmt.Sprintf("[Skill: %s]", args.SkillName)
-	if b, _ := json.Marshal(messages); strings.Contains(string(b), skillMarker) {
-		return messages
-	}
-	if !slices.Contains(listAvailableSkills(), args.SkillName) {
-		return messages
-	}
-	skillContent, err := os.ReadFile(filepath.Join(skillsDir, args.SkillName, "SKILL.md"))
-	if err != nil {
-		return messages
-	}
-	opts := skillOptions{}
-	if args.Options != nil {
-		opts = *args.Options
-	}
-	if opts.Verbosity == "" {
-		opts.Verbosity = "normal"
-	}
-	if opts.OutputFormat == "" {
-		opts.OutputFormat = "markdown"
-	}
-
-	// Build configuration header
-	configHeader := fmt.Sprintf("\n## Skill Configuration\n- Verbosity: %s\n- Strict Mode: %t\n- Output Format: %s\n",
-		opts.Verbosity, opts.StrictMode, opts.OutputFormat)
-
-	return append(messages, message{
-		Role:    "user",
-		Content: skillMarker + "\n" + configHeader + "\n\n" + string(skillContent),
-	})
-}
-
-// Adjust model behavior based on skill: lower temperature for strict mode
-func nextTurnTemperature(args configureSkillArgs, current *float64) *float64 {
-	if args.Options != nil && args.Options.StrictMode {
-		t := 0.3
-		return &t
-	}
-	return current
-}
-```
+For a skill tool that accepts configuration such as verbosity and strict mode, see [Skill with Options](skills-loader-options.md).
 
 ## Skill Discovery Tool
 
@@ -1254,7 +1000,7 @@ const skillDiscoveryTool = tool({
 Putting it all together:
 
 ```typescript expandable lines theme={null}
-import { OpenRouter, tool, stepCountIs } from '@openrouter/agent';
+import { OpenRouter, callModel, tool, stepCountIs } from '@openrouter/agent';
 import { readFileSync, existsSync, readdirSync } from 'fs';
 import path from 'path';
 import { z } from 'zod';
@@ -1268,7 +1014,7 @@ const SKILLS_DIR = path.join(process.env.HOME || '~', '.claude', 'skills');
 // ... (include skillsTool, multiSkillLoader, skillDiscoveryTool from above)
 
 // Use all skill tools together
-const result = openrouter.callModel({
+const result = callModel(openrouter, {
   model: 'anthropic/claude-sonnet-4.5',
   input: `I have a complex task:
 1. First, show me what skills are available
