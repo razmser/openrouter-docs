@@ -40,7 +40,7 @@ When two sources set the same key, Ori uses the first one in this list:
 
 For a harness's own settings, this order picks the value Ori passes to the harness. The harness's own rules then decide whether a person can still change it. For example, Pi lets a project's `.pi/settings.json` override `pi.defaultThinkingLevel`. Some harness settings reach the harness only as launch arguments: `codex.sandbox_mode` applies to `ori codex`, not to the Codex app or to plain `codex` after `ori harness setup codex`.
 
-The model lists, such as `ORI_CODEX_MODELS`, can only narrow what the OpenRouter key can already use. Ori skips a listed model the key can't use, whichever source the list comes from.
+The model lists (`ORI_MODELS`, `ORI_CLAUDE_MODELS`, `ORI_CODEX_MODELS`) pick from the models the OpenRouter key can use. A per-app list narrows `ORI_MODELS` for that app, and Ori skips any listed model the key can't use. Keeping a per-app list or workspace Guardrails preserves server-side filtering for that app on OpenRouter.
 
 The sign-in restrictions are an exception: the required organization, workspace and region, and the key limit and its reset. When MDM and the machine file set different values for one of them, Ori doesn't pick one. It treats the difference as a policy conflict and refuses the commands that need an OpenRouter key until the two agree. If you set the key limit reset on the machine, set the key limit there too: a reset with no limit makes the policy unusable, and every sign-in under it is refused.
 
@@ -50,7 +50,7 @@ A few settings skip some of these sources. [Which source wins](configuration.md#
 
 ## Every setting
 
-These 332 settings come from the settings catalog of ori 0.17.6, the same list the Managed Machines page saves.
+These 332 settings are the same list the Managed Machines page saves. Newer keys such as `ORI_MODELS` take effect once machines run an ori version that reads them.
 
 The **Read by** column names the Apps that read each key:
 
@@ -99,7 +99,8 @@ Ori downloads the settings saved here with a key from this workspace, and a late
 | Fallback models | `ORI_FALLBACK_MODELS` | list | `~google/gemini-flash-latest,~anthropic/claude-sonnet-latest` | `ori` |
 | Kept run logs | `ORI_LOG_MAX_RUNS` | integer | Unset | `ori` |
 | Turn limit | `ORI_MAX_TURNS` | integer | Unset | `ori` |
-| Default model | `ORI_MODEL` | text | Unset | `ori` |
+| Default model | `ORI_MODEL` | text | Unset | `ori`, `ori-desktop` |
+| Model list | `ORI_MODELS` | list | Unset | `ori`, `claude`, `codex`, `opencode`, `ori-desktop`, `pi` |
 
 ### Updates
 
@@ -598,10 +599,10 @@ Ori passes these settings to Pi, but may filter out entries it manages. They are
 | warnings | `pi.warnings` | json | Unset | `pi` |
 | websocketConnectTimeoutMs | `pi.websocketConnectTimeoutMs` | json | Unset | `pi` |
 
-### Workspace
+## Managed Machines only
 
-Claude Code, Claude Desktop and Codex show these Models first when they have no list of their own, then every other Model they may use.
+These settings apply only in your workspace's Managed Machines policy on OpenRouter. OpenRouter reads them on the server; Ori never downloads them, and setting them in MDM or the machine file has no effect.
 
 | Setting | Key | Type | Default | Read by |
 | - | - | - | - | - |
-| Workspace Models menu | `ORI_MODELS_MENU` | list | Unset | After ori 0.17.5 |
+| Workspace Models menu | `ORI_MODELS_MENU` | list | Unset | OpenRouter (Managed Machines only) |

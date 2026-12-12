@@ -1022,6 +1022,7 @@ components:
         - Io Net
         - Inferact vLLM
         - Inflection
+        - Juice
         - KT
         - LangChain
         - Liquid
@@ -1061,6 +1062,7 @@ components:
         - Phala
         - Recraft
         - Recursive
+        - Reflection
         - Reka
         - Relace
         - Respan
@@ -1322,6 +1324,9 @@ components:
           additionalProperties: {}
           type: object
         ionstream:
+          additionalProperties: {}
+          type: object
+        juice:
           additionalProperties: {}
           type: object
         klusterai:

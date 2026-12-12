@@ -187,26 +187,6 @@ EOF
 )
 ```
 
-```bash title="cURL" lines theme={null}
-REQUEST_BODY=$(cat <<'EOF'
-{
-  "model": "~anthropic/claude-opus-latest",
-  "instructions": "You are a senior orchestrator. Break complex tasks into focused subtasks. Delegate routine work (summarization, extraction, reformatting, drafting) to the subagent. Include all context the worker needs in task_description — it cannot see this conversation. Keep planning and integration for yourself.",
-  "input": "Analyze this API changelog. Summarize each section, list all breaking changes, and draft a migration guide.",
-  "tools": [
-    {
-      "type": "openrouter:subagent",
-      "parameters": {
-        "model": "~anthropic/claude-haiku-latest"
-      }
-    }
-  ],
-  "tool_choice": "auto"
-}
-EOF
-)
-```
-
 Wire the request body into your app's existing request path. Here's the shape of the call and response parsing:
 
 ```typescript title="TypeScript SDK" lines theme={null}
@@ -544,26 +524,6 @@ REQUEST_BODY='{
 }'
 ```
 
-```bash title="cURL" lines theme={null}
-REQUEST_BODY='{
-  "model": "~anthropic/claude-opus-latest",
-  "input": "Our Q2 report names three competitors: Notion, Coda, and Airtable. Research each one and draft a competitive analysis.",
-  "tools": [
-    {
-      "type": "openrouter:subagent",
-      "parameters": {
-        "model": "~anthropic/claude-haiku-latest",
-        "instructions": "You are a research assistant. Use web search to find current data. Return structured findings with sources.",
-        "tools": [
-          {"type": "openrouter:web_search"},
-          {"type": "openrouter:web_fetch"}
-        ]
-      }
-    }
-  ]
-}'
-```
-
 The worker's tool use happens inside the subagent call. Only its final text is returned to the orchestrator. The orchestrator never sees the worker's intermediate tool calls or search results, just the finished outcome.
 
 Two constraints on nested tools:
@@ -619,36 +579,6 @@ tools := []map[string]any{
 		},
 	},
 }
-```
-
-```bash title="cURL" lines theme={null}
-TOOLS='[
-  {
-    "type": "openrouter:subagent",
-    "parameters": {
-      "model": "~anthropic/claude-haiku-latest",
-      "instructions": "Complete the task exactly as described. Be concise and structured.",
-      "max_completion_tokens": 1024,
-      "temperature": 0.2,
-      "reasoning": {"effort": "low"}
-    }
-  }
-]'
-```
-
-```bash title="cURL" lines theme={null}
-TOOLS='[
-  {
-    "type": "openrouter:subagent",
-    "parameters": {
-      "model": "~anthropic/claude-haiku-latest",
-      "instructions": "Complete the task exactly as described. Be concise and structured.",
-      "max_completion_tokens": 1024,
-      "temperature": 0.2,
-      "reasoning": {"effort": "low"}
-    }
-  }
-]'
 ```
 
 ```bash title="cURL" lines theme={null}

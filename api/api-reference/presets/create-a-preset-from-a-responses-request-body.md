@@ -6285,6 +6285,7 @@ components:
         - Io Net
         - Inferact vLLM
         - Inflection
+        - Juice
         - KT
         - LangChain
         - Liquid
@@ -6324,6 +6325,7 @@ components:
         - Phala
         - Recraft
         - Recursive
+        - Reflection
         - Reka
         - Relace
         - Respan
@@ -6585,6 +6587,9 @@ components:
           additionalProperties: {}
           type: object
         ionstream:
+          additionalProperties: {}
+          type: object
+        juice:
           additionalProperties: {}
           type: object
         klusterai:
@@ -8086,13 +8091,16 @@ components:
         - text
       type: object
     InputAudio:
-      description: Audio input content item
+      description: Audio input content item. Send either `input_audio` or `audio_url`.
       example:
         input_audio:
           data: SGVsbG8gV29ybGQ=
           format: mp3
         type: input_audio
       properties:
+        audio_url:
+          description: Base64 audio as a `data:audio/wav` or `data:audio/mpeg` data URL
+          type: string
         input_audio:
           properties:
             data:
@@ -8112,7 +8120,6 @@ components:
           type: string
       required:
         - type
-        - input_audio
       type: object
     InputVideo:
       description: Video input content item

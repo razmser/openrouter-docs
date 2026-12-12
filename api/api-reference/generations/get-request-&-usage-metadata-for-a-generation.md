@@ -641,9 +641,42 @@ components:
               type:
                 - string
                 - 'null'
+            upstream_inference_completions_cost:
+              description: >-
+                Billed cost of the completion tokens in USD, after any discount,
+                or null if not recorded. Not a breakdown of
+                upstream_inference_cost
+              example: 0.0009
+              format: double
+              type:
+                - number
+                - 'null'
             upstream_inference_cost:
-              description: Cost charged by the upstream provider
+              description: >-
+                Cost the upstream provider charged on your own provider key
+                (BYOK only; null or 0 otherwise). Not the sum of the
+                upstream_inference_*_cost lines
               example: 0.0012
+              format: double
+              type:
+                - number
+                - 'null'
+            upstream_inference_prompt_cost:
+              description: >-
+                Billed cost of the prompt tokens in USD, after any discount, or
+                null if not recorded. Not a breakdown of upstream_inference_cost
+              example: 0.0001
+              format: double
+              type:
+                - number
+                - 'null'
+            upstream_inference_request_cost:
+              description: >-
+                Flat per-request fee the endpoint charged for this generation in
+                USD, or null if the endpoint has no per-request fee or the fee
+                was not recorded (generations stored before this field existed).
+                Never discounted. Not a breakdown of upstream_inference_cost
+              example: 0.0005
               format: double
               type:
                 - number
@@ -988,7 +1021,6 @@ components:
             - Nineteen
             - OctoAI
             - Recursal
-            - Reflection
             - Replicate
             - SambaNova 2
             - SF Compute
@@ -1056,6 +1088,7 @@ components:
             - Io Net
             - Inferact vLLM
             - Inflection
+            - Juice
             - KT
             - LangChain
             - Liquid
@@ -1095,6 +1128,7 @@ components:
             - Phala
             - Recraft
             - Recursive
+            - Reflection
             - Reka
             - Relace
             - Respan

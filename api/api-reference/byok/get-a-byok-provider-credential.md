@@ -694,6 +694,7 @@ components:
         - inflection
         - io-net
         - ionstream
+        - juice
         - krea
         - kt
         - langchain
@@ -734,6 +735,7 @@ components:
         - quiver
         - recraft
         - recursive
+        - reflection
         - reka
         - relace
         - respan

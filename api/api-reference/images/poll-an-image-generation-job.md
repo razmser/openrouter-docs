@@ -594,6 +594,7 @@ components:
         upstream_inference_completions_cost: 0.0004
         upstream_inference_cost: null
         upstream_inference_prompt_cost: 0.0008
+        upstream_inference_request_cost: 0.0005
       properties:
         server_tool_cost:
           description: >-
@@ -614,6 +615,12 @@ components:
             - number
             - 'null'
         upstream_inference_prompt_cost:
+          format: double
+          type: number
+        upstream_inference_request_cost:
+          description: >-
+            Flat per-request fee charged by the endpoint for this request, in
+            USD. Absent when the endpoint has no per-request fee.
           format: double
           type: number
       required:

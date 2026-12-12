@@ -678,7 +678,7 @@ Some field names appear at both the top level of the trace and inside each `obse
 > | S3 / S3-Compatible | | | | |
 > | Sentry | — | — | | |
 > | Snowflake | — | — | | |
-> | Vantage (beta) | | | | |
+> | Vantage (beta) | — | — | — | — |
 > | W\&B Weave | — | — | | |
 > | Webhook | | | | |
 
