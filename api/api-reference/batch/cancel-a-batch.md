@@ -2627,8 +2627,11 @@ components:
             discriminator:
               mapping:
                 apply_patch_call: '#/components/schemas/OutputItemApplyPatchCall'
+                clock_call: '#/components/schemas/ClockCallItem'
+                clock_call_output: '#/components/schemas/ClockCallOutputItem'
                 code_interpreter_call: '#/components/schemas/OutputItemCodeInterpreterCall'
                 compaction: '#/components/schemas/OutputItemCompaction'
+                current_time_reminder: '#/components/schemas/CurrentTimeReminderItem'
                 custom_tool_call: '#/components/schemas/OutputItemCustomToolCall'
                 file_search_call: '#/components/schemas/OutputItemFileSearchCall'
                 function_call: '#/components/schemas/OutputItemFunctionCall'
@@ -2638,6 +2641,7 @@ components:
                 mcp_list_tools: '#/components/schemas/OutputItemMcpListTools'
                 message: '#/components/schemas/OutputMessage'
                 reasoning: '#/components/schemas/OutputItemReasoning'
+                reasoning_deadline: '#/components/schemas/ReasoningDeadlineItem'
                 tool_search_call: '#/components/schemas/OutputItemToolSearchCall'
                 web_search_call: '#/components/schemas/OutputItemWebSearchCall'
               propertyName: type
@@ -2652,6 +2656,10 @@ components:
               - $ref: '#/components/schemas/OutputItemApplyPatchCall'
               - $ref: '#/components/schemas/OutputItemCodeInterpreterCall'
               - $ref: '#/components/schemas/OutputItemCompaction'
+              - $ref: '#/components/schemas/ReasoningDeadlineItem'
+              - $ref: '#/components/schemas/CurrentTimeReminderItem'
+              - $ref: '#/components/schemas/ClockCallItem'
+              - $ref: '#/components/schemas/ClockCallOutputItem'
               - $ref: '#/components/schemas/OutputItemMcpListTools'
               - $ref: '#/components/schemas/OutputItemMcpCall'
               - $ref: '#/components/schemas/OutputItemMcpApprovalRequest'
@@ -2773,6 +2781,7 @@ components:
               - $ref: '#/components/schemas/ApplyPatchServerTool'
               - $ref: '#/components/schemas/CustomTool'
               - $ref: '#/components/schemas/NamespaceTool'
+              - $ref: '#/components/schemas/ClockTool'
           type: array
         top_logprobs:
           type: integer
@@ -2891,9 +2900,12 @@ components:
       discriminator:
         mapping:
           apply_patch_call: '#/components/schemas/OutputApplyPatchCallItem'
+          clock_call: '#/components/schemas/ClockCallItem'
+          clock_call_output: '#/components/schemas/ClockCallOutputItem'
           code_interpreter_call: '#/components/schemas/OutputCodeInterpreterCallItem'
           compaction: '#/components/schemas/OutputCompactionItem'
           computer_call: '#/components/schemas/OutputComputerCallItem'
+          current_time_reminder: '#/components/schemas/CurrentTimeReminderItem'
           custom_tool_call: '#/components/schemas/OutputCustomToolCallItem'
           file_search_call: '#/components/schemas/OutputFileSearchCallItem'
           function_call: '#/components/schemas/OutputFunctionCallItem'
@@ -2922,6 +2934,7 @@ components:
           openrouter:web_fetch: '#/components/schemas/OutputWebFetchServerToolItem'
           openrouter:web_search: '#/components/schemas/OutputWebSearchServerToolItem'
           reasoning: '#/components/schemas/OutputReasoningItem'
+          reasoning_deadline: '#/components/schemas/ReasoningDeadlineItem'
           shell_call: '#/components/schemas/OutputShellCallItem'
           shell_call_output: '#/components/schemas/OutputShellCallOutputItem'
           tool_search_call: '#/components/schemas/OutputToolSearchCallItem'
@@ -2955,6 +2968,10 @@ components:
         - $ref: '#/components/schemas/OutputApplyPatchServerToolItem'
         - $ref: '#/components/schemas/OutputApplyPatchCallItem'
         - $ref: '#/components/schemas/OutputCompactionItem'
+        - $ref: '#/components/schemas/ReasoningDeadlineItem'
+        - $ref: '#/components/schemas/CurrentTimeReminderItem'
+        - $ref: '#/components/schemas/ClockCallItem'
+        - $ref: '#/components/schemas/ClockCallOutputItem'
         - $ref: '#/components/schemas/OutputShellCallItem'
         - $ref: '#/components/schemas/OutputShellCallOutputItem'
         - $ref: '#/components/schemas/OutputShellServerToolItem'
@@ -4124,6 +4141,7 @@ components:
         reason:
           enum:
             - max_output_tokens
+            - reasoning_deadline_exceeded
             - content_filter
           type: string
       type:
@@ -4259,6 +4277,62 @@ components:
         - operation
         - status
       type: object
+    ClockCallItem:
+      additionalProperties: false
+      description: A call to the provider-hosted clock.
+      example:
+        call_id: call_123
+        id: cc_123
+        type: clock_call
+      properties:
+        call_id:
+          maxLength: 256
+          minLength: 1
+          type: string
+        id:
+          maxLength: 256
+          minLength: 1
+          type: string
+        type:
+          enum:
+            - clock_call
+          type: string
+      required:
+        - type
+        - id
+        - call_id
+      type: object
+    ClockCallOutputItem:
+      additionalProperties: false
+      description: The timestamp returned by the provider-hosted clock.
+      example:
+        call_id: call_123
+        id: cco_123
+        output: '2026-12-13T12:00:00Z'
+        type: clock_call_output
+      properties:
+        call_id:
+          maxLength: 256
+          minLength: 1
+          type: string
+        id:
+          maxLength: 256
+          minLength: 1
+          type: string
+        output:
+          description: Replay the original ISO 8601 timestamp with all fractional digits.
+          example: '2026-12-13T19:44:08.574992824Z'
+          type: string
+        type:
+          enum:
+            - clock_call_output
+          type: string
+      required:
+        - type
+        - id
+        - call_id
+        - output
+      type: object
     OutputItemCodeInterpreterCall:
       additionalProperties: {}
       example:
@@ -4331,6 +4405,31 @@ components:
         - type
         - id
         - encrypted_content
+      type: object
+    CurrentTimeReminderItem:
+      additionalProperties: false
+      description: A timestamp supplied to the model while reasoning.
+      example:
+        current_time: '2026-12-13T12:00:00Z'
+        id: ctr_123
+        type: current_time_reminder
+      properties:
+        current_time:
+          description: Replay the original ISO 8601 timestamp with all fractional digits.
+          example: '2026-12-13T19:44:08.574992824Z'
+          type: string
+        id:
+          maxLength: 256
+          minLength: 1
+          type: string
+        type:
+          enum:
+            - current_time_reminder
+          type: string
+      required:
+        - type
+        - id
+        - current_time
       type: object
     OutputItemCustomToolCall:
       example:
@@ -4721,6 +4820,39 @@ components:
         - id
         - summary
       type: object
+    ReasoningDeadlineItem:
+      additionalProperties: false
+      description: The absolute deadline assigned to this turn.
+      example:
+        deadline: '2026-12-13T12:00:00Z'
+        id: rd_123
+        reason: activated
+        type: reasoning_deadline
+      properties:
+        deadline:
+          description: Replay the original ISO 8601 timestamp with all fractional digits.
+          example: '2026-12-13T19:44:08.574992824Z'
+          type: string
+        id:
+          maxLength: 256
+          minLength: 1
+          type: string
+        reason:
+          enum:
+            - activated
+            - turn_start
+            - updated
+          type: string
+        type:
+          enum:
+            - reasoning_deadline
+          type: string
+      required:
+        - type
+        - id
+        - deadline
+        - reason
+      type: object
     OutputItemToolSearchCall:
       description: >-
         A native client-executed tool_search_call item returned by OpenAI
@@ -4885,6 +5017,8 @@ components:
           $ref: '#/components/schemas/ReasoningContext'
         effort:
           $ref: '#/components/schemas/ReasoningEffort'
+        experimental:
+          $ref: '#/components/schemas/ExperimentalReasoning'
         mode:
           $ref: '#/components/schemas/ReasoningMode'
         summary:
@@ -5618,6 +5752,19 @@ components:
         - name
         - description
         - tools
+      type: object
+    ClockTool:
+      additionalProperties: false
+      description: Hosted clock required for persistent reasoning on GPT-6.3 Astra.
+      example:
+        type: clock
+      properties:
+        type:
+          enum:
+            - clock
+          type: string
+      required:
+        - type
       type: object
     Truncation:
       enum:
@@ -8409,6 +8556,22 @@ components:
       type:
         - string
         - 'null'
+    ExperimentalReasoning:
+      additionalProperties: false
+      description: >-
+        Responses-only persistent reasoning. Replay all output items in order,
+        including encrypted reasoning.
+      example:
+        persistent:
+          deadline: 24h
+      properties:
+        persistent:
+          $ref: '#/components/schemas/PersistentReasoning'
+      required:
+        - persistent
+      type:
+        - object
+        - 'null'
     ReasoningMode:
       description: >-
         Selects the reasoning mode. `standard` is the default; `pro` engages
@@ -9692,6 +9855,21 @@ components:
         filename: research_paper.pdf
         index: 0
         type: file_citation
+    PersistentReasoning:
+      additionalProperties: false
+      description: >-
+        Let GPT-6.3 Astra manage its time until the deadline. Requires the
+        hosted clock instead of reasoning effort.
+      example:
+        deadline: 24h
+      properties:
+        deadline:
+          enum:
+            - 24h
+          type: string
+      required:
+        - deadline
+      type: object
     FormatTextConfig:
       description: Plain text response format
       example:
@@ -9810,8 +9988,11 @@ components:
         discriminator:
           mapping:
             apply_patch_call: '#/components/schemas/OutputItemApplyPatchCall'
+            clock_call: '#/components/schemas/ClockCallItem'
+            clock_call_output: '#/components/schemas/ClockCallOutputItem'
             code_interpreter_call: '#/components/schemas/OutputItemCodeInterpreterCall'
             compaction: '#/components/schemas/OutputItemCompaction'
+            current_time_reminder: '#/components/schemas/CurrentTimeReminderItem'
             custom_tool_call: '#/components/schemas/OutputItemCustomToolCall'
             file_search_call: '#/components/schemas/OutputItemFileSearchCall'
             function_call: '#/components/schemas/OutputItemFunctionCall'
@@ -9821,6 +10002,7 @@ components:
             mcp_list_tools: '#/components/schemas/OutputItemMcpListTools'
             message: '#/components/schemas/OutputMessage'
             reasoning: '#/components/schemas/OutputItemReasoning'
+            reasoning_deadline: '#/components/schemas/ReasoningDeadlineItem'
             tool_search_call: '#/components/schemas/OutputItemToolSearchCall'
             web_search_call: '#/components/schemas/OutputItemWebSearchCall'
           propertyName: type
@@ -9835,6 +10017,10 @@ components:
           - $ref: '#/components/schemas/OutputItemApplyPatchCall'
           - $ref: '#/components/schemas/OutputItemCodeInterpreterCall'
           - $ref: '#/components/schemas/OutputItemCompaction'
+          - $ref: '#/components/schemas/ReasoningDeadlineItem'
+          - $ref: '#/components/schemas/CurrentTimeReminderItem'
+          - $ref: '#/components/schemas/ClockCallItem'
+          - $ref: '#/components/schemas/ClockCallOutputItem'
           - $ref: '#/components/schemas/OutputItemMcpListTools'
           - $ref: '#/components/schemas/OutputItemMcpCall'
           - $ref: '#/components/schemas/OutputItemMcpApprovalRequest'

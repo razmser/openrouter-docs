@@ -1079,10 +1079,11 @@ components:
             Conditional overrides of the base pricing (e.g. long-context or
             time-based pricing). An entry applies when all of its condition
             fields (e.g. min_prompt_tokens, or the utc_start/utc_end time
-            window) match the request; among applicable entries, later entries
-            win per key; price keys absent from an entry inherit the base price.
-            The top-level pricing keys always reflect the price that applies
-            under default conditions.
+            window) match the request; applicable entries without
+            min_prompt_tokens apply in order, then only the applicable entry
+            with the highest min_prompt_tokens; price keys absent from an entry
+            inherit the base price. The top-level pricing keys always reflect
+            the price that applies under default conditions.
           items:
             $ref: '#/components/schemas/PricingOverride'
           type: array
@@ -1662,9 +1663,10 @@ components:
       description: >-
         A conditional override of the base pricing. An entry applies only when
         all of its condition fields (e.g. min_prompt_tokens, or the
-        utc_start/utc_end time window) match the request; among applicable
-        entries, later entries win per price key; price keys absent from an
-        entry inherit the base price.
+        utc_start/utc_end time window) match the request; applicable entries
+        without min_prompt_tokens apply in order, then only the applicable entry
+        with the highest min_prompt_tokens; price keys absent from an entry
+        inherit the base price.
       example:
         completion: '0.00002'
         min_prompt_tokens: 200000

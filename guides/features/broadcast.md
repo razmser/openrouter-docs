@@ -674,7 +674,7 @@ Some field names appear at both the top level of the trace and inside each `obse
 > | OpenTelemetry Collector | | | | |
 > | PostHog | — | — | | |
 > | Raindrop (beta) | — | — | | |
-> | Ramp | | | | |
+> | Ramp | — | — | — | — |
 > | S3 / S3-Compatible | | | | |
 > | Sentry | — | — | | |
 > | Snowflake | — | — | | |

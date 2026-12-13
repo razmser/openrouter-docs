@@ -62,7 +62,7 @@ func main() {
 | Parameter | Type | Required | Description | Example |
 | - | - | - | - | - |
 | `ctx` | [context.Context](https://pkg.go.dev/context#Context) | ✔️ | The context to use for the request. | |
-| `id` | `string` | ✔️ | The generation ID | gen-1234567890 |
+| `id` | `string` | ✔️ | The generation ID, including a 3D generation job ID | gen-1234567890 |
 | `opts` | \[][operations.Option](https://openrouter.ai/docs/client-sdks/go/models/operations/option.mdx) | ➖ | The options for this request. | |
 
 ### Response
