@@ -24,6 +24,7 @@ Beyond text chat and responses, OpenRouter provides dedicated endpoints for spec
 
 | Task | Endpoint | Model discovery | Guide |
 | - | - | - | - |
+| **Decisions v1** (typed judgments and extracted values in one request) | `POST /api/v1/decisions` | `GET /api/v1/models?output_modalities=decisions` (judgments), `GET /api/v1/models?endpoints=/api/alpha/extractions` (values) | [Decisions API v1](../guides/features/decisions-v1.md) |
 | **Decisions** (typed `choice`, `noul`, `score`, `box` judgments with probabilities) | `POST /api/alpha/decisions` | `GET /api/v1/models?output_modalities=decisions` | [Decisions API](../guides/features/decisions.md) |
 | **Extractions** (structured field extraction) | `POST /api/alpha/extractions` | `GET /api/v1/models?endpoints=/api/alpha/extractions` | [Extractions API](../guides/community/extractions.md) |
 | **Embeddings** (semantic search and retrieval) | `POST /api/v1/embeddings` | `GET /api/v1/embeddings/models` | [Embeddings](embeddings.md) |

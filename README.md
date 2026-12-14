@@ -2,7 +2,7 @@
 
 Markdown mirror of [OpenRouter's documentation](https://openrouter.ai/docs/quickstart).
 
-Contains **610 pages**, discovered from the [page index](https://openrouter.ai/docs/llms.txt) and [supplementary index](https://openrouter.ai/docs/sitemap.xml).
+Contains **616 pages**, discovered from the [page index](https://openrouter.ai/docs/llms.txt) and [supplementary index](https://openrouter.ai/docs/sitemap.xml).
 
 Links to mirrored pages point to local files; external links and images remain online. Code examples and OpenAPI blocks are preserved.
 
@@ -72,6 +72,7 @@ Generated files are replaced by the next successful sync. Original content belon
 - [Cost per session by harness and model](api/api-reference/datasets/cost-per-session-by-harness-and-model.md)
 - [Daily token totals for top 50 models](api/api-reference/datasets/daily-token-totals-for-top-50-models.md)
 - [Top apps by token usage](api/api-reference/datasets/top-apps-by-token-usage.md)
+- [Submit a Decisions request](api/api-reference/decisions/submit-a-decisions-request.md)
 - [List all embeddings models](api/api-reference/embeddings/list-all-embeddings-models.md)
 - [Submit an embedding request](api/api-reference/embeddings/submit-an-embedding-request.md)
 - [List all endpoints for a model](api/api-reference/endpoints/list-all-endpoints-for-a-model.md)
@@ -84,6 +85,7 @@ Generated files are replaced by the next successful sync. Original content belon
 - [Delete a file](api/api-reference/files/delete-a-file.md)
 - [Download file content](api/api-reference/files/download-file-content.md)
 - [Get file metadata](api/api-reference/files/get-file-metadata.md)
+- [Get storage usage](api/api-reference/files/get-storage-usage.md)
 - [List files](api/api-reference/files/list-files.md)
 - [Upload a file](api/api-reference/files/upload-a-file.md)
 - [Get request & usage metadata for a generation](api/api-reference/generations/get-request-&-usage-metadata-for-a-generation.md)
@@ -258,6 +260,7 @@ Generated files are replaced by the next successful sync. Original content belon
 - [Migrating to @openrouter/agent](client-sdks/agent-migration.md)
 - [DevTools](client-sdks/dev-tools/devtools.md)
 - [OpenRouter Go SDK](client-sdks/go/overview.md)
+- [Alpha.Decisions](client-sdks/go/sdks/alphadecisions/README.md)
 - [Analytics](client-sdks/go/sdks/analytics/README.md)
 - [APIKeys](client-sdks/go/sdks/apikeys/README.md)
 - [Batch](client-sdks/go/sdks/batch/README.md)
@@ -269,7 +272,7 @@ Generated files are replaced by the next successful sync. Original content belon
 - [Containers](client-sdks/go/sdks/containers/README.md)
 - [Credits](client-sdks/go/sdks/credits/README.md)
 - [Datasets](client-sdks/go/sdks/datasets/README.md)
-- [Alpha.Decisions](client-sdks/go/sdks/decisions/README.md)
+- [Decisions](client-sdks/go/sdks/decisions/README.md)
 - [Embeddings](client-sdks/go/sdks/embeddings/README.md)
 - [Endpoints](client-sdks/go/sdks/endpoints/README.md)
 - [ExternalUsers](client-sdks/go/sdks/externalusers/README.md)
@@ -300,6 +303,7 @@ Generated files are replaced by the next successful sync. Original content belon
 - [Workspaces](client-sdks/go/sdks/workspaces/README.md)
 - [Client SDKs](client-sdks/overview.md)
 - [OpenRouter Python SDK](client-sdks/python/overview.md)
+- [Alpha.Decisions](client-sdks/python/sdks/alphadecisions/README.md)
 - [Analytics](client-sdks/python/sdks/analytics/README.md)
 - [APIKeys](client-sdks/python/sdks/apikeys/README.md)
 - [Batch](client-sdks/python/sdks/batch/README.md)
@@ -311,7 +315,7 @@ Generated files are replaced by the next successful sync. Original content belon
 - [Containers](client-sdks/python/sdks/containers/README.md)
 - [Credits](client-sdks/python/sdks/credits/README.md)
 - [Datasets](client-sdks/python/sdks/datasets/README.md)
-- [Alpha.Decisions](client-sdks/python/sdks/decisions/README.md)
+- [Decisions](client-sdks/python/sdks/decisions/README.md)
 - [Embeddings](client-sdks/python/sdks/embeddings/README.md)
 - [Endpoints](client-sdks/python/sdks/endpoints/README.md)
 - [ExternalUsers](client-sdks/python/sdks/externalusers/README.md)
@@ -341,6 +345,7 @@ Generated files are replaced by the next successful sync. Original content belon
 - [Video Generation](client-sdks/python/sdks/videogeneration/README.md)
 - [Workspaces](client-sdks/python/sdks/workspaces/README.md)
 - [OpenRouter TypeScript SDK](client-sdks/typescript/overview.md)
+- [Alpha.Decisions](client-sdks/typescript/sdks/alphadecisions/README.md)
 - [Analytics](client-sdks/typescript/sdks/analytics/README.md)
 - [APIKeys](client-sdks/typescript/sdks/apikeys/README.md)
 - [Batch](client-sdks/typescript/sdks/batch/README.md)
@@ -352,7 +357,7 @@ Generated files are replaced by the next successful sync. Original content belon
 - [Containers](client-sdks/typescript/sdks/containers/README.md)
 - [Credits](client-sdks/typescript/sdks/credits/README.md)
 - [Datasets](client-sdks/typescript/sdks/datasets/README.md)
-- [Alpha.Decisions](client-sdks/typescript/sdks/decisions/README.md)
+- [Decisions](client-sdks/typescript/sdks/decisions/README.md)
 - [Embeddings](client-sdks/typescript/sdks/embeddings/README.md)
 - [Endpoints](client-sdks/typescript/sdks/endpoints/README.md)
 - [End Users](client-sdks/typescript/sdks/endusers/README.md)
@@ -514,6 +519,7 @@ Generated files are replaced by the next successful sync. Original content belon
 - [OpenAI Compatibility](guides/features/compatibility.md)
 - [Containers](guides/features/containers.md)
 - [Decisions API schema reference](guides/features/decisions-schema.md)
+- [Decisions API v1: Judgments and Extracted Values in One Request](guides/features/decisions-v1.md)
 - [Decisions API](guides/features/decisions.md)
 - [Files API](guides/features/files-api.md)
 - [Guardrails](guides/features/guardrails.md)

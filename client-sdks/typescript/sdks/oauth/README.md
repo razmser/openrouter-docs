@@ -302,7 +302,6 @@ const openRouter = new OpenRouter({
 async function run() {
   const result = await openRouter.oAuth.createOauthToken({
     tokenExchangeRequest: {
-      federationPolicyId: "4b2f7d1e-8c3a-4e5f-9a6b-1c2d3e4f5a6b",
       grantType: "urn:ietf:params:oauth:grant-type:token-exchange",
       subjectToken: "<jwt from your identity provider>",
       subjectTokenType: "urn:ietf:params:oauth:token-type:jwt",
@@ -335,7 +334,6 @@ const openRouter = new OpenRouterCore({
 async function run() {
   const res = await oAuthCreateOauthToken(openRouter, {
     tokenExchangeRequest: {
-      federationPolicyId: "4b2f7d1e-8c3a-4e5f-9a6b-1c2d3e4f5a6b",
       grantType: "urn:ietf:params:oauth:grant-type:token-exchange",
       subjectToken: "<jwt from your identity provider>",
       subjectTokenType: "urn:ietf:params:oauth:token-type:jwt",

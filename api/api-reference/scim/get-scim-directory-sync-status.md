@@ -66,6 +66,8 @@ tags:
       reuse and republish it, including commercially, with attribution to
       OpenRouter.
     name: Datasets
+  - description: Decisions endpoints
+    name: Decisions
   - description: Text embedding endpoints
     name: Embeddings
   - description: Endpoint information

@@ -66,6 +66,8 @@ tags:
       reuse and republish it, including commercially, with attribution to
       OpenRouter.
     name: Datasets
+  - description: Decisions endpoints
+    name: Decisions
   - description: Text embedding endpoints
     name: Embeddings
   - description: Endpoint information
@@ -179,8 +181,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/OAuthErrorResponse'
           description: >-
-            Malformed request, unsupported grant, or the subject token was not
-            accepted
+            Malformed request, unsupported grant, a resource that names no
+            workspace, or the subject token was not accepted
         '429':
           content:
             application/json:
@@ -214,7 +216,8 @@ components:
         federation_policy_id:
           description: >-
             The federation policy to evaluate, from Settings → Workload
-            identity. Binds the exchange to one organization.
+            identity. Binds the exchange to one organization. Required unless
+            `resource` is sent.
           example: 4b2f7d1e-8c3a-4e5f-9a6b-1c2d3e4f5a6b
           format: uuid
           type: string
@@ -231,6 +234,16 @@ components:
           enum:
             - urn:ietf:params:oauth:token-type:access_token
           example: urn:ietf:params:oauth:token-type:access_token
+          type: string
+        resource:
+          description: >-
+            Optional RFC 8707 resource indicator: the workspace to issue for, as
+            `https://openrouter.ai/workspaces/<workspace id>`. When sent without
+            `federation_policy_id` it must be sent once and in exactly that
+            form. Ignored when `federation_policy_id` names a policy that acts
+            as an API key.
+          example: >-
+            https://openrouter.ai/workspaces/0b9c4f8e-3a2d-4c1b-9e8f-7a6b5c4d3e2f
           type: string
         scope:
           description: >-
@@ -257,7 +270,6 @@ components:
       required:
         - grant_type
         - subject_token
-        - federation_policy_id
         - subject_token_type
       type: object
     TokenExchangeResponse:
@@ -316,6 +328,7 @@ components:
             - invalid_grant
             - unsupported_grant_type
             - invalid_scope
+            - invalid_target
             - server_error
             - temporarily_unavailable
           type: string

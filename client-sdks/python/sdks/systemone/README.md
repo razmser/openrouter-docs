@@ -82,8 +82,8 @@ with OpenRouter(
 | Parameter | Type | Required | Description | Example |
 | - | - | - | - | - |
 | `model` | *str* | ✔️ | N/A | |
-| `questions` | Dict\[str, [components.Questions](https://openrouter.ai/docs/client-sdks/python/components/questions.mdx)] | ✔️ | N/A | |
-| `state` | [components.State](https://openrouter.ai/docs/client-sdks/python/components/state.mdx) | ✔️ | The content to evaluate: a plain string, or a JSON object or array of related context. | |
+| `questions` | Dict\[str, [components.DecisionsRequestQuestions](https://openrouter.ai/docs/client-sdks/python/components/decisionsrequestquestions.mdx)] | ✔️ | N/A | |
+| `state` | [components.DecisionsRequestState](https://openrouter.ai/docs/client-sdks/python/components/decisionsrequeststate.mdx) | ✔️ | The content to evaluate: a plain string, or a JSON object or array of related context. | |
 | `http_referer` | *Optional\[str]* | ➖ | The app identifier should be your app's URL and is used as the primary identifier for rankings. This is used to track API usage per application.  | |
 | `x_open_router_title` | *Optional\[str]* | ➖ | The app display name allows you to customize how your app appears in OpenRouter's dashboard.  | |
 | `x_open_router_categories` | *Optional\[str]* | ➖ | Comma-separated list of app categories (e.g. "cli-agent,cloud-agent"). Used for marketplace rankings.  | |

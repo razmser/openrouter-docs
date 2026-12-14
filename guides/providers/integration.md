@@ -1144,23 +1144,23 @@ These are the same metrics available in your provider dashboard. Once onboarded,
 
 #### How deprioritization thresholds work
 
-Throughput and tool-calling success rate compare current signal values against the live group of providers serving each model using a **median + MAD** (median absolute deviation) approach. Benchmark accuracy instead uses a historical baseline from the model's early benchmarking window, so once that window closes its cutoff does not move with the current peer group.
+Auto Exacto checks each signal against its own threshold. A signal needs measurements from at least four endpoints to set a threshold. A missing score alone does not trigger a derank.
 
-Each signal has a different sensitivity:
+* **Benchmark accuracy** uses a historical baseline for each model and benchmark type. The cutoff is two robust standard deviations below the median endpoint score. The baseline can change as results arrive during the first 21 days of qualifying results. After that window closes, later benchmark runs can change your endpoint's weighted score but do not move the cutoff.
+* **Throughput** uses a cutoff 1.5 robust standard deviations below the current median for tool-capable endpoints serving the same model variant.
+* **Tool-calling success rate** uses a cutoff two robust standard deviations below the current median for tool-capable endpoints serving the same model variant.
 
-* **Benchmark accuracy** -- the cutoff is a baseline computed from the first approximately 21 days of benchmarking for that model and benchmark type: the median of per-endpoint scores over that window minus **2 standard deviations** (median − 2σ). Each window opens with the first qualifying result for that model and benchmark type. While a window is still in progress, the baseline is periodically recomputed from all qualifying results collected so far, so a new qualifying result for that benchmark type from any provider can shift the cutoff; after the window closes, the baseline as currently constituted admits no results from later benchmark runs and later changes in another provider's score do not move the cutoff. An endpoint scoring below the cutoff, or missing benchmark data entirely, is deprioritized.
-* **Throughput** -- providers falling more than **1.5 standard deviations** below the median are deprioritized. The wider margin accounts for natural throughput variance caused by time-of-day load patterns.
-* **Tool-calling success rate** -- providers falling more than **2 standard deviations** below the median are deprioritized. Success rates cluster near 100%, so this wider margin avoids penalizing normal noise while catching genuinely broken endpoints.
+Routing estimates the spread of scores from the median absolute deviation (MAD). The provider dashboard shows the threshold used for each comparison.
 
-A minimum of **4 providers** is required before statistical thresholds are computed for live signals; benchmark thresholds require **4 endpoints** within the applicable baseline window. Below the applicable count, no deprioritization is applied for that signal.
+Auto Exacto sorts endpoints into three tiers, in this order:
 
-Endpoints are placed into one of three tiers:
+1. **Good standing** requires at least 50 requests in the last 30 minutes, at least 50 requests that finished with `tool_calls` in the last 2 hours, and no active derank.
+2. **Insufficient data** means the endpoint has no active derank and at least one traffic count is below its minimum or unavailable.
+3. **Deprioritized** means at least one signal fell below its threshold. This takes precedence even at low traffic volumes.
 
-1. **Good** -- sufficient data and no signals below threshold. These receive top routing priority.
-2. **Insufficient data** -- not enough recent traffic to evaluate. These sort behind known-good providers but ahead of deprioritized ones. An endpoint needs at least 100 general requests (30-minute window) and 200 tool-call requests (2-hour window) before it can be evaluated.
-3. **Deprioritized** -- one or more signals fell below threshold. These are routed to last.
+Open the endpoint's **Tool Calling** tab to see the counts behind **Insufficient data**. Routing needs performance data for both the last 5 minutes and the last 30 minutes to report these counts. If either sample is missing, both totals appear as unavailable even when earlier traffic met the minimums.
 
-Consistent rate limiting (429s) can reduce the volume of successful requests available for evaluation, making it harder for us to collect enough benchmark data to place your endpoint in the top tier. Returning early 429s is still preferred over queueing, but minimizing rate limits where possible helps ensure your endpoint has sufficient data for a fair evaluation.
+In **Derank history**, an observed pass applies to one signal. For example, throughput can meet its threshold while the endpoint still has too few tool-call requests for good standing.
 
 #### How to improve your ranking
 

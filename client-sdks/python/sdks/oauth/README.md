@@ -196,7 +196,7 @@ with OpenRouter(
     api_key=os.getenv("OPENROUTER_API_KEY", ""),
 ) as open_router:
 
-    res = open_router.o_auth.create_oauth_token(federation_policy_id="4b2f7d1e-8c3a-4e5f-9a6b-1c2d3e4f5a6b", grant_type="urn:ietf:params:oauth:grant-type:token-exchange", subject_token="<jwt from your identity provider>", subject_token_type="urn:ietf:params:oauth:token-type:jwt")
+    res = open_router.o_auth.create_oauth_token(grant_type="urn:ietf:params:oauth:grant-type:token-exchange", subject_token="<jwt from your identity provider>", subject_token_type="urn:ietf:params:oauth:token-type:jwt")
 
     # Handle response
     print(res)
@@ -207,14 +207,15 @@ with OpenRouter(
 
 | Parameter | Type | Required | Description | Example |
 | - | - | - | - | - |
-| `federation_policy_id` | *str* | ✔️ | The federation policy to evaluate, from Settings → Workload identity. Binds the exchange to one organization. | 4b2f7d1e-8c3a-4e5f-9a6b-1c2d3e4f5a6b |
 | `grant_type` | [components.GrantType](https://openrouter.ai/docs/client-sdks/python/components/granttype.mdx) | ✔️ | Must be `urn:ietf:params:oauth:grant-type:token-exchange`. | urn:ietf:params:oauth:grant-type:token-exchange |
 | `subject_token` | *str* | ✔️ | The JWT issued by your identity provider. | \<jwt from your identity provider> |
 | `subject_token_type` | [components.SubjectTokenType](https://openrouter.ai/docs/client-sdks/python/components/subjecttokentype.mdx) | ✔️ | Must be `urn:ietf:params:oauth:token-type:jwt`. | urn:ietf:params:oauth:token-type:jwt |
 | `http_referer` | *Optional\[str]* | ➖ | The app identifier should be your app's URL and is used as the primary identifier for rankings. This is used to track API usage per application.  | |
 | `x_open_router_title` | *Optional\[str]* | ➖ | The app display name allows you to customize how your app appears in OpenRouter's dashboard.  | |
 | `x_open_router_categories` | *Optional\[str]* | ➖ | Comma-separated list of app categories (e.g. "cli-agent,cloud-agent"). Used for marketplace rankings.  | |
+| `federation_policy_id` | *Optional\[str]* | ➖ | The federation policy to evaluate, from Settings → Workload identity. Binds the exchange to one organization. Required unless `resource` is sent. | 4b2f7d1e-8c3a-4e5f-9a6b-1c2d3e4f5a6b |
 | `requested_token_type` | [Optional\[components.RequestedTokenType\]](https://openrouter.ai/docs/client-sdks/python/components/requestedtokentype.mdx) | ➖ | Optional; when present must be `urn:ietf:params:oauth:token-type:access_token`. | urn:ietf:params:oauth:token-type:access\_token |
+| `resource` | *Optional\[str]* | ➖ | Optional RFC 8707 resource indicator: the workspace to issue for, as `https://openrouter.ai/workspaces/<workspace id>`. When sent without `federation_policy_id` it must be sent once and in exactly that form. Ignored when `federation_policy_id` names a policy that acts as an API key. | [https://openrouter.ai/workspaces/0b9c4f8e-3a2d-4c1b-9e8f-7a6b5c4d3e2f](https://openrouter.ai/workspaces/0b9c4f8e-3a2d-4c1b-9e8f-7a6b5c4d3e2f) |
 | `scope` | [Optional\[components.TokenExchangeRequestScope\]](https://openrouter.ai/docs/client-sdks/python/components/tokenexchangerequestscope.mdx) | ➖ | Optional; when present must match the policy's key: `management` for a management key, `inference` otherwise. | inference |
 | `retries` | [Optional\[utils.RetryConfig\]](https://openrouter.ai/docs/client-sdks/python/models/utils/retryconfig.mdx) | ➖ | Configuration to override the default retry behavior of the client. | |
 

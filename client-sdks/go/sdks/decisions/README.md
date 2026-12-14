@@ -10,13 +10,13 @@ agent:
 > Fetch the complete documentation index at: https://openrouter.ai/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
 
-# Alpha.Decisions
+# Decisions
 
-> Alpha feature endpoints for Decisions requests
+> Decisions endpoints
 
 ## Overview
 
-Alpha feature endpoints for Decisions requests
+Decisions endpoints
 
 ### Available Operations
 
@@ -24,9 +24,40 @@ Alpha feature endpoints for Decisions requests
 
 ## Create
 
-Asks a Decisions model typed questions (`noul`, `choice`, `score`, `box`) about the content in `state` and returns one typed answer per question with its probabilities. Images, audio and video go in `state` as `image_url`, `input_audio` and `video_url` parts; PNG and JPEG images can instead go once in `assets` and be referenced by key. Which question types, media parts and asset references an endpoint accepts depends on the provider; a request an endpoint cannot serve fails with `400` before anything is sent upstream. See the [Multimodal Decisions guide](https://openrouter.ai/docs/client-sdks/go/docs/guides/community/multimodal-decisions) for the per-provider table. Typed fields (text, numbers, dates, lists, estimates, forecasts) come from [`POST /api/alpha/extractions`](https://openrouter.ai/docs/client-sdks/go/docs/guides/community/extractions), which takes the same envelope with `fields` in place of `questions` (text `state` only; images and PDFs go in `assets`). Alpha: the shape may change.
+Asks a Decisions model typed questions about the content in `state` and returns one typed answer per question. Every `/api/alpha/decisions` body works here unchanged; the [Decisions v1 guide](https://openrouter.ai/docs/client-sdks/go/docs/guides/features/decisions-v1) walks through each question type.
 
-### Example Usage
+### Question types
+
+| `type` | Answer |
+| - | - |
+| `noul` | Probability the statement is true |
+| `predicate` | Same as `noul` |
+| `choice` | Winning key and probabilities |
+| `score` | Expected score and probabilities |
+| `box` | Bounding box in an image |
+| `extract_text` | String |
+| `extract_number` | Number |
+| `extract_date` | ISO date |
+| `extract_time` | Time of day |
+| `extract_datetime` | ISO date and time |
+| `extract_duration` | Length of time |
+| `extract_estimate` | Number or date distribution |
+| `extract_forecast` | One estimate per step |
+| `multi_extract_text` | List of strings |
+| `multi_extract_number` | List of numbers |
+| `multi_extract_date` | List of ISO dates |
+
+`extract_*` and `multi_extract_*` questions take their settings in `criteria`. A value answer's `value` is `null` when the probability of no answer passes `criteria.null_threshold`, and `choice` and `score` answers can omit `probabilities`.
+
+### Mixed requests
+
+A request that mixes value questions with `noul`, `predicate`, `choice`, `score` or `box` runs as one generation on an endpoint that serves both. The answers are merged, usage is summed, and the request succeeds or fails as a whole. See [Mixed requests](https://openrouter.ai/docs/client-sdks/go/docs/guides/features/decisions-v1#mixed-requests).
+
+### Errors
+
+A question type, setting or asset the endpoint cannot serve fails with `400` before anything is sent upstream. A failed request is not billed. See [Capability errors](https://openrouter.ai/docs/client-sdks/go/docs/guides/features/decisions-v1#capability-errors).
+
+### Example Usage: judgment\_and\_value
 
 ```go theme={null}
 package main
@@ -36,7 +67,6 @@ import(
 	"os"
 	openrouter "github.com/OpenRouterTeam/go-sdk"
 	"github.com/OpenRouterTeam/go-sdk/models/components"
-	"github.com/OpenRouterTeam/go-sdk/optionalnullable"
 	"log"
 )
 
@@ -47,26 +77,59 @@ func main() {
         openrouter.WithSecurity(os.Getenv("OPENROUTER_API_KEY")),
     )
 
-    res, err := s.Alpha.Decisions.Create(ctx, components.DecisionsRequest{
-        Model: "typesafe/jev-1.13",
-        Questions: map[string]components.Questions{
-            "is_bug": components.CreateQuestionsNoul(
+    res, err := s.Decisions.Create(ctx, components.DecisionsV1Request{
+        Model: "liquid/d1.2",
+        Questions: map[string]components.DecisionsV1RequestQuestions{
+            "invoice_number": components.CreateDecisionsV1RequestQuestionsExtractText(
+                components.DecisionsV1ExtractTextQuestion{
+                    Type: components.DecisionsV1ExtractTextQuestionTypeExtractText,
+                },
+            ),
+            "is_churn_risk": components.CreateDecisionsV1RequestQuestionsNoul(
                 components.DecisionsNoulQuestion{
-                    Criteria: &components.DecisionsNoulQuestionCriteria{
-                        False: optionalnullable.From(openrouter.Pointer(components.CreateFalseStr(
-                            "The customer is asking a question or requesting a feature.",
-                        ))),
-                        True: optionalnullable.From(openrouter.Pointer(components.CreateTrueStr(
-                            "The customer describes broken or unexpected product behavior.",
-                        ))),
-                    },
-                    Instructions: optionalnullable.From(openrouter.Pointer(components.CreateDecisionsNoulQuestionInstructionsStr(
-                        "Is the customer reporting a software defect?",
-                    ))),
                     Type: components.DecisionsNoulQuestionTypeNoul,
                 },
             ),
-            "team": components.CreateQuestionsChoice(
+        },
+    })
+    if err != nil {
+        log.Fatal(err)
+    }
+    if res != nil {
+        // handle response
+    }
+}
+```
+
+### Example Usage: judgments
+
+```go theme={null}
+package main
+
+import(
+	"context"
+	"os"
+	openrouter "github.com/OpenRouterTeam/go-sdk"
+	"github.com/OpenRouterTeam/go-sdk/models/components"
+	"log"
+)
+
+func main() {
+    ctx := context.Background()
+
+    s := openrouter.New(
+        openrouter.WithSecurity(os.Getenv("OPENROUTER_API_KEY")),
+    )
+
+    res, err := s.Decisions.Create(ctx, components.DecisionsV1Request{
+        Model: "typesafe/jev-1.13",
+        Questions: map[string]components.DecisionsV1RequestQuestions{
+            "is_bug": components.CreateDecisionsV1RequestQuestionsNoul(
+                components.DecisionsNoulQuestion{
+                    Type: components.DecisionsNoulQuestionTypeNoul,
+                },
+            ),
+            "team": components.CreateDecisionsV1RequestQuestionsChoice(
                 components.DecisionsChoiceQuestion{
                     Criteria: map[string]*components.Criteria{
                         "account": openrouter.Pointer(components.CreateCriteriaStr(
@@ -79,13 +142,10 @@ func main() {
                             "Checkout, billing, or payment processing issues.",
                         )),
                     },
-                    Instructions: optionalnullable.From(openrouter.Pointer(components.CreateDecisionsChoiceQuestionInstructionsStr(
-                        "Which team should own this ticket?",
-                    ))),
                     Type: components.DecisionsChoiceQuestionTypeChoice,
                 },
             ),
-            "urgency": components.CreateQuestionsScore(
+            "urgency": components.CreateDecisionsV1RequestQuestionsScore(
                 components.DecisionsScoreQuestion{
                     Criteria: []components.Criterion{
                         components.CreateCriterionStr(
@@ -98,19 +158,10 @@ func main() {
                             "Blocking revenue right now",
                         ),
                     },
-                    Instructions: optionalnullable.From(openrouter.Pointer(components.CreateDecisionsScoreQuestionInstructionsStr(
-                        "How urgent is this ticket?",
-                    ))),
                     Type: components.DecisionsScoreQuestionTypeScore,
                 },
             ),
         },
-        State: components.CreateStateMapOfAny(
-            map[string]any{
-                "customer_tier": "enterprise",
-                "ticket": "My checkout page shows a blank screen after I click Pay. I have tried two browsers.",
-            },
-        ),
     })
     if err != nil {
         log.Fatal(err)
@@ -126,12 +177,12 @@ func main() {
 | Parameter | Type | Required | Description |
 | - | - | - | - |
 | `ctx` | [context.Context](https://pkg.go.dev/context#Context) | ✔️ | The context to use for the request. |
-| `request` | [components.DecisionsRequest](https://openrouter.ai/docs/client-sdks/go/models/components/decisionsrequest.mdx) | ✔️ | The request object to use for the request. |
+| `request` | [components.DecisionsV1Request](https://openrouter.ai/docs/client-sdks/go/models/components/decisionsv1request.mdx) | ✔️ | The request object to use for the request. |
 | `opts` | \[][operations.Option](https://openrouter.ai/docs/client-sdks/go/models/operations/option.mdx) | ➖ | The options for this request. |
 
 ### Response
 
-**[\*components.DecisionsResponse](https://openrouter.ai/docs/client-sdks/go/models/components/decisionsresponse.mdx), error**
+**[\*components.DecisionsV1Response](https://openrouter.ai/docs/client-sdks/go/models/components/decisionsv1response.mdx), error**
 
 ### Errors
 

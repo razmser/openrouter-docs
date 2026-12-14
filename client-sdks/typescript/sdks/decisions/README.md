@@ -10,13 +10,13 @@ agent:
 > Fetch the complete documentation index at: https://openrouter.ai/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
 
-# Alpha.Decisions
+# Decisions
 
-> Alpha feature endpoints for Decisions requests
+> Decisions endpoints
 
 ## Overview
 
-Alpha feature endpoints for Decisions requests
+Decisions endpoints
 
 ### Available Operations
 
@@ -24,9 +24,40 @@ Alpha feature endpoints for Decisions requests
 
 ## create
 
-Asks a Decisions model typed questions (`noul`, `choice`, `score`, `box`) about the content in `state` and returns one typed answer per question with its probabilities. Images, audio and video go in `state` as `image_url`, `input_audio` and `video_url` parts; PNG and JPEG images can instead go once in `assets` and be referenced by key. Which question types, media parts and asset references an endpoint accepts depends on the provider; a request an endpoint cannot serve fails with `400` before anything is sent upstream. See the [Multimodal Decisions guide](https://openrouter.ai/docs/client-sdks/typescript/docs/guides/community/multimodal-decisions) for the per-provider table. Typed fields (text, numbers, dates, lists, estimates, forecasts) come from [`POST /api/alpha/extractions`](https://openrouter.ai/docs/client-sdks/typescript/docs/guides/community/extractions), which takes the same envelope with `fields` in place of `questions` (text `state` only; images and PDFs go in `assets`). Alpha: the shape may change.
+Asks a Decisions model typed questions about the content in `state` and returns one typed answer per question. Every `/api/alpha/decisions` body works here unchanged; the [Decisions v1 guide](https://openrouter.ai/docs/client-sdks/typescript/docs/guides/features/decisions-v1) walks through each question type.
 
-### Example Usage
+### Question types
+
+| `type` | Answer |
+| - | - |
+| `noul` | Probability the statement is true |
+| `predicate` | Same as `noul` |
+| `choice` | Winning key and probabilities |
+| `score` | Expected score and probabilities |
+| `box` | Bounding box in an image |
+| `extract_text` | String |
+| `extract_number` | Number |
+| `extract_date` | ISO date |
+| `extract_time` | Time of day |
+| `extract_datetime` | ISO date and time |
+| `extract_duration` | Length of time |
+| `extract_estimate` | Number or date distribution |
+| `extract_forecast` | One estimate per step |
+| `multi_extract_text` | List of strings |
+| `multi_extract_number` | List of numbers |
+| `multi_extract_date` | List of ISO dates |
+
+`extract_*` and `multi_extract_*` questions take their settings in `criteria`. A value answer's `value` is `null` when the probability of no answer passes `criteria.null_threshold`, and `choice` and `score` answers can omit `probabilities`.
+
+### Mixed requests
+
+A request that mixes value questions with `noul`, `predicate`, `choice`, `score` or `box` runs as one generation on an endpoint that serves both. The answers are merged, usage is summed, and the request succeeds or fails as a whole. See [Mixed requests](https://openrouter.ai/docs/client-sdks/typescript/docs/guides/features/decisions-v1#mixed-requests).
+
+### Errors
+
+A question type, setting or asset the endpoint cannot serve fails with `400` before anything is sent upstream. A failed request is not billed. See [Capability errors](https://openrouter.ai/docs/client-sdks/typescript/docs/guides/features/decisions-v1#capability-errors).
+
+### Example Usage: judgment\_and\_value
 
 ```typescript theme={null}
 import { OpenRouter } from "@openrouter/sdk";
@@ -39,40 +70,16 @@ const openRouter = new OpenRouter({
 });
 
 async function run() {
-  const result = await openRouter.alpha.decisions.create({
-    decisionsRequest: {
-      model: "typesafe/jev-1.13",
+  const result = await openRouter.decisions.create({
+    decisionsV1Request: {
+      model: "liquid/d1.2",
       questions: {
-        "is_bug": {
-          criteria: {
-            false: "The customer is asking a question or requesting a feature.",
-            true: "The customer describes broken or unexpected product behavior.",
-          },
-          instructions: "Is the customer reporting a software defect?",
+        "invoice_number": {
+          type: "extract_text",
+        },
+        "is_churn_risk": {
           type: "noul",
         },
-        "team": {
-          criteria: {
-            "account": "Login, permissions, or profile issues.",
-            "frontend": "Rendering, layout, or browser compatibility issues.",
-            "payments": "Checkout, billing, or payment processing issues.",
-          },
-          instructions: "Which team should own this ticket?",
-          type: "choice",
-        },
-        "urgency": {
-          criteria: [
-            "Can wait for the next release",
-            "Should be fixed this week",
-            "Blocking revenue right now",
-          ],
-          instructions: "How urgent is this ticket?",
-          type: "score",
-        },
-      },
-      state: {
-        "customer_tier": "enterprise",
-        "ticket": "My checkout page shows a blank screen after I click Pay. I have tried two browsers.",
       },
     },
   });
@@ -89,7 +96,7 @@ The standalone function version of this method:
 
 ```typescript theme={null}
 import { OpenRouterCore } from "@openrouter/sdk/core.js";
-import { alphaDecisionsCreate } from "@openrouter/sdk/funcs/alphaDecisionsCreate.js";
+import { decisionsCreate } from "@openrouter/sdk/funcs/decisionsCreate.js";
 
 // Use `OpenRouterCore` for best tree-shaking performance.
 // You can create one instance of it to use across an application.
@@ -101,16 +108,48 @@ const openRouter = new OpenRouterCore({
 });
 
 async function run() {
-  const res = await alphaDecisionsCreate(openRouter, {
-    decisionsRequest: {
+  const res = await decisionsCreate(openRouter, {
+    decisionsV1Request: {
+      model: "liquid/d1.2",
+      questions: {
+        "invoice_number": {
+          type: "extract_text",
+        },
+        "is_churn_risk": {
+          type: "noul",
+        },
+      },
+    },
+  });
+  if (res.ok) {
+    const { value: result } = res;
+    console.log(result);
+  } else {
+    console.log("decisionsCreate failed:", res.error);
+  }
+}
+
+run();
+```
+
+### Example Usage: judgments
+
+```typescript theme={null}
+import { OpenRouter } from "@openrouter/sdk";
+
+const openRouter = new OpenRouter({
+  httpReferer: "<value>",
+  appTitle: "<value>",
+  appCategories: "<value>",
+  apiKey: process.env["OPENROUTER_API_KEY"] ?? "",
+});
+
+async function run() {
+  const result = await openRouter.decisions.create({
+    decisionsV1Request: {
       model: "typesafe/jev-1.13",
       questions: {
         "is_bug": {
-          criteria: {
-            false: "The customer is asking a question or requesting a feature.",
-            true: "The customer describes broken or unexpected product behavior.",
-          },
-          instructions: "Is the customer reporting a software defect?",
           type: "noul",
         },
         "team": {
@@ -119,7 +158,6 @@ async function run() {
             "frontend": "Rendering, layout, or browser compatibility issues.",
             "payments": "Checkout, billing, or payment processing issues.",
           },
-          instructions: "Which team should own this ticket?",
           type: "choice",
         },
         "urgency": {
@@ -128,13 +166,59 @@ async function run() {
             "Should be fixed this week",
             "Blocking revenue right now",
           ],
-          instructions: "How urgent is this ticket?",
           type: "score",
         },
       },
-      state: {
-        "customer_tier": "enterprise",
-        "ticket": "My checkout page shows a blank screen after I click Pay. I have tried two browsers.",
+    },
+  });
+
+  console.log(result);
+}
+
+run();
+```
+
+### Standalone function
+
+The standalone function version of this method:
+
+```typescript theme={null}
+import { OpenRouterCore } from "@openrouter/sdk/core.js";
+import { decisionsCreate } from "@openrouter/sdk/funcs/decisionsCreate.js";
+
+// Use `OpenRouterCore` for best tree-shaking performance.
+// You can create one instance of it to use across an application.
+const openRouter = new OpenRouterCore({
+  httpReferer: "<value>",
+  appTitle: "<value>",
+  appCategories: "<value>",
+  apiKey: process.env["OPENROUTER_API_KEY"] ?? "",
+});
+
+async function run() {
+  const res = await decisionsCreate(openRouter, {
+    decisionsV1Request: {
+      model: "typesafe/jev-1.13",
+      questions: {
+        "is_bug": {
+          type: "noul",
+        },
+        "team": {
+          criteria: {
+            "account": "Login, permissions, or profile issues.",
+            "frontend": "Rendering, layout, or browser compatibility issues.",
+            "payments": "Checkout, billing, or payment processing issues.",
+          },
+          type: "choice",
+        },
+        "urgency": {
+          criteria: [
+            "Can wait for the next release",
+            "Should be fixed this week",
+            "Blocking revenue right now",
+          ],
+          type: "score",
+        },
       },
     },
   });
@@ -142,7 +226,7 @@ async function run() {
     const { value: result } = res;
     console.log(result);
   } else {
-    console.log("alphaDecisionsCreate failed:", res.error);
+    console.log("decisionsCreate failed:", res.error);
   }
 }
 
@@ -153,15 +237,14 @@ run();
 
 | Parameter | Type | Required | Description |
 | - | - | - | - |
-| `request` | [operations.CreateApiAlphaDecisionsRequest](https://openrouter.ai/docs/client-sdks/typescript/models/operations/createapialphadecisionsrequest.mdx) | ✔️ | The request object to use for the request. |
+| `request` | [operations.CreateDecisionsRequest](https://openrouter.ai/docs/client-sdks/typescript/models/operations/createdecisionsrequest.mdx) | ✔️ | The request object to use for the request. |
 | `options` | RequestOptions | ➖ | Used to set various options for making HTTP requests. |
 | `options.fetchOptions` | [RequestInit](https://developer.mozilla.org/en-US/docs/Web/API/Request/Request#options) | ➖ | Options that are passed to the underlying HTTP request. This can be used to inject extra headers for examples. All `Request` options, except `method` and `body`, are allowed. |
 | `options.retries` | [RetryConfig](https://openrouter.ai/docs/client-sdks/typescript/lib/utils/retryconfig.mdx) | ➖ | Enables retrying HTTP requests under certain failure conditions. |
-| `options.serverURL` | *string* | ➖ | An optional server URL to use. |
 
 ### Response
 
-**Promise\<[models.DecisionsResponse](https://openrouter.ai/docs/client-sdks/typescript/models/decisionsresponse.mdx)>**
+**Promise\<[models.DecisionsV1Response](https://openrouter.ai/docs/client-sdks/typescript/models/decisionsv1response.mdx)>**
 
 ### Errors
 

@@ -12,7 +12,7 @@ agent:
 
 # Video Generation
 
-> Generate videos from text and images with OpenRouter's unified Video Generation API across Veo, Kling, Seedance, Wan, and more
+> Generate videos from text and images with OpenRouter's unified Video Generation API across Veo, Seedance, Wan, Grok Imagine, and more
 
 OpenRouter supports video generation from text prompts (and optional reference images) via a dedicated asynchronous API. You can find the supported models, their capabilities, and pricing by filtering our [model list by video output](../models.md).
 

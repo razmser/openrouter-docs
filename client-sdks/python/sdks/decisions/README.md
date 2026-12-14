@@ -10,13 +10,13 @@ agent:
 > Fetch the complete documentation index at: https://openrouter.ai/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
 
-# Alpha.Decisions
+# Decisions
 
-> Alpha feature endpoints for Decisions requests
+> Decisions endpoints
 
 ## Overview
 
-Alpha feature endpoints for Decisions requests
+Decisions endpoints
 
 ### Available Operations
 
@@ -24,9 +24,40 @@ Alpha feature endpoints for Decisions requests
 
 ## create
 
-Asks a Decisions model typed questions (`noul`, `choice`, `score`, `box`) about the content in `state` and returns one typed answer per question with its probabilities. Images, audio and video go in `state` as `image_url`, `input_audio` and `video_url` parts; PNG and JPEG images can instead go once in `assets` and be referenced by key. Which question types, media parts and asset references an endpoint accepts depends on the provider; a request an endpoint cannot serve fails with `400` before anything is sent upstream. See the [Multimodal Decisions guide](https://openrouter.ai/docs/client-sdks/python/docs/guides/community/multimodal-decisions) for the per-provider table. Typed fields (text, numbers, dates, lists, estimates, forecasts) come from [`POST /api/alpha/extractions`](https://openrouter.ai/docs/client-sdks/python/docs/guides/community/extractions), which takes the same envelope with `fields` in place of `questions` (text `state` only; images and PDFs go in `assets`). Alpha: the shape may change.
+Asks a Decisions model typed questions about the content in `state` and returns one typed answer per question. Every `/api/alpha/decisions` body works here unchanged; the [Decisions v1 guide](https://openrouter.ai/docs/client-sdks/python/docs/guides/features/decisions-v1) walks through each question type.
 
-### Example Usage
+### Question types
+
+| `type` | Answer |
+| - | - |
+| `noul` | Probability the statement is true |
+| `predicate` | Same as `noul` |
+| `choice` | Winning key and probabilities |
+| `score` | Expected score and probabilities |
+| `box` | Bounding box in an image |
+| `extract_text` | String |
+| `extract_number` | Number |
+| `extract_date` | ISO date |
+| `extract_time` | Time of day |
+| `extract_datetime` | ISO date and time |
+| `extract_duration` | Length of time |
+| `extract_estimate` | Number or date distribution |
+| `extract_forecast` | One estimate per step |
+| `multi_extract_text` | List of strings |
+| `multi_extract_number` | List of numbers |
+| `multi_extract_date` | List of ISO dates |
+
+`extract_*` and `multi_extract_*` questions take their settings in `criteria`. A value answer's `value` is `null` when the probability of no answer passes `criteria.null_threshold`, and `choice` and `score` answers can omit `probabilities`.
+
+### Mixed requests
+
+A request that mixes value questions with `noul`, `predicate`, `choice`, `score` or `box` runs as one generation on an endpoint that serves both. The answers are merged, usage is summed, and the request succeeds or fails as a whole. See [Mixed requests](https://openrouter.ai/docs/client-sdks/python/docs/guides/features/decisions-v1#mixed-requests).
+
+### Errors
+
+A question type, setting or asset the endpoint cannot serve fails with `400` before anything is sent upstream. A failed request is not billed. See [Capability errors](https://openrouter.ai/docs/client-sdks/python/docs/guides/features/decisions-v1#capability-errors).
+
+### Example Usage: judgment\_and\_value
 
 ```python theme={null}
 from openrouter import OpenRouter
@@ -40,13 +71,36 @@ with OpenRouter(
     api_key=os.getenv("OPENROUTER_API_KEY", ""),
 ) as open_router:
 
-    res = open_router.alpha.decisions.create(model="typesafe/jev-1.13", questions={
+    res = open_router.decisions.create(model="liquid/d1.2", questions={
+        "invoice_number": {
+            "type": "extract_text",
+        },
+        "is_churn_risk": {
+            "type": "noul",
+        },
+    })
+
+    # Handle response
+    print(res)
+
+```
+
+### Example Usage: judgments
+
+```python theme={null}
+from openrouter import OpenRouter
+import os
+
+
+with OpenRouter(
+    http_referer="<value>",
+    x_open_router_title="<value>",
+    x_open_router_categories="<value>",
+    api_key=os.getenv("OPENROUTER_API_KEY", ""),
+) as open_router:
+
+    res = open_router.decisions.create(model="typesafe/jev-1.13", questions={
         "is_bug": {
-            "criteria": {
-                "false": "The customer is asking a question or requesting a feature.",
-                "true": "The customer describes broken or unexpected product behavior.",
-            },
-            "instructions": "Is the customer reporting a software defect?",
             "type": "noul",
         },
         "team": {
@@ -55,7 +109,6 @@ with OpenRouter(
                 "frontend": "Rendering, layout, or browser compatibility issues.",
                 "payments": "Checkout, billing, or payment processing issues.",
             },
-            "instructions": "Which team should own this ticket?",
             "type": "choice",
         },
         "urgency": {
@@ -64,12 +117,8 @@ with OpenRouter(
                 "Should be fixed this week",
                 "Blocking revenue right now",
             ],
-            "instructions": "How urgent is this ticket?",
             "type": "score",
         },
-    }, state={
-        "customer_tier": "enterprise",
-        "ticket": "My checkout page shows a blank screen after I click Pay. I have tried two browsers.",
     })
 
     # Handle response
@@ -82,22 +131,22 @@ with OpenRouter(
 | Parameter | Type | Required | Description | Example |
 | - | - | - | - | - |
 | `model` | *str* | ✔️ | N/A | |
-| `questions` | Dict\[str, [components.Questions](https://openrouter.ai/docs/client-sdks/python/components/questions.mdx)] | ✔️ | N/A | |
-| `state` | [components.State](https://openrouter.ai/docs/client-sdks/python/components/state.mdx) | ✔️ | The content to evaluate: a plain string, or a JSON object or array of related context. | |
+| `questions` | Dict\[str, [components.DecisionsV1RequestQuestions](https://openrouter.ai/docs/client-sdks/python/components/decisionsv1requestquestions.mdx)] | ✔️ | Questions keyed by name; each answer is returned under the same key. | |
 | `http_referer` | *Optional\[str]* | ➖ | The app identifier should be your app's URL and is used as the primary identifier for rankings. This is used to track API usage per application.  | |
 | `x_open_router_title` | *Optional\[str]* | ➖ | The app display name allows you to customize how your app appears in OpenRouter's dashboard.  | |
 | `x_open_router_categories` | *Optional\[str]* | ➖ | Comma-separated list of app categories (e.g. "cli-agent,cloud-agent"). Used for marketplace rankings.  | |
-| `assets` | Dict\[str, [components.DecisionsImageAsset](https://openrouter.ai/docs/client-sdks/python/components/decisionsimageasset.mdx)] | ➖ | Images keyed by reference string, as in TypeSafe's API. Write a reference wherever the image belongs in `state`, `instructions`, or `criteria`; every asset must be referenced at least once, or the request fails with `400` naming the unused key. TypeSafe Jev endpoints receive `assets` as written and read a reference as a whole string value or inside longer text. Every other provider has each whole-string reference resolved to an `image_url` part before the request is sent, so it is accepted only where that provider reads `image_url` parts (top-level `state` items), and a reference inside longer text fails with `400`. `image_url` parts and `assets` can be mixed in one request. | |
+| `assets` | Dict\[str, [components.ExtractionAsset](https://openrouter.ai/docs/client-sdks/python/components/extractionasset.mdx)] | ➖ | Assets keyed by reference string. Value questions read images and PDFs from here. Write a reference wherever the asset belongs in `state` or a question `instructions`; every asset must be referenced at least once. A value-only request with an empty or omitted `state` is the exception: its assets are read without a reference, as on `/api/alpha/extractions`. Requests with `noul`, `choice`, `score` or `box` questions follow `/api/alpha/decisions`, which takes PNG and JPEG assets only and always requires a reference. When value questions carry two or more assets, an object or array `state` cannot name an asset as a whole value (for example `{"receipt": "receipt_a"}`), because the extractor reads images by position and cannot map the key; that returns 400. Name it inside a string `state` or a question `instructions` instead. | |
 | `provider` | [OptionalNullable\[components.ProviderPreferences\]](https://openrouter.ai/docs/client-sdks/python/components/providerpreferences.mdx) | ➖ | N/A | \{ "allow\_fallbacks": true } |
+| `reference_date` | *Optional\[str]* | ➖ | ISO date that anchors dates written without a year in `extract_date`, `extract_datetime` and `multi_extract_date` answers, as on `/api/alpha/extractions`. Other question types do not read it. | |
 | `session_id` | *Optional\[str]* | ➖ | A unique identifier for grouping related requests (e.g., a conversation or agent workflow). Used for observability grouping in Broadcast and private logging; never sent to the provider. If provided in both the request body and the x-session-id header, the body value takes precedence. Maximum of 256 characters. | session-1234 |
+| `state` | [Optional\[components.DecisionsV1RequestState\]](https://openrouter.ai/docs/client-sdks/python/components/decisionsv1requeststate.mdx) | ➖ | The content to evaluate: a plain string, or a JSON object or array of related context. Required when any question is `noul`, `choice`, `score` or `box`: omitting it then returns 400. A request whose questions are all value questions may omit it when it carries assets. Value questions read an object or array `state` as its JSON serialization, so their span offsets index that string, not the original field values; inline `image_url`, `input_audio` and `video_url` parts are not read by value questions and are rejected with 400. | |
 | `trace` | [Optional\[components.TraceConfig\]](https://openrouter.ai/docs/client-sdks/python/components/traceconfig.mdx) | ➖ | Metadata for observability and tracing. Known keys (trace\_id, trace\_name, span\_name, generation\_name, parent\_span\_id) have special handling. Additional keys are passed through as custom metadata to configured broadcast destinations. | \{ "trace\_id": "trace-abc123", "trace\_name": "my-app-trace" } |
 | `user` | *Optional\[str]* | ➖ | N/A | |
 | `retries` | [Optional\[utils.RetryConfig\]](https://openrouter.ai/docs/client-sdks/python/models/utils/retryconfig.mdx) | ➖ | Configuration to override the default retry behavior of the client. | |
-| `server_url` | *Optional\[str]* | ➖ | An optional server URL to use. | [http://localhost:8080](http://localhost:8080) |
 
 ### Response
 
-**[components.DecisionsResponse](https://openrouter.ai/docs/client-sdks/python/components/decisionsresponse.mdx)**
+**[components.DecisionsV1Response](https://openrouter.ai/docs/client-sdks/python/components/decisionsv1response.mdx)**
 
 ### Errors
 
