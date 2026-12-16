@@ -1026,6 +1026,7 @@ components:
         - Io Net
         - Inferact vLLM
         - Inflection
+        - Inworld
         - Juice
         - KT
         - LangChain
@@ -1324,6 +1325,9 @@ components:
           additionalProperties: {}
           type: object
         inocloud:
+          additionalProperties: {}
+          type: object
+        inworld:
           additionalProperties: {}
           type: object
         io-net:

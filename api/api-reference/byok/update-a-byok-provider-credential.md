@@ -966,6 +966,7 @@ components:
         - inference-net
         - infermatic
         - inflection
+        - inworld
         - io-net
         - ionstream
         - juice

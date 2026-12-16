@@ -1174,6 +1174,7 @@ components:
         - Io Net
         - Inferact vLLM
         - Inflection
+        - Inworld
         - Juice
         - KT
         - LangChain

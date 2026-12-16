@@ -410,12 +410,6 @@ The following documented routes reject regular API keys and must be called with 
 | `DELETE` | `/api/v1/byok/{id}` | [Delete a BYOK provider credential](../../../api/api-reference/byok/delete-a-byok-provider-credential.md) |
 | `PATCH` | `/api/v1/byok/{id}` | [Update a BYOK provider credential](../../../api/api-reference/byok/update-a-byok-provider-credential.md) |
 
-### Credits
-
-| Method | Route | Reference |
-| - | - | - |
-| `GET` | `/api/v1/credits` | [Get remaining credits](../../../api/api-reference/credits/get-remaining-credits.md) |
-
 ### External Users
 
 | Method | Route | Reference |

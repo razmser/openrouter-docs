@@ -1156,6 +1156,13 @@ components:
         confidence:
           format: double
           type: number
+        evidence:
+          description: >-
+            Supporting excerpts for this answer, when available. An empty array
+            means the provider returned no excerpts.
+          items:
+            $ref: '#/components/schemas/DecisionsEvidence'
+          type: array
         probabilities:
           additionalProperties:
             format: double
@@ -1174,6 +1181,13 @@ components:
         confidence:
           format: double
           type: number
+        evidence:
+          description: >-
+            Supporting excerpts for this answer, when available. An empty array
+            means the provider returned no excerpts.
+          items:
+            $ref: '#/components/schemas/DecisionsEvidence'
+          type: array
         noul:
           format: double
           type: number
@@ -1203,6 +1217,13 @@ components:
         confidence:
           format: double
           type: number
+        evidence:
+          description: >-
+            Supporting excerpts for this answer, when available. An empty array
+            means the provider returned no excerpts.
+          items:
+            $ref: '#/components/schemas/DecisionsEvidence'
+          type: array
         legend:
           additionalProperties:
             anyOf:
@@ -1570,6 +1591,7 @@ components:
         - Io Net
         - Inferact vLLM
         - Inflection
+        - Inworld
         - Juice
         - KT
         - LangChain
@@ -1868,6 +1890,9 @@ components:
           additionalProperties: {}
           type: object
         inocloud:
+          additionalProperties: {}
+          type: object
+        inworld:
           additionalProperties: {}
           type: object
         io-net:
@@ -2240,6 +2265,39 @@ components:
             - string
             - 'null'
       type: object
+    DecisionsEvidence:
+      description: >-
+        A supporting excerpt with offsets in the provider’s formatted input, a
+        relevance score and references to the original input.
+      properties:
+        end:
+          type: integer
+        native_sources:
+          description: >-
+            Original LangSmith references that needed conversion to a path or
+            lacked a complete range. Only references with both offsets also
+            appear in sources.
+          items:
+            $ref: '#/components/schemas/DecisionsNativeEvidenceSource'
+          type: array
+        score:
+          format: double
+          type: number
+        sources:
+          items:
+            $ref: '#/components/schemas/DecisionsEvidenceSource'
+          type: array
+        start:
+          type: integer
+        text:
+          type: string
+      required:
+        - start
+        - end
+        - text
+        - score
+        - sources
+      type: object
     PercentileLatencyCutoffs:
       description: >-
         Percentile-based latency cutoffs. All specified cutoffs must be met for
@@ -2306,6 +2364,59 @@ components:
             - number
             - 'null'
       type: object
+    DecisionsNativeEvidenceSource:
+      properties:
+        block:
+          description: Zero-based content block index, or null for plain text.
+          type:
+            - integer
+            - 'null'
+        end:
+          type: integer
+        message:
+          type: integer
+        path:
+          items:
+            $ref: '#/components/schemas/DecisionsNativePathSegment'
+          type: array
+        start:
+          type: integer
+      required:
+        - message
+        - block
+      type: object
+    DecisionsEvidenceSource:
+      description: >-
+        A text range located by a path (optionally relative to a message) or by
+        a message and block pair.
+      properties:
+        block:
+          description: Zero-based content block index within the specified message.
+          type: integer
+        end:
+          type: integer
+        message:
+          description: Zero-based message index in the input.
+          type: integer
+        path:
+          description: >-
+            Field names and array indices from state, or from the specified
+            message, to the source text.
+          items:
+            anyOf:
+              - type: string
+              - type: integer
+          type: array
+        start:
+          type: integer
+      required:
+        - start
+        - end
+      type: object
+    DecisionsNativePathSegment:
+      anyOf:
+        - type: string
+        - type: integer
   securitySchemes:
     apiKey:
       description: API key as bearer token in Authorization header

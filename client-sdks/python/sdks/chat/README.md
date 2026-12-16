@@ -106,7 +106,7 @@ with OpenRouter(
 | `max_tokens` | *OptionalNullable\[int]* | ➖ | Maximum tokens (deprecated, use max\_completion\_tokens). Note: some providers enforce a minimum of 16. | 100 |
 | `metadata` | Dict\[str, *str*] | ➖ | Key-value pairs for additional object information (max 16 pairs, 64 char keys, 512 char values) | \{ "session\_id": "session-456", "user\_id": "user-123" } |
 | `min_p` | *OptionalNullable\[float]* | ➖ | Minimum probability threshold relative to the most likely token. Tokens with probability below min\_p \* (probability of top token) are filtered out. Not all providers support this parameter. | 0.1 |
-| `modalities` | List\[[components.Modality](https://openrouter.ai/docs/client-sdks/python/components/modality.mdx)] | ➖ | Output modalities for the response. Supported values are "text", "image", and "audio". | \[ "text", "image" ] |
+| `modalities` | List\[[components.ChatRequestModality](https://openrouter.ai/docs/client-sdks/python/components/chatrequestmodality.mdx)] | ➖ | Output modalities for the response. Supported values are "text", "image", and "audio". | \[ "text", "image" ] |
 | `model` | *Optional\[str]* | ➖ | Model to use for completion | openai/gpt-4 |
 | `models` | List\[*str*] | ➖ | Models to use for completion | \[ "openai/gpt-4", "openai/gpt-4o" ] |
 | `parallel_tool_calls` | *OptionalNullable\[bool]* | ➖ | Whether to enable parallel function calling during tool use. When true, the model may generate multiple tool calls in a single response. | true |

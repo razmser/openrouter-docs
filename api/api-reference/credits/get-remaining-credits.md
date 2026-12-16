@@ -12,7 +12,7 @@ agent:
 
 # Get remaining credits
 
-> Get total credits purchased and used for the authenticated user. [Management key](../../../guides/overview/auth/management-api-keys.md) required.
+> Get total credits purchased and used for the authenticated user, along with active grant totals when present. Organization accounts require a management key or a key created by an organization admin. [API key](https://openrouter.ai/docs/api-reference/authentication) required.
 
 
 
@@ -159,9 +159,10 @@ paths:
         - Credits
       summary: Get remaining credits
       description: >-
-        Get total credits purchased and used for the authenticated user.
-        [Management key](/docs/guides/overview/auth/management-api-keys)
-        required.
+        Get total credits purchased and used for the authenticated user, along
+        with active grant totals when present. Organization accounts require a
+        management key or a key created by an organization admin. [API
+        key](/docs/api-reference/authentication) required.
       operationId: getCredits
       responses:
         '200':
@@ -172,7 +173,9 @@ paths:
                   total_credits: 100.5
                   total_usage: 25.75
               schema:
-                description: Total credits purchased and used
+                description: >-
+                  Total credits purchased and used, plus active grant totals
+                  when present
                 example:
                   data:
                     total_credits: 100.5
@@ -183,6 +186,23 @@ paths:
                       total_credits: 100.5
                       total_usage: 25.75
                     properties:
+                      grant_credits:
+                        description: >-
+                          Total credits across active (unexpired, non-exhausted)
+                          credit pool grants; omitted when the account has none.
+                          Grants may expire or carry model, provider, or author
+                          restrictions.
+                        example: 250
+                        format: double
+                        type: number
+                      grant_usage:
+                        description: >-
+                          Total credits used across active (unexpired,
+                          non-exhausted) credit pool grants, including pending
+                          reservations; omitted when the account has none.
+                        example: 102.43
+                        format: double
+                        type: number
                       total_credits:
                         description: Total credits purchased
                         example: 100.5

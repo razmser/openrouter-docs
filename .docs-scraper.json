@@ -458,6 +458,7 @@
     "cookbook/video-generation/reference-to-video.md": "https://openrouter.ai/docs/cookbook/video-generation/reference-to-video.md",
     "cookbook/video-generation/text-to-video.md": "https://openrouter.ai/docs/cookbook/video-generation/text-to-video.md",
     "cookbook/video-generation/video-generation-webhooks.md": "https://openrouter.ai/docs/cookbook/video-generation/video-generation-webhooks.md",
+    "cookbook/video-understanding/read-video-frames-and-audio.md": "https://openrouter.ai/docs/cookbook/video-understanding/read-video-frames-and-audio.md",
     "faq.md": "https://openrouter.ai/docs/faq.md",
     "guides/best-practices/capping-shared-agent-keys.md": "https://openrouter.ai/docs/guides/best-practices/capping-shared-agent-keys.md",
     "guides/best-practices/latency-and-performance.md": "https://openrouter.ai/docs/guides/best-practices/latency-and-performance.md",

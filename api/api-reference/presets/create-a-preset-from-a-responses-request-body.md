@@ -638,6 +638,7 @@ components:
               - $ref: '#/components/schemas/ToolSearchServerTool'
               - $ref: '#/components/schemas/McpServerTool_OpenRouter'
               - $ref: '#/components/schemas/ClockTool'
+              - $ref: '#/components/schemas/VideoReadTool'
           type: array
         top_k:
           type: integer
@@ -1143,6 +1144,10 @@ components:
               - $ref: '#/components/schemas/ClockCallOutputItem'
               - $ref: '#/components/schemas/ToolSearchCallItem'
               - $ref: '#/components/schemas/ToolSearchOutputItem'
+              - $ref: '#/components/schemas/VideoMetadataCallItem'
+              - $ref: '#/components/schemas/VideoMetadataCallOutputItem'
+              - $ref: '#/components/schemas/VideoReadCallItem'
+              - $ref: '#/components/schemas/VideoReadCallOutputItem'
           type: array
       description: Input for a response request - can be a string or array of items
       example:
@@ -3243,6 +3248,31 @@ components:
       required:
         - type
       type: object
+    VideoReadTool:
+      additionalProperties: false
+      description: >-
+        Lets GPT-6.3 Astra ask your app for frames and audio from a video you
+        reference with `input_video_reference`. Supply it once.
+      example:
+        execution: client
+        type: video_read
+      properties:
+        execution:
+          description: >-
+            Where the video is read. Only `client` is supported: your app reads
+            the frames and audio and returns them.
+          enum:
+            - client
+          example: client
+          type: string
+        type:
+          enum:
+            - video_read
+          type: string
+      required:
+        - type
+        - execution
+      type: object
     TraceConfig:
       additionalProperties: {}
       description: >-
@@ -3494,6 +3524,7 @@ components:
                   - $ref: '#/components/schemas/InputFile'
                   - $ref: '#/components/schemas/InputAudio'
                   - $ref: '#/components/schemas/InputVideo'
+                  - $ref: '#/components/schemas/InputVideoReference'
               type: array
             - type: string
             - type: 'null'
@@ -3562,6 +3593,7 @@ components:
               - $ref: '#/components/schemas/InputFile'
               - $ref: '#/components/schemas/InputAudio'
               - $ref: '#/components/schemas/InputVideo'
+              - $ref: '#/components/schemas/InputVideoReference'
           type:
             - array
             - 'null'
@@ -5698,6 +5730,7 @@ components:
                 type: object
               - $ref: '#/components/schemas/McpServerTool_OpenRouter'
               - $ref: '#/components/schemas/ClockTool'
+              - $ref: '#/components/schemas/VideoReadTool'
           type: array
         type:
           enum:
@@ -6116,6 +6149,7 @@ components:
                 type: object
               - $ref: '#/components/schemas/McpServerTool_OpenRouter'
               - $ref: '#/components/schemas/ClockTool'
+              - $ref: '#/components/schemas/VideoReadTool'
           type: array
         type:
           enum:
@@ -6126,6 +6160,246 @@ components:
         - call_id
         - execution
         - tools
+      type: object
+    VideoMetadataCallItem:
+      additionalProperties: {}
+      description: A replayed request from the model for the metadata of a video.
+      example:
+        call_id: call_meta
+        execution: client
+        id: vmc_123
+        type: video_metadata_call
+        video_id: checkout
+      properties:
+        call_id:
+          maxLength: 256
+          minLength: 1
+          type: string
+        execution:
+          description: >-
+            Where the video is read. Only `client` is supported: your app reads
+            the frames and audio and returns them.
+          enum:
+            - client
+          example: client
+          type: string
+        id:
+          maxLength: 256
+          minLength: 1
+          type:
+            - string
+            - 'null'
+        type:
+          enum:
+            - video_metadata_call
+          type: string
+        video_id:
+          description: >-
+            Your own identifier for the video. It is never resolved by
+            OpenRouter or OpenAI.
+          example: checkout
+          minLength: 1
+          type:
+            - string
+            - 'null'
+      required:
+        - type
+        - call_id
+        - execution
+      type: object
+    VideoMetadataCallOutputItem:
+      additionalProperties: {}
+      description: Your answer to a `video_metadata_call`, matched by `call_id`.
+      example:
+        call_id: call_meta
+        execution: client
+        output:
+          duration_seconds: 12
+          has_audio: true
+          height: 1080
+          source_fps: 30
+          width: 1920
+        type: video_metadata_call_output
+      properties:
+        call_id:
+          maxLength: 256
+          minLength: 1
+          type: string
+        execution:
+          description: >-
+            Where the video is read. Only `client` is supported: your app reads
+            the frames and audio and returns them.
+          enum:
+            - client
+          example: client
+          type: string
+        id:
+          maxLength: 256
+          minLength: 1
+          type:
+            - string
+            - 'null'
+        output:
+          anyOf:
+            - $ref: '#/components/schemas/VideoMetadata'
+            - description: >-
+                A short diagnostic for the model when the result could not be
+                produced.
+              example: The video could not be decoded.
+              type: string
+        type:
+          enum:
+            - video_metadata_call_output
+          type: string
+      required:
+        - type
+        - call_id
+        - execution
+        - output
+      type: object
+    VideoReadCallItem:
+      additionalProperties: {}
+      description: >-
+        A replayed request from the model for frames or audio. Send every field
+        back unchanged, including `compression`.
+      example:
+        call_id: call_123
+        compression: 0.05
+        end_seconds: 3
+        execution: client
+        frames:
+          fps: 2
+          size:
+            height: 432
+            width: 768
+        id: vrc_123
+        modalities:
+          - frames
+          - audio
+        start_seconds: 1
+        status: completed
+        type: video_read_call
+        video_id: checkout
+      properties:
+        call_id:
+          maxLength: 256
+          minLength: 1
+          type: string
+        compression:
+          format: double
+          type:
+            - number
+            - 'null'
+        end_seconds:
+          format: double
+          type: number
+        execution:
+          description: >-
+            Where the video is read. Only `client` is supported: your app reads
+            the frames and audio and returns them.
+          enum:
+            - client
+          example: client
+          type: string
+        frames:
+          $ref: '#/components/schemas/VideoReadFrames'
+        id:
+          maxLength: 256
+          minLength: 1
+          type:
+            - string
+            - 'null'
+        modalities:
+          items:
+            enum:
+              - frames
+              - audio
+            type: string
+          type: array
+        start_seconds:
+          format: double
+          type: number
+        status:
+          enum:
+            - in_progress
+            - completed
+            - incomplete
+          type: string
+        type:
+          enum:
+            - video_read_call
+          type: string
+        video_id:
+          description: >-
+            Your own identifier for the video. It is never resolved by
+            OpenRouter or OpenAI.
+          example: checkout
+          minLength: 1
+          type:
+            - string
+            - 'null'
+      required:
+        - type
+        - call_id
+        - execution
+        - status
+        - start_seconds
+        - end_seconds
+        - modalities
+      type: object
+    VideoReadCallOutputItem:
+      additionalProperties: {}
+      description: Your answer to a `video_read_call`, matched by `call_id`.
+      example:
+        call_id: call_123
+        execution: client
+        output:
+          frames:
+            - image_url: data:image/jpeg;base64,/9j/4AAQ
+              timestamp_seconds: 1
+        status: completed
+        type: video_read_call_output
+      properties:
+        call_id:
+          maxLength: 256
+          minLength: 1
+          type: string
+        execution:
+          description: >-
+            Where the video is read. Only `client` is supported: your app reads
+            the frames and audio and returns them.
+          enum:
+            - client
+          example: client
+          type: string
+        id:
+          maxLength: 256
+          minLength: 1
+          type:
+            - string
+            - 'null'
+        output:
+          anyOf:
+            - $ref: '#/components/schemas/VideoReadResult'
+            - description: >-
+                A short diagnostic for the model when the result could not be
+                produced.
+              example: The video could not be decoded.
+              type: string
+        status:
+          enum:
+            - completed
+          type: string
+        type:
+          enum:
+            - video_read_call_output
+          type: string
+      required:
+        - type
+        - call_id
+        - execution
+        - status
+        - output
       type: object
     AlignmentRule:
       additionalProperties: false
@@ -6454,6 +6728,7 @@ components:
         - Io Net
         - Inferact vLLM
         - Inflection
+        - Inworld
         - Juice
         - KT
         - LangChain
@@ -6752,6 +7027,9 @@ components:
           additionalProperties: {}
           type: object
         inocloud:
+          additionalProperties: {}
+          type: object
+        inworld:
           additionalProperties: {}
           type: object
         io-net:
@@ -8366,6 +8644,42 @@ components:
         - type
         - video_url
       type: object
+    InputVideoReference:
+      additionalProperties: false
+      description: >-
+        A video your app holds. The model reads it through `video_read` calls
+        instead of receiving the file. Requires the `video_read` tool.
+      example:
+        execution: client
+        type: input_video_reference
+        video_id: checkout
+      properties:
+        execution:
+          description: >-
+            Where the video is read. Only `client` is supported: your app reads
+            the frames and audio and returns them.
+          enum:
+            - client
+          example: client
+          type: string
+        prompt_cache_breakpoint:
+          $ref: '#/components/schemas/PromptCacheBreakpoint'
+        type:
+          enum:
+            - input_video_reference
+          type: string
+        video_id:
+          description: >-
+            Your own identifier for the video. It is never resolved by
+            OpenRouter or OpenAI.
+          example: checkout
+          minLength: 1
+          type: string
+      required:
+        - type
+        - execution
+        - video_id
+      type: object
     ToolCallStatus:
       enum:
         - in_progress
@@ -8906,6 +9220,141 @@ components:
           type: array
       required:
         - add
+      type: object
+    VideoMetadata:
+      additionalProperties: {}
+      description: Metadata your app read from the video.
+      example:
+        duration_seconds: 12
+        has_audio: true
+        height: 1080
+        source_fps: 30
+        width: 1920
+      properties:
+        duration_seconds:
+          format: double
+          type: number
+        has_audio:
+          type: boolean
+        height:
+          format: double
+          type: number
+        source_fps:
+          format: double
+          type:
+            - number
+            - 'null'
+        width:
+          format: double
+          type: number
+      required:
+        - duration_seconds
+        - width
+        - height
+        - has_audio
+      type: object
+    VideoReadFrames:
+      additionalProperties: {}
+      description: >-
+        How to sample frames: crop in source pixels first, then resize to
+        `size`.
+      example:
+        fps: 2
+        size:
+          height: 432
+          width: 768
+      properties:
+        crop:
+          additionalProperties: {}
+          properties:
+            height:
+              format: double
+              type: number
+            width:
+              format: double
+              type: number
+            x:
+              format: double
+              type: number
+            'y':
+              format: double
+              type: number
+          required:
+            - x
+            - 'y'
+            - width
+            - height
+          type:
+            - object
+            - 'null'
+        fps:
+          format: double
+          type: number
+        size:
+          additionalProperties: {}
+          properties:
+            height:
+              format: double
+              type: number
+            width:
+              format: double
+              type: number
+          required:
+            - width
+            - height
+          type:
+            - object
+            - 'null'
+      required:
+        - fps
+      type:
+        - object
+        - 'null'
+    VideoReadResult:
+      additionalProperties: {}
+      description: >-
+        Frames as PNG or JPEG data URLs in timestamp order, and audio as one WAV
+        or M4A data URL.
+      example:
+        audio:
+          audio_url: data:audio/wav;base64,UklGRg==
+          start_seconds: 1
+        frames:
+          - image_url: data:image/jpeg;base64,/9j/4AAQ
+            timestamp_seconds: 1
+      properties:
+        audio:
+          additionalProperties: {}
+          properties:
+            audio_url:
+              type: string
+            start_seconds:
+              format: double
+              type: number
+          required:
+            - start_seconds
+            - audio_url
+          type:
+            - object
+            - 'null'
+        frames:
+          items:
+            additionalProperties: {}
+            properties:
+              image_url:
+                type: string
+              timestamp_seconds:
+                format: double
+                type: number
+            required:
+              - timestamp_seconds
+              - image_url
+            type: object
+          type:
+            - array
+            - 'null'
+        prompt_cache_breakpoint:
+          $ref: '#/components/schemas/PromptCacheBreakpoint'
       type: object
     ArmorAutoMode:
       properties:

@@ -282,6 +282,7 @@ paths:
               - inference-net
               - infermatic
               - inflection
+              - inworld
               - io-net
               - ionstream
               - juice
@@ -892,6 +893,7 @@ components:
         - inference-net
         - infermatic
         - inflection
+        - inworld
         - io-net
         - ionstream
         - juice

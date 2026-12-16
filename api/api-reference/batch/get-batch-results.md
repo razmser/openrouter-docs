@@ -2715,6 +2715,8 @@ components:
                 reasoning: '#/components/schemas/OutputItemReasoning'
                 reasoning_deadline: '#/components/schemas/ReasoningDeadlineItem'
                 tool_search_call: '#/components/schemas/OutputItemToolSearchCall'
+                video_metadata_call: '#/components/schemas/OutputItemVideoMetadataCall'
+                video_read_call: '#/components/schemas/OutputItemVideoReadCall'
                 web_search_call: '#/components/schemas/OutputItemWebSearchCall'
               propertyName: type
             oneOf:
@@ -2736,6 +2738,8 @@ components:
               - $ref: '#/components/schemas/OutputItemMcpCall'
               - $ref: '#/components/schemas/OutputItemMcpApprovalRequest'
               - $ref: '#/components/schemas/OutputItemToolSearchCall'
+              - $ref: '#/components/schemas/OutputItemVideoMetadataCall'
+              - $ref: '#/components/schemas/OutputItemVideoReadCall'
           type: array
         output_text:
           type: string
@@ -2854,6 +2858,7 @@ components:
               - $ref: '#/components/schemas/CustomTool'
               - $ref: '#/components/schemas/NamespaceTool'
               - $ref: '#/components/schemas/ClockTool'
+              - $ref: '#/components/schemas/VideoReadTool'
           type: array
         top_logprobs:
           type: integer
@@ -3010,6 +3015,8 @@ components:
           shell_call: '#/components/schemas/OutputShellCallItem'
           shell_call_output: '#/components/schemas/OutputShellCallOutputItem'
           tool_search_call: '#/components/schemas/OutputToolSearchCallItem'
+          video_metadata_call: '#/components/schemas/OutputItemVideoMetadataCall'
+          video_read_call: '#/components/schemas/OutputItemVideoReadCall'
           web_search_call: '#/components/schemas/OutputWebSearchCallItem'
         propertyName: type
       example:
@@ -3061,6 +3068,8 @@ components:
         - $ref: '#/components/schemas/OutputCustomToolCallItem'
         - $ref: '#/components/schemas/OutputToolSearchCallItem'
         - $ref: '#/components/schemas/OutputArmorBlockedItem'
+        - $ref: '#/components/schemas/OutputItemVideoMetadataCall'
+        - $ref: '#/components/schemas/OutputItemVideoReadCall'
     TextExtendedConfig:
       allOf:
         - $ref: '#/components/schemas/TextConfig'
@@ -4962,6 +4971,107 @@ components:
         - type
         - call_id
       type: object
+    OutputItemVideoMetadataCall:
+      additionalProperties: {}
+      description: >-
+        The model asks your app for the metadata of a video. Answer with a
+        `video_metadata_call_output`.
+      example:
+        call_id: call_meta
+        execution: client
+        id: vmc_123
+        type: video_metadata_call
+        video_id: checkout
+      properties:
+        call_id:
+          maxLength: 256
+          minLength: 1
+          type: string
+        execution:
+          type: string
+        id:
+          maxLength: 256
+          minLength: 1
+          type: string
+        type:
+          enum:
+            - video_metadata_call
+          type: string
+        video_id:
+          type: string
+      required:
+        - type
+        - id
+        - call_id
+      type: object
+    OutputItemVideoReadCall:
+      additionalProperties: {}
+      description: >-
+        The model asks your app for frames or audio from a video. Answer with a
+        `video_read_call_output`, and replay this item unchanged.
+      example:
+        call_id: call_123
+        compression: 0.05
+        end_seconds: 3
+        execution: client
+        frames:
+          fps: 2
+          size:
+            height: 432
+            width: 768
+        id: vrc_123
+        modalities:
+          - frames
+          - audio
+        start_seconds: 1
+        status: completed
+        type: video_read_call
+        video_id: checkout
+      properties:
+        call_id:
+          maxLength: 256
+          minLength: 1
+          type: string
+        compression:
+          format: double
+          type:
+            - number
+            - 'null'
+        end_seconds:
+          format: double
+          type: number
+        execution:
+          type: string
+        frames:
+          $ref: '#/components/schemas/VideoReadFrames'
+        id:
+          maxLength: 256
+          minLength: 1
+          type: string
+        modalities:
+          items:
+            type: string
+          type: array
+        start_seconds:
+          format: double
+          type: number
+        status:
+          enum:
+            - in_progress
+            - completed
+            - incomplete
+          type: string
+        type:
+          enum:
+            - video_read_call
+          type: string
+        video_id:
+          type: string
+      required:
+        - type
+        - id
+        - call_id
+      type: object
     OutputItemWebSearchCall:
       additionalProperties: {}
       example:
@@ -5838,6 +5948,31 @@ components:
           type: string
       required:
         - type
+      type: object
+    VideoReadTool:
+      additionalProperties: false
+      description: >-
+        Lets GPT-6.3 Astra ask your app for frames and audio from a video you
+        reference with `input_video_reference`. Supply it once.
+      example:
+        execution: client
+        type: video_read
+      properties:
+        execution:
+          description: >-
+            Where the video is read. Only `client` is supported: your app reads
+            the frames and audio and returns them.
+          enum:
+            - client
+          example: client
+          type: string
+        type:
+          enum:
+            - video_read
+          type: string
+      required:
+        - type
+        - execution
       type: object
     Truncation:
       enum:
@@ -8585,6 +8720,63 @@ components:
         - type
         - text
       type: object
+    VideoReadFrames:
+      additionalProperties: {}
+      description: >-
+        How to sample frames: crop in source pixels first, then resize to
+        `size`.
+      example:
+        fps: 2
+        size:
+          height: 432
+          width: 768
+      properties:
+        crop:
+          additionalProperties: {}
+          properties:
+            height:
+              format: double
+              type: number
+            width:
+              format: double
+              type: number
+            x:
+              format: double
+              type: number
+            'y':
+              format: double
+              type: number
+          required:
+            - x
+            - 'y'
+            - width
+            - height
+          type:
+            - object
+            - 'null'
+        fps:
+          format: double
+          type: number
+        size:
+          additionalProperties: {}
+          properties:
+            height:
+              format: double
+              type: number
+            width:
+              format: double
+              type: number
+          required:
+            - width
+            - height
+          type:
+            - object
+            - 'null'
+      required:
+        - fps
+      type:
+        - object
+        - 'null'
     WebSearchSource:
       example:
         type: url
@@ -10093,6 +10285,8 @@ components:
             reasoning: '#/components/schemas/OutputItemReasoning'
             reasoning_deadline: '#/components/schemas/ReasoningDeadlineItem'
             tool_search_call: '#/components/schemas/OutputItemToolSearchCall'
+            video_metadata_call: '#/components/schemas/OutputItemVideoMetadataCall'
+            video_read_call: '#/components/schemas/OutputItemVideoReadCall'
             web_search_call: '#/components/schemas/OutputItemWebSearchCall'
           propertyName: type
         oneOf:
@@ -10114,6 +10308,8 @@ components:
           - $ref: '#/components/schemas/OutputItemMcpCall'
           - $ref: '#/components/schemas/OutputItemMcpApprovalRequest'
           - $ref: '#/components/schemas/OutputItemToolSearchCall'
+          - $ref: '#/components/schemas/OutputItemVideoMetadataCall'
+          - $ref: '#/components/schemas/OutputItemVideoReadCall'
       type: array
     McpProtocolError:
       description: The MCP server returned a protocol-level error

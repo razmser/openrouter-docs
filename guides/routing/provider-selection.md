@@ -14,7 +14,7 @@ agent:
 
 > Route requests to the best provider
 
-For Responses, Chat Completions, and Messages, [default routing](#default-routing) uses each provider's measured price, throughput, latency, and reliability. For the Video API, see [Video provider routing](../overview/multimodal/video-generation.md#provider-routing).
+For Responses, Chat Completions, Messages, and the Image API, [default routing](#default-routing) uses each provider's measured price, speed, and reliability. For the Video API, see [Video provider routing](../overview/multimodal/video-generation.md#provider-routing).
 
 You can customize how your requests are routed using the `provider` object in the request body for the [Responses API](../../api_reference/responses/overview.md), [Chat Completions](../../api/api-reference/chat/create-a-chat-completion.md), and the [Messages API](../../api/api-reference/anthropic-messages/create-a-message.md).
 
@@ -46,7 +46,7 @@ For Responses, Chat Completions, and Messages, the `provider` object can contain
 
 ## Default Routing
 
-This section applies to Responses, Chat Completions, and Messages. The Video API selects one eligible endpoint and does not retry on another provider if submission fails. See [Video provider routing](../overview/multimodal/video-generation.md#provider-routing).
+This section applies to Responses, Chat Completions, Messages, and the Image API. The Video API selects one eligible endpoint and does not retry on another provider if submission fails. See [Video provider routing](../overview/multimodal/video-generation.md#provider-routing).
 
 For each model in your request, OpenRouter picks a provider by comparing what a good response would actually cost you at each one, not by list price alone. Each input is measured from recent production traffic, so routing reacts within minutes when a provider gets faster, slower, or less reliable:
 
@@ -66,6 +66,16 @@ Providers close to the best share most of the traffic, and each request picks on
 If a request fails, the retry is picked the same way from the providers that are left. Follow-up requests in a conversation stay with the same provider while its [prompt cache](../best-practices/prompt-caching.md) is warm.
 
 For more detail on each input, see [How OpenRouter Routes Traffic Between Providers](../providers/traffic-routing.md).
+
+### Image generation models
+
+For a model that generates images, routing compares the same way, with these inputs adjusted for image generation:
+
+* **Effective price**: the expected cost of one image request at each provider. OpenRouter prices the prompt at the provider's prompt price, then prices the model's typical text and image output tokens per request at the provider's text and image output prices. The typical output is measured across all of the model's providers, so callers that request larger images at one provider don't make that provider look more expensive.
+* **Speed**: end-to-end generation time, from sending the request to receiving the finished image. Image models don't stream tokens, so throughput and time to first token don't apply separately.
+* **Quality**: tool-call checks don't apply to image models.
+
+Rate limits, reliability, the limits on top of the shares, and retries work the same way as for text models. This applies to image models whatever API carries the request, including the Image API and Chat Completions.
 
 > [!TIP]
 >
@@ -256,7 +266,7 @@ To explicitly use the default behavior, set `partition: "model"`. For more detai
 
 > [!NOTE]
 >
-> `preferred_max_latency` and `preferred_min_throughput` do *not* guarantee you will get a provider or model with this performance level. However, providers and models that hit your thresholds will be preferred. Specifying these preferences should therefore never prevent your request from being executed. This is different than `max_price`, which will prevent your request from running if the price is not available.
+> `preferred_max_latency` and `preferred_min_throughput` do *not* guarantee you will get a provider or model with this performance level. However, providers and models that hit your thresholds will be preferred. Specifying these preferences should therefore never prevent your request from being executed. This is different than `max_price`, which prevents your request from running when no endpoint is within your price limits.
 
 ### Use Case 1: Route to the Highest Throughput or Lowest Latency Model
 
@@ -797,6 +807,8 @@ To filter providers by price, specify the `max_price` field in the `provider` pa
 For example, the value `{"prompt": 1, "completion": 2}` will route to any provider with a price of `<= $1/m` prompt tokens, and `<= $2/m` completion tokens or less.
 
 Some providers support per request pricing, in which case you can use the `request` attribute of max\_price. Lastly, `image` is also available, which specifies the max price per image you will accept.
+
+We treat endpoints that don't list a per-request price as having a per-request price of 0, so `max_price.request` never filters them out, even when you set it to 0. `max_price.request` limits only the per-request fee, not token charges.
 
 Practically, this field is often combined with a provider `sort` to express, for example, "Use the provider with the highest throughput, as long as it doesn't cost more than `$x/m` tokens."
 

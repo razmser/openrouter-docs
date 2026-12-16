@@ -303,7 +303,7 @@ See [Privacy and regional availability](../server-tools.md#privacy-and-regional-
 | - | - | - | - | - | - |
 | **Domain filtering** | Yes | Yes | Yes | Yes\*\*\* | Varies by provider |
 | **Context size control** | Yes\* | No | Yes\*\* | Yes | No |
-| **API key** | Server-side | BYOK (your key) | Server-side | Server-side | Provider-handled |
+| **API key** | Server-side | Server-side (OpenRouter-managed key) | Server-side | Server-side | Provider-handled |
 
 *\* Exa: limit applies **per result***
 

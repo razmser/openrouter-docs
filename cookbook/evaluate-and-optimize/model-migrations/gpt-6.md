@@ -40,6 +40,8 @@ Existing requests keep working as-is. This guide covers the following features a
 
 The async tool and effort update examples also work on `openai/gpt-6-luna`. Persistent reasoning requires `openai/gpt-6.3-astra`.
 
+GPT-6.3 Astra can also read frames and audio from a video your app holds through the client-executed `video_read` tool. See [Read Video Frames and Audio](../../video-understanding/read-video-frames-and-audio.md).
+
 > [!NOTE]
 >
 > OpenAI supports `configuration_update` on the standard GPT-6 models (`gpt-6-astra`, `gpt-6-sol`, `gpt-6-luna`) and on GPT-6.1 Sol and Terra, in single-agent mode only. Amazon Bedrock also accepts it on GPT-6.2 Astra and Sol. Support on GPT-6.3 Astra has not been confirmed yet. In pro mode (`reasoning.mode: "pro"`, or a `-pro` slug such as `openai/gpt-6-sol-pro`) OpenAI rejects the item with `The 'configuration_update' item type is not supported with pro or tournament models.` Keep mid-conversation effort changes on the standard models. On OpenRouter, a request that carries an update is routed only to endpoints that accept it, and a request for a model that does not support it is rejected with a 400 rather than sent with the update silently dropped.
@@ -318,31 +320,6 @@ OpenAI checks the deadline before each model step. A step that started before th
 Don't execute a `function_call` with `status: "incomplete"`. Its arguments may be partial even if you received `response.output_item.done`. Replay the call unchanged and append a `function_call_output` with the same `call_id` and an explanation such as `"Not executed: incomplete arguments."` before any renewal. OpenAI requires a matching output even for an incomplete call.
 
 If a connection drops, replay from your last complete response. Save tool results by `call_id` so you don't repeat an external action. OpenRouter doesn't support background polling or `previous_response_id` for recovery.
-
-### Codex
-
-Codex sends its Persistent mode as `reasoning.effort: "disabled"`. When the model resolves to GPT-6.3 Astra (`openai/gpt-6.3-astra`, its dated ID `openai/gpt-6.3-astra-20261211`, a `:variant` slug such as `openai/gpt-6.3-astra:nitro`, or a `~latest` alias whose current target is GPT-6.3 Astra), OpenRouter rewrites that request to `reasoning.experimental.persistent.deadline: "24h"` without `reasoning.effort`, keeps the other `reasoning` fields, and adds the hosted clock to `tools`. OpenAI reserves the `clock` namespace for the hosted clock, so OpenRouter drops Codex's own client namespace named `clock` from `additional_tools` input items and from `tools`; every other namespace is kept. The same applies to a `models` list when every entry resolves to GPT-6.3 Astra. Every other model, a `models` list with any other model, and a request that names a preset (such as `openai/gpt-6.3-astra@preset/<slug>` or a `preset` field) still reject `"disabled"` with HTTP 400, because presets are applied after the request is validated.
-
-OpenAI accepts top-level persistent reasoning only on the first request of a conversation. A Codex session that switches to Persistent after earlier turns reaches OpenRouter in one of two shapes, and OpenRouter sends both upstream as the renewal item below with `tools.add` declaring the hosted clock (instead of adding the clock to top-level `tools`, which OpenAI rejects without top-level persistent reasoning) and without Codex's client `clock` namespace:
-
-1. A `configuration_update` item with `reasoning.effort: "disabled"`, which Codex sends with its built-in `openai` provider. OpenRouter replaces that item's `reasoning` with the renewal, adds `tools: { "add": [{ "definition": { "type": "clock" } }] }` on the first switching renewal, and keeps the top-level `reasoning` as sent.
-2. A top-level `reasoning.effort: "disabled"` on a request whose `input` already holds model output (an assistant message, a reasoning item, or a function or custom tool call) and no persistent items yet (no `reasoning_deadline`, `current_time_reminder`, `clock_call` or renewal), which Codex sends with a custom provider that turns off its reasoning-effort override. OpenRouter drops `reasoning.effort`, adds no top-level `experimental`, and inserts one renewal with `tools.add` declaring the hosted clock at the end of `input`, right before the response being generated:
-
-```json theme={null}
-[
-  { "type": "function_call", "call_id": "call_1", "name": "sleep", "arguments": "{\"duration_ms\":1000}" },
-  { "type": "function_call_output", "call_id": "call_1", "output": "Slept for 1000 ms." },
-  { "type": "message", "role": "assistant", "content": [{ "type": "output_text", "text": "Done." }] },
-  { "type": "message", "role": "user", "content": [{ "type": "input_text", "text": "Now wait 20 seconds." }] },
-  {
-    "type": "configuration_update",
-    "reasoning": { "experimental": { "persistent": { "deadline": "24h" } } },
-    "tools": { "add": [{ "definition": { "type": "clock" } }] }
-  }
-]
-```
-
-Codex never sees that renewal, so every later turn arrives with top-level `"disabled"` again. As long as the conversation's first model response came before its first persistent one, OpenRouter switches by renewal on every turn and never sends top-level `experimental`: it inserts the renewal right before the first model response produced in persistent mode, which is where the switch turn sent it. That is the first response in `input` holding a `reasoning_deadline`, `current_time_reminder`, `clock_call` or `clock_call_output`, all of which OpenAI emits as output of a persistent response. A response is a run of output items (assistant messages and every item type a Responses output can hold, such as reasoning, function, custom, hosted and MCP tool calls, and those four timing items) between input items such as user, developer and system messages, the outputs of tools the client runs, `configuration_update` and `additional_tools`. When `input` holds no such item yet, the renewal goes at the end of `input` as above. A history that already holds a renewal gets no second one. A conversation whose first model response was already persistent began in persistent mode and gets the first-request rewrite above. OpenRouter treats a request with a renewal item in `input` as persistent reasoning for routing, validation, and response caching, like one with top-level `reasoning.experimental.persistent`.
 
 ## Safety Policy Blocks
 

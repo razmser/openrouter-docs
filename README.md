@@ -2,7 +2,7 @@
 
 Markdown mirror of [OpenRouter's documentation](https://openrouter.ai/docs/quickstart).
 
-Contains **639 pages**, discovered from the [page index](https://openrouter.ai/docs/llms.txt) and [supplementary index](https://openrouter.ai/docs/sitemap.xml).
+Contains **640 pages**, discovered from the [page index](https://openrouter.ai/docs/llms.txt) and [supplementary index](https://openrouter.ai/docs/sitemap.xml).
 
 Links to mirrored pages point to local files; external links and images remain online. Code examples and OpenAPI blocks are preserved.
 
@@ -468,6 +468,7 @@ Generated files are replaced by the next successful sync. Original content belon
 - [Guide a Video with Reference Images](cookbook/video-generation/reference-to-video.md)
 - [Generate and Download a Video from Text](cookbook/video-generation/text-to-video.md)
 - [Get Video Results with Webhooks](cookbook/video-generation/video-generation-webhooks.md)
+- [Answer Questions About a Video Your App Holds](cookbook/video-understanding/read-video-frames-and-audio.md)
 - [Frequently Asked Questions](faq.md)
 - [Capping Shared Agent Keys](guides/best-practices/capping-shared-agent-keys.md)
 - [Latency and Performance](guides/best-practices/latency-and-performance.md)
