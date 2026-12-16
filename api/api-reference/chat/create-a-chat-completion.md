@@ -38,6 +38,8 @@ servers:
 security:
   - apiKey: []
 tags:
+  - description: API Key Tags endpoints
+    name: API Key Tags
   - description: API key management endpoints
     name: API Keys
   - description: Analytics and usage endpoints
@@ -3847,7 +3849,7 @@ components:
         - Amazon Bedrock
         - Amazon Nova
         - Anthropic
-        - AnyScale
+        - Anyscale
         - Arcee AI
         - AssemblyAI
         - AtlasCloud
@@ -3953,10 +3955,12 @@ components:
         - StepFun
         - Stealth
         - StreamLake
+        - Subquadratic
         - Switchpoint
         - Tencent
         - Tenstorrent
         - Thinking Machines
+        - Tinfoil
         - Together
         - Unbiased
         - Upstage
@@ -4417,6 +4421,9 @@ components:
         streamlake:
           additionalProperties: {}
           type: object
+        subquadratic:
+          additionalProperties: {}
+          type: object
         switchpoint:
           additionalProperties: {}
           type: object
@@ -4430,6 +4437,9 @@ components:
           additionalProperties: {}
           type: object
         thinkingmachines:
+          additionalProperties: {}
+          type: object
+        tinfoil:
           additionalProperties: {}
           type: object
         together:
@@ -6879,6 +6889,22 @@ components:
       example:
         url: https://example.com/video.mp4
       properties:
+        end_offset:
+          description: >-
+            Offset where the clip ends, as seconds with an `s` suffix. Applied
+            by providers that support video clipping (currently Google Gemini).
+          example: 40s
+          pattern: ^\d+(\.\d{1,9})?s$
+          type: string
+        fps:
+          description: >-
+            Frames sampled per second, above 0 and at most 24. Applied by
+            providers that support frame-rate control (currently Google Gemini).
+          example: 1
+          exclusiveMinimum: 0
+          format: double
+          maximum: 24
+          type: number
         processing:
           description: >-
             Video processing mode. `agentic` enables agentic video processing
@@ -6888,6 +6914,13 @@ components:
             - agentic
             - static
           example: agentic
+          type: string
+        start_offset:
+          description: >-
+            Offset where the clip starts, as seconds with an `s` suffix. Applied
+            by providers that support video clipping (currently Google Gemini).
+          example: 10s
+          pattern: ^\d+(\.\d{1,9})?s$
           type: string
         url:
           description: 'URL of the video (data: URLs supported)'
@@ -6900,6 +6933,22 @@ components:
       example:
         url: https://example.com/video.mp4
       properties:
+        end_offset:
+          description: >-
+            Offset where the clip ends, as seconds with an `s` suffix. Applied
+            by providers that support video clipping (currently Google Gemini).
+          example: 40s
+          pattern: ^\d+(\.\d{1,9})?s$
+          type: string
+        fps:
+          description: >-
+            Frames sampled per second, above 0 and at most 24. Applied by
+            providers that support frame-rate control (currently Google Gemini).
+          example: 1
+          exclusiveMinimum: 0
+          format: double
+          maximum: 24
+          type: number
         processing:
           description: >-
             Video processing mode. `agentic` enables agentic video processing
@@ -6909,6 +6958,13 @@ components:
             - agentic
             - static
           example: agentic
+          type: string
+        start_offset:
+          description: >-
+            Offset where the clip starts, as seconds with an `s` suffix. Applied
+            by providers that support video clipping (currently Google Gemini).
+          example: 10s
+          pattern: ^\d+(\.\d{1,9})?s$
           type: string
         url:
           description: 'URL of the video (data: URLs supported)'

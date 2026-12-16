@@ -24,7 +24,7 @@ Decisions endpoints
 
 ## Create
 
-Asks a Decisions model typed questions about the content in `state` and returns one typed answer per question. Every `/api/alpha/decisions` body works here unchanged; the [Decisions v1 guide](https://openrouter.ai/docs/client-sdks/go/docs/guides/features/decisions-v1) walks through each question type.
+Asks a Decisions model typed questions about the content in `state` and returns one typed answer per question. Every `/api/alpha/decisions` body works here unchanged; the [Decisions guide](https://openrouter.ai/docs/client-sdks/go/docs/guides/features/decisions) walks through each question type.
 
 ### Question types
 
@@ -51,11 +51,11 @@ Asks a Decisions model typed questions about the content in `state` and returns 
 
 ### Mixed requests
 
-A request that mixes value questions with `noul`, `predicate`, `choice`, `score` or `box` runs as one generation on an endpoint that serves both. The answers are merged, usage is summed, and the request succeeds or fails as a whole. See [Mixed requests](https://openrouter.ai/docs/client-sdks/go/docs/guides/features/decisions-v1#mixed-requests).
+A request that mixes value questions with `noul`, `predicate`, `choice`, `score` or `box` runs as one generation on an endpoint that serves both. The answers are merged, usage is summed, and the request succeeds or fails as a whole. See [Mixed requests](https://openrouter.ai/docs/client-sdks/go/docs/guides/features/decisions#mixed-requests).
 
 ### Errors
 
-A question type, setting or asset the endpoint cannot serve fails with `400` before anything is sent upstream. A failed request is not billed. See [Capability errors](https://openrouter.ai/docs/client-sdks/go/docs/guides/features/decisions-v1#capability-errors).
+A question type, setting or asset the endpoint cannot serve fails with `400` before anything is sent upstream. A failed request is not billed. See [Capability errors](https://openrouter.ai/docs/client-sdks/go/docs/guides/features/decisions#capability-errors).
 
 ### Example Usage: judgment\_and\_value
 

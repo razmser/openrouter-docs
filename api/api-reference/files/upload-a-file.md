@@ -12,7 +12,7 @@ agent:
 
 # Upload a file
 
-> Uploads a file to be referenced in future API calls. The file is stored under the workspace of the authenticating API key. Maximum file size: 100 MB; empty files are rejected. The file type is determined from the file contents — not the filename or the declared content type — and must be a PDF, a PNG/JPEG/GIF/WebP image, a DOCX/XLSX/PPTX document, an MP3/WAV/FLAC/OGG audio file, or UTF-8 text. Text is reported by its structure as `application/json`, `application/x-ndjson`, `text/csv`, `text/markdown`, or `text/plain`.
+> Uploads a file to be referenced in future API calls. The file is stored under the workspace of the authenticating API key. Maximum file size: 100 MB; empty files are rejected. The file type is determined from the file contents — not the filename or the declared content type — and must be a PDF, a PNG/JPEG/GIF/WebP image, a DOCX/XLSX/PPTX document, an MP3/WAV/FLAC/OGG audio file, an MP4 video, or UTF-8 text. Text is reported by its structure as `application/json`, `application/x-ndjson`, `text/csv`, `text/markdown`, or `text/plain`.
 
 
 
@@ -38,6 +38,8 @@ servers:
 security:
   - apiKey: []
 tags:
+  - description: API Key Tags endpoints
+    name: API Key Tags
   - description: API key management endpoints
     name: API Keys
   - description: Analytics and usage endpoints
@@ -162,9 +164,9 @@ paths:
         100 MB; empty files are rejected. The file type is determined from the
         file contents — not the filename or the declared content type — and must
         be a PDF, a PNG/JPEG/GIF/WebP image, a DOCX/XLSX/PPTX document, an
-        MP3/WAV/FLAC/OGG audio file, or UTF-8 text. Text is reported by its
-        structure as `application/json`, `application/x-ndjson`, `text/csv`,
-        `text/markdown`, or `text/plain`.
+        MP3/WAV/FLAC/OGG audio file, an MP4 video, or UTF-8 text. Text is
+        reported by its structure as `application/json`, `application/x-ndjson`,
+        `text/csv`, `text/markdown`, or `text/plain`.
       operationId: uploadFile
       parameters:
         - description: >-

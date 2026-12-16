@@ -51,7 +51,7 @@ const openRouter = new OpenRouter({
 
 const result = await openRouter.responses.send({
   responsesRequest: {
-    model: "google/gemini-2.5-flash",
+    model: "~google/gemini-flash-latest",
     input: [
       {
         role: "user",
@@ -102,7 +102,7 @@ input_items = [
 ]
 
 payload = {
-    "model": "google/gemini-2.5-flash",
+    "model": "~google/gemini-flash-latest",
     "input": input_items
 }
 
@@ -119,7 +119,7 @@ const response = await fetch("https://openrouter.ai/api/v1/responses", {
     "Content-Type": "application/json",
   },
   body: JSON.stringify({
-    model: "google/gemini-2.5-flash",
+    model: "~google/gemini-flash-latest",
     input: [
       {
         role: "user",
@@ -157,7 +157,7 @@ import (
 
 func main() {
 	body, _ := json.Marshal(map[string]any{
-		"model": "google/gemini-2.5-flash",
+		"model": "~google/gemini-flash-latest",
 		"input": []any{
 			map[string]any{
 				"role": "user",
@@ -200,7 +200,7 @@ curl https://openrouter.ai/api/v1/responses \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer $OPENROUTER_API_KEY" \
   -d '{
-  "model": "google/gemini-2.5-flash",
+  "model": "~google/gemini-flash-latest",
   "input": [
     {
       "role": "user",
@@ -229,7 +229,7 @@ Example Responses API output with selected fields:
   "object": "response",
   "created_at": 1794950518,
   "completed_at": 1794950523,
-  "model": "google/gemini-2.5-flash",
+  "model": "google/gemini-4-hydrogen",
   "status": "completed",
   "output": [
     {
@@ -273,7 +273,7 @@ const base64Video = await encodeVideoToBase64(videoPath);
 
 const result = await openRouter.responses.send({
   responsesRequest: {
-    model: 'google/gemini-2.5-flash',
+    model: '~google/gemini-flash-latest',
     input: [
       {
         role: 'user',
@@ -334,7 +334,7 @@ input_items = [
 ]
 
 payload = {
-    "model": "google/gemini-2.5-flash",
+    "model": "~google/gemini-flash-latest",
     "input": input_items
 }
 
@@ -362,7 +362,7 @@ const response = await fetch('https://openrouter.ai/api/v1/responses', {
     'Content-Type': 'application/json',
   },
   body: JSON.stringify({
-    model: 'google/gemini-2.5-flash',
+    model: '~google/gemini-flash-latest',
     input: [
       {
         role: 'user',
@@ -422,7 +422,7 @@ headers = {
 }
 
 payload = {
-    "model": "google/gemini-2.5-flash",
+    "model": "~google/gemini-flash-latest",
     "input": [
         {
             "role": "user",
@@ -454,7 +454,7 @@ const response = await fetch("https://openrouter.ai/api/v1/responses", {
     "Content-Type": "application/json",
   },
   body: JSON.stringify({
-    model: "google/gemini-2.5-flash",
+    model: "~google/gemini-flash-latest",
     input: [
       {
         role: "user",
@@ -493,7 +493,7 @@ import (
 
 func main() {
 	body, _ := json.Marshal(map[string]any{
-		"model": "google/gemini-2.5-flash",
+		"model": "~google/gemini-flash-latest",
 		"input": []any{
 			map[string]any{
 				"role": "user",
@@ -536,7 +536,7 @@ curl https://openrouter.ai/api/v1/responses \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer $OPENROUTER_API_KEY" \
   -d '{
-  "model": "google/gemini-2.5-flash",
+  "model": "~google/gemini-flash-latest",
   "input": [
     {
       "role": "user",
@@ -564,7 +564,7 @@ Example Responses API output with selected fields:
   "object": "response",
   "created_at": 1794950603,
   "completed_at": 1794950631,
-  "model": "google/gemini-2.5-flash",
+  "model": "google/gemini-4-hydrogen",
   "status": "completed",
   "output": [
     {
@@ -597,7 +597,7 @@ headers = {
 }
 
 payload = {
-    "model": "google/gemini-2.5-flash",
+    "model": "~google/gemini-flash-latest",
     "messages": [
         {
             "role": "user",
@@ -631,7 +631,7 @@ const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
     "Content-Type": "application/json",
   },
   body: JSON.stringify({
-    model: "google/gemini-2.5-flash",
+    model: "~google/gemini-flash-latest",
     messages: [
       {
         role: "user",
@@ -672,7 +672,7 @@ import (
 
 func main() {
 	body, _ := json.Marshal(map[string]any{
-		"model": "google/gemini-2.5-flash",
+		"model": "~google/gemini-flash-latest",
 		"messages": []any{
 			map[string]any{
 				"role": "user",
@@ -717,7 +717,7 @@ curl https://openrouter.ai/api/v1/chat/completions \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer $OPENROUTER_API_KEY" \
   -d '{
-  "model": "google/gemini-2.5-flash",
+  "model": "~google/gemini-flash-latest",
   "messages": [
     {
       "role": "user",
@@ -746,7 +746,7 @@ Example Chat Completions API output with selected fields:
   "id": "gen-1794950680-TK3AV7Rt07WL0UkqPB4U",
   "object": "chat.completion",
   "created": 1794950680,
-  "model": "google/gemini-2.5-flash",
+  "model": "google/gemini-4-hydrogen",
   "provider": "Google AI Studio",
   "choices": [
     {

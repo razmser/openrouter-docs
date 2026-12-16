@@ -30,7 +30,7 @@ The following steps will help you build the question set up front, run the whole
 >
 > * Your existing TypeScript app runs on Node.js or Bun as an ES module (step 3 uses top-level `await`), has `@types/node` or `@types/bun` for `process` and `fetch`, and keeps the items to classify in an array of strings named `posts`.
 > * You've configured `OPENROUTER_API_KEY` and have `zod` 4 installed, since this page imports it directly.
-> * You've followed the [Jev tutorial](../../guides/community/jev-tutorial.md) or read the [Decisions API reference](../../api/api-reference/alphadecisions/submit-a-decisions-request.md) once, so the `state` and `questions` request shape is familiar.
+> * You've followed the [Jev tutorial](../../guides/community/jev-tutorial.md) or read the [Decisions API reference](../../api/api-reference/decisions/submit-a-decisions-request.md) once, so the `state` and `questions` request shape is familiar.
 > * Keep the [rate limits page](../../api_reference/limits.md) open for the status codes that step 3 retries.
 
 ## 1. Build the label set as Jev questions
@@ -205,7 +205,7 @@ QUESTIONS='{
 
 A per-item classification calls the Decisions endpoint, passes it the post and the questions, checks that its response looks right before trusting it, and returns the category, its confidence, the tag probabilities, and the usage figures. Rate limit, server error, or dropped connection throws a `RetryableError` so step 3 can back off and try again. Anything else throws a plain error so the item fails instead of repeating.
 
-The [Decisions schema](../../api/api-reference/alphadecisions/submit-a-decisions-request.md) marks `confidence` and `usage.cost` as optional. Missing `confidence` stays `undefined`, and step 4 will route those items to review. If there's no `usage.cost`, then the response is rejected rather than being counted as free.
+The [Decisions schema](../../api/api-reference/decisions/submit-a-decisions-request.md) marks `confidence` and `usage.cost` as optional. Missing `confidence` stays `undefined`, and step 4 will route those items to review. If there's no `usage.cost`, then the response is rejected rather than being counted as free.
 
 ```typescript lines theme={null}
 import { z } from 'zod';
@@ -260,7 +260,7 @@ function transportFailure(error: unknown): never {
 }
 
 async function classifyPost(post: string): Promise<Classified> {
-  const res = await fetch('https://openrouter.ai/api/alpha/decisions', {
+  const res = await fetch('https://openrouter.ai/api/v1/decisions', {
     method: 'POST',
     headers: {
       Authorization: `Bearer ${process.env.OPENROUTER_API_KEY}`,
@@ -327,7 +327,7 @@ func classifyPost(post string) (*Classified, error) {
 	if err != nil {
 		return nil, err
 	}
-	req, err := http.NewRequest("POST", "https://openrouter.ai/api/alpha/decisions", bytes.NewReader(payload))
+	req, err := http.NewRequest("POST", "https://openrouter.ai/api/v1/decisions", bytes.NewReader(payload))
 	if err != nil {
 		return nil, err
 	}
@@ -455,7 +455,7 @@ class RetryableError(Exception):
 def classify_post(post: str) -> dict:
     try:
         res = requests.post(
-            "https://openrouter.ai/api/alpha/decisions",
+            "https://openrouter.ai/api/v1/decisions",
             headers={
                 "Authorization": f"Bearer {os.environ['OPENROUTER_API_KEY']}",
                 "Content-Type": "application/json",
@@ -496,7 +496,7 @@ def classify_post(post: str) -> dict:
 classify_post() {
   local hdrs resp status body
   hdrs=$(mktemp)
-  resp=$(curl -sS --max-time 60 -D "$hdrs" -w '\n%{http_code}' https://openrouter.ai/api/alpha/decisions \
+  resp=$(curl -sS --max-time 60 -D "$hdrs" -w '\n%{http_code}' https://openrouter.ai/api/v1/decisions \
     -H "Authorization: Bearer $OPENROUTER_API_KEY" \
     -H 'Content-Type: application/json' \
     -d "$(jq -n --arg model "$JEV_MODEL" --arg post "$1" --argjson questions "$QUESTIONS" \
@@ -539,7 +539,7 @@ TAGS='["sports","news","film_tv","music","celebrity","gaming"]'
 classify_post() {
   local hdr res status body retry_after
   hdr=$(mktemp)
-  res=$(curl -sS --max-time 60 -D "$hdr" -w '\n%{http_code}' https://openrouter.ai/api/alpha/decisions \
+  res=$(curl -sS --max-time 60 -D "$hdr" -w '\n%{http_code}' https://openrouter.ai/api/v1/decisions \
     -H "Authorization: Bearer $OPENROUTER_API_KEY" \
     -H "Content-Type: application/json" \
     -d "$(jq -n --arg model "$JEV_MODEL" --arg post "$1" --argjson questions "$QUESTIONS" \
@@ -1067,7 +1067,7 @@ The per-thousand matches list price: 609.9 input tokens per item, at \$0.042 per
 The following are things to check about the behavior you've implemented.
 
 * **Decisions response.** `answers.category.type` equals `'choice'` and `answers.category.choice` is one of the six `CATEGORIES`. Each tag key has `type` equal to `'noul'` and `noul` between 0 and 1. `usage.cost` is a number in USD and `usage.output_tokens` adds nothing to it.
-* **Endpoint and model.** Requests reach `https://openrouter.ai/api/alpha/decisions` with `model` set to `typesafe/jev-1.13`, and the response `model` names a concrete Jev version.
+* **Endpoint and model.** Requests reach `https://openrouter.ai/api/v1/decisions` with `model` set to `typesafe/jev-1.13`, and the response `model` names a concrete Jev version.
 * **Jev batch.** `runBatch` never has more than `concurrency` requests in flight, a `429`, `5xx`, or in-flight-budget `402` response pauses every worker and is retried with backoff, and a `400` or any other `402` fails the item without a retry.
 * **Threshold tuning.** Raising a tag's threshold in `sweepThresholds` never raises its `tp` or `fp` counts, so recall falls or stays flat while fewer false positives pass.
 * **Jev cost.** `costPerThousand(results).cost` equals the sum of `usage.cost` over the batch and `perThousand` equals that sum divided by the item count times 1,000.
@@ -1081,5 +1081,5 @@ Here are a few things you can try next:
 * [Cut LLM Cost with a Jev-Verified Cascade](jev-verified-cascade.md) to verify generated answers with a `choice` question
 * [Jev documentation hub](../../guides/community/jev.md) for every Jev page on OpenRouter and the TypeSafe docs on writing questions and choosing thresholds
 * [TypeSafe SDK guide](../../guides/community/typesafe-sdk.md) to call Jev through the TypeSafe JS or Python SDK instead of raw `fetch`
-* [Decisions API reference](../../api/api-reference/alphadecisions/submit-a-decisions-request.md)
+* [Decisions API reference](../../api/api-reference/decisions/submit-a-decisions-request.md)
 * [Other decision models on OpenRouter](https://openrouter.ai/models?output_modalities=decisions) from OpenAI, Microsoft, Perplexity, Cloudflare, and others take the same Decisions API request: change `model` and re-check your thresholds on a labeled sample

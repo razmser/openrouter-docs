@@ -38,6 +38,8 @@ servers:
 security:
   - apiKey: []
 tags:
+  - description: API Key Tags endpoints
+    name: API Key Tags
   - description: API key management endpoints
     name: API Keys
   - description: Analytics and usage endpoints
@@ -519,10 +521,16 @@ components:
           type: string
         stream:
           description: >-
-            If true, partial images are streamed as SSE events as they become
-            available. Only supported by providers with native streaming
-            (currently OpenAI). Non-streaming providers ignore this flag and
-            return a buffered response.
+            If true, returns Server-Sent Events (SSE) on endpoints with
+            `supports_streaming: true`. OpenRouter requests up to 2 partial
+            images automatically on OpenAI streams (`partial_images` is not a
+            separate request parameter), though whether intermediate
+            `image_generation.partial_image` events arrive depends on the
+            upstream model—OpenAI `gpt-image-2*` models emit only the final
+            `image_generation.completed` event with no intermediate partial
+            images. OpenRouter sends SSE comment keepalives while the image
+            renders. Non-streaming endpoints ignore this flag and return a
+            buffered response.
           type: boolean
         trace:
           $ref: '#/components/schemas/TraceConfig'
@@ -1540,7 +1548,7 @@ components:
         - Amazon Bedrock
         - Amazon Nova
         - Anthropic
-        - AnyScale
+        - Anyscale
         - Arcee AI
         - AssemblyAI
         - AtlasCloud
@@ -1646,10 +1654,12 @@ components:
         - StepFun
         - Stealth
         - StreamLake
+        - Subquadratic
         - Switchpoint
         - Tencent
         - Tenstorrent
         - Thinking Machines
+        - Tinfoil
         - Together
         - Unbiased
         - Upstage
@@ -2110,6 +2120,9 @@ components:
         streamlake:
           additionalProperties: {}
           type: object
+        subquadratic:
+          additionalProperties: {}
+          type: object
         switchpoint:
           additionalProperties: {}
           type: object
@@ -2123,6 +2136,9 @@ components:
           additionalProperties: {}
           type: object
         thinkingmachines:
+          additionalProperties: {}
+          type: object
+        tinfoil:
           additionalProperties: {}
           type: object
         together:

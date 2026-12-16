@@ -38,6 +38,8 @@ servers:
 security:
   - apiKey: []
 tags:
+  - description: API Key Tags endpoints
+    name: API Key Tags
   - description: API key management endpoints
     name: API Keys
   - description: Analytics and usage endpoints
@@ -229,7 +231,9 @@ paths:
                   example: true
                   type: boolean
                 limit:
-                  description: Optional spending limit for the API key in USD
+                  description: >-
+                    Optional spending limit for the API key in USD. Must be 0,
+                    or at least 0.000001 and less than 1000000.
                   example: 50
                   exclusiveMaximum: 1000000
                   format: double

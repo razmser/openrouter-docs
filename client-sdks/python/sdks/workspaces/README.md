@@ -277,6 +277,7 @@ with OpenRouter(
 | `http_referer` | *Optional\[str]* | ➖ | The app identifier should be your app's URL and is used as the primary identifier for rankings. This is used to track API usage per application.  | |
 | `x_open_router_title` | *Optional\[str]* | ➖ | The app display name allows you to customize how your app appears in OpenRouter's dashboard.  | |
 | `x_open_router_categories` | *Optional\[str]* | ➖ | Comma-separated list of app categories (e.g. "cli-agent,cloud-agent"). Used for marketplace rankings.  | |
+| `api_key_tag_policy` | [Optional\[components.APIKeyTagPolicyRequest\]](https://openrouter.ai/docs/client-sdks/python/components/apikeytagpolicyrequest.mdx) | ➖ | N/A | \{ "is\_admin\_defined\_keys\_only": false, "is\_tags\_required\_on\_new\_keys": true, "required\_tag\_keys": \[ "team" ] } |
 | `default_image_model` | *OptionalNullable\[str]* | ➖ | Default image model for this workspace | openai/dall-e-3 |
 | `default_provider_sort` | *OptionalNullable\[str]* | ➖ | Default provider sort preference (price, throughput, latency, exacto) | price |
 | `default_text_model` | *OptionalNullable\[str]* | ➖ | Default text model for this workspace | openai/gpt-4o |
@@ -649,7 +650,7 @@ with OpenRouter(
 | - | - | - | - | - |
 | `workspace_ref` | *str* | ✔️ | The workspace ID (UUID) or slug | production |
 | `interval` | [components.WorkspaceBudgetInterval](https://openrouter.ai/docs/client-sdks/python/components/workspacebudgetinterval.mdx) | ✔️ | Budget reset interval. Use "lifetime" for a one-time budget that never resets. | monthly |
-| `limit_usd` | *float* | ✔️ | Spending limit in USD. Must be greater than 0. | 100 |
+| `limit_usd` | *float* | ✔️ | Spending limit in USD. Must be at least 0.000001 and less than 1000000. | 100 |
 | `http_referer` | *Optional\[str]* | ➖ | The app identifier should be your app's URL and is used as the primary identifier for rankings. This is used to track API usage per application.  | |
 | `x_open_router_title` | *Optional\[str]* | ➖ | The app display name allows you to customize how your app appears in OpenRouter's dashboard.  | |
 | `x_open_router_categories` | *Optional\[str]* | ➖ | Comma-separated list of app categories (e.g. "cli-agent,cloud-agent"). Used for marketplace rankings.  | |

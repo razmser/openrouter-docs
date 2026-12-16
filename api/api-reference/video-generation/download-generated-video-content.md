@@ -38,6 +38,8 @@ servers:
 security:
   - apiKey: []
 tags:
+  - description: API Key Tags endpoints
+    name: API Key Tags
   - description: API key management endpoints
     name: API Keys
   - description: Analytics and usage endpoints
@@ -187,7 +189,10 @@ paths:
           description: >-
             Video content stream. The body is the raw video bytes proxied from
             the upstream provider, and the Content-Type reflects the provider
-            media type (video/mp4).
+            media type (video/mp4). A request with a single `Range: bytes=`
+            range usually gets `206 Partial Content` with that span of the
+            bytes, and `Content-Range` gives the span served. Providers that
+            cannot serve ranges return the full video with `200`.
         '400':
           content:
             application/json:
@@ -251,6 +256,10 @@ paths:
               schema:
                 $ref: '#/components/schemas/GoneResponse'
           description: Gone - Endpoint has been permanently removed or deprecated
+        '416':
+          description: >-
+            The requested range starts past the end of the video. The body is
+            empty, and `Content-Range` gives the total size.
         '500':
           content:
             application/json:

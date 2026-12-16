@@ -231,6 +231,10 @@ When the `engine` parameter is not specified:
 
 Specifying `"engine": "native"` sends the provider's own search tool and substitutes no other engine. The engine list on the Server Tools page governs `openrouter:web_search` requests, not this plugin's `engine` setting; see [Engine Selection](../server-tools/web-search.md#engine-selection) for that path.
 
+### Keys with a Spend Limit
+
+Native search runs on keys with a [credit limit](../../../api_reference/limits.md#credit-limits). Because the provider runs these searches itself, one request can take the key over its limit by the cost of that request's searches. The overage is billed to your credits, and the next request on that key fails the usual key-limit check. For tighter control, use the [`openrouter:web_search` server tool](../server-tools/web-search.md#keys-with-a-spend-limit) with an explicit engine such as `exa`. It checks the key's limit before each paid search.
+
 ### Forcing Engine Selection
 
 You can explicitly specify which engine to use:
@@ -347,6 +351,10 @@ Each mode includes up to 10 results. Additional results cost \$1 per 1,000 resul
 * **Parallel search**: Turbo and Fast use OpenRouter credits at \$0.001 per request; Basic and Advanced use \$0.005 per request. Each includes up to 10 results, then \$0.001 per additional result
 * **Perplexity search**: Uses OpenRouter credits at \$0.005 per request
 * **Firecrawl search**: Uses OpenRouter credits at $0.005 per search plus $0.0125 per returned result.
+
+### Regional availability
+
+On `us.openrouter.ai` and `eu.openrouter.ai`, `exa`, `auto`, and an omitted engine run on Exa. Every other engine, including `native`, is rejected. On `eu.openrouter.ai`, Exa runs on its EU endpoint, which supports only `mode: "auto"` (the default); any other `mode` is rejected. See [In-Region Routing](../in-region-routing.md).
 
 ## Pricing
 

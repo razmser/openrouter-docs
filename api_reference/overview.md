@@ -24,15 +24,16 @@ Beyond text chat and responses, OpenRouter provides dedicated endpoints for spec
 
 | Task | Endpoint | Model discovery | Guide |
 | - | - | - | - |
-| **Decisions v1** (typed judgments and extracted values in one request) | `POST /api/v1/decisions` | `GET /api/v1/models?output_modalities=decisions` (judgments), `GET /api/v1/models?endpoints=/api/alpha/extractions` (values) | [Decisions API v1](../guides/features/decisions-v1.md) |
-| **Decisions** (typed `choice`, `noul`, `score`, `box` judgments with probabilities) | `POST /api/alpha/decisions` | `GET /api/v1/models?output_modalities=decisions` | [Decisions API](../guides/features/decisions.md) |
-| **Extractions** (structured field extraction) | `POST /api/alpha/extractions` | `GET /api/v1/models?endpoints=/api/alpha/extractions` | [Extractions API](../guides/community/extractions.md) |
+| **Decisions** (typed `choice`, `noul`, `score`, `box` judgments with probabilities, and extracted values) | `POST /api/v1/decisions` | `GET /api/v1/models?output_modalities=decisions` (judgments), `GET /api/v1/models?endpoints=/api/alpha/extractions` (values) | [Decisions API](../guides/features/decisions.md) |
+| **Extractions** (legacy alpha route; value questions on `POST /api/v1/decisions` replace it) | `POST /api/alpha/extractions` | `GET /api/v1/models?endpoints=/api/alpha/extractions` | [Migrating from the alpha routes](../guides/features/decisions.md#migrating-from-the-alpha-routes) |
 | **Embeddings** (semantic search and retrieval) | `POST /api/v1/embeddings` | `GET /api/v1/embeddings/models` | [Embeddings](embeddings.md) |
 | **Images** (generation and editing) | `POST /api/v1/images/generations` | `GET /api/v1/models?output_modalities=image` | [Image Generation](../guides/overview/multimodal/image-generation.md) |
 | **Speech / TTS** (text-to-speech) | `POST /api/v1/audio/speech` | `GET /api/v1/audio/speech/models` | [Text-to-Speech](../guides/overview/multimodal/tts.md) |
 | **Transcription / STT** (speech-to-text) | `POST /api/v1/audio/transcriptions` | `GET /api/v1/models?output_modalities=transcription` | [Speech-to-Text](../guides/overview/multimodal/stt.md) |
 | **Videos** (async video generation) | `POST /api/v1/videos` | `GET /api/v1/videos/models` | [Video Generation](../guides/overview/multimodal/video-generation.md) |
 | **Batch** (async high-volume jobs) | `POST /api/v1/batches` | — | [Batch API](../batch-quickstart.md) |
+| **Key spend & limits** (any API key) | `GET /api/v1/key` | — | [Limits](limits.md) |
+| **Account credit balance** (account-level [Management key](../guides/overview/auth/management-api-keys.md) or org-admin / owner personal key) | `GET /api/v1/credits` | — | [Limits](limits.md#checking-your-limits) |
 
 > [!NOTE]
 >

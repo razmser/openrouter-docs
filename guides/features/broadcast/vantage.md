@@ -60,7 +60,7 @@ Vantage does not receive the request messages or model output (`span.input`, `sp
 
 ## Cost allocation
 
-With **Cost allocation** enabled, the [cost-allocation block](../broadcast.md#cost-allocation-beta) is sent as span attributes on the generation span under `span.metadata.openrouter_cost_allocation.*`. Counts are `intValue` attributes and costs are `stringValue` USD decimals, so no precision is lost:
+With **Cost allocation** enabled, the [cost-allocation block](generation-metadata.md#cost-allocation-beta) is sent as span attributes on the generation span under `span.metadata.openrouter_cost_allocation.*`. Counts are `intValue` attributes and costs are `stringValue` USD decimals, so no precision is lost:
 
 ```json theme={null}
 {
@@ -77,7 +77,7 @@ With **Cost allocation** enabled, the [cost-allocation block](../broadcast.md#co
 }
 ```
 
-The token kinds are `non_cache_input`, `cache_read_input`, `cache_write_input`, `output`, and `reasoning`, each with a `_tokens` count and a `_cost`. `input_tokens` is the total of the three input kinds. Tool, advisor, unclassified, and platform charges have their own `_cost` attributes, and `is_byok`, `billed_service_tier`, `is_long_context`, `endpoint_region`, and `endpoint_deployment_type` qualify the pricing. Counts and per-kind costs are present only when `cost_status` is `reconciled`; see [Cost allocation](../broadcast.md#cost-allocation-beta) for every field and status.
+The token kinds are `non_cache_input`, `cache_read_input`, `cache_write_input`, `output`, and `reasoning`, each with a `_tokens` count and a `_cost`. `input_tokens` is the total of the three input kinds. Tool, advisor, unclassified, and platform charges have their own `_cost` attributes, and `is_byok`, `billed_service_tier`, `is_long_context`, `endpoint_region`, and `endpoint_deployment_type` qualify the pricing. Counts and per-kind costs are present only when `cost_status` is `reconciled`; see [Cost allocation](generation-metadata.md#cost-allocation-beta) for every field and status.
 
 Root spans also carry the block under `trace.metadata.openrouter_cost_allocation.*`. Read each generation once. The model and provider are in the standard `gen_ai.*` attributes.
 

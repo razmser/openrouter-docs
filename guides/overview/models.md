@@ -36,7 +36,7 @@ When the parameter is omitted, the endpoint returns text-output models only. Mod
 | `transcription` | Speech-to-text models |
 | `embeddings` | Embedding models |
 | `rerank` | Reranking models |
-| `decisions` | Decision models such as [Jev](https://openrouter.ai/typesafe/jev-1.13) that return typed judgments instead of text. See [Jev Lab](https://openrouter.ai/labs/jev) and the [Jev gating recipe](../../cookbook/building-agents/gate-tool-calls-with-jev.md). Models that pull typed fields out of text, images and PDFs answer on the [Extractions API](../community/extractions.md) (`POST /api/alpha/extractions`); that guide lists them |
+| `decisions` | Decision models such as [Jev](https://openrouter.ai/typesafe/jev-1.13) that return typed judgments instead of text. See [Jev Lab](https://openrouter.ai/labs/jev) and the [Jev gating recipe](../../cookbook/building-agents/gate-tool-calls-with-jev.md). Models that pull typed fields out of text, images and PDFs answer value questions on `POST /api/v1/decisions` (see [Extractions](../community/extractions.md)); that guide lists them |
 | `all` | Include all models, skip modality filtering |
 
 Examples:
@@ -165,7 +165,7 @@ Filter models by the request API paths they serve, as listed in each model's `en
 This is the way to list models for a route that is not an output modality. [Extractions](../community/extractions.md) is served by text models and decisions models alike, so `output_modalities` cannot select it; when `endpoints` is set without `output_modalities`, models of every output modality are considered.
 
 ```bash lines theme={null}
-# Models that serve the Extractions API
+# Models that serve Extractions (value questions on /api/v1/decisions)
 curl "https://openrouter.ai/api/v1/models?endpoints=/api/alpha/extractions"
 
 # Decisions models that also serve Extractions
@@ -173,7 +173,7 @@ curl "https://openrouter.ai/api/v1/models?endpoints=/api/alpha/decisions,/api/al
 ```
 
 ```typescript title="TypeScript" lines theme={null}
-// Models that serve the Extractions API
+// Models that answer value questions
 const extractionModels = await fetch('https://openrouter.ai/api/v1/models?endpoints=/api/alpha/extractions').then((r) => r.json());
 
 // Decisions models that also serve Extractions
@@ -187,7 +187,7 @@ console.log('Decision + extraction models:', decisionExtractionModels.data.lengt
 ```python title="Python" lines theme={null}
 import requests
 
-# Models that serve the Extractions API
+# Models that serve Extractions (value questions on /api/v1/decisions)
 extraction_models = requests.get("https://openrouter.ai/api/v1/models", params={"endpoints": "/api/alpha/extractions"})
 
 # Decisions models that also serve Extractions
@@ -200,7 +200,7 @@ print("Decision + extraction models:", len(decision_extraction_models.json()["da
 
 ```go title="Go" lines theme={null}
 queries := []string{
-	"?endpoints=/api/alpha/extractions",                      // Models that serve the Extractions API
+	"?endpoints=/api/alpha/extractions",                      // Models that answer value questions
 	"?endpoints=/api/alpha/decisions,/api/alpha/extractions", // Decisions models that also serve Extractions
 }
 

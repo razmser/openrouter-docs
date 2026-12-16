@@ -38,6 +38,8 @@ servers:
 security:
   - apiKey: []
 tags:
+  - description: API Key Tags endpoints
+    name: API Key Tags
   - description: API key management endpoints
     name: API Keys
   - description: Analytics and usage endpoints
@@ -2440,7 +2442,7 @@ components:
                 Template for S3 object path. The filename
                 ({traceId}-{timestamp}.json) is automatically appended.
                 Available variables: {prefix}, {date}, {year}, {month}, {day},
-                {apiKeyName}
+                {apiKeyName}, {generationId}
               type: string
             prefix:
               default: openrouter-traces

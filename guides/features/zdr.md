@@ -65,7 +65,7 @@ Note that a provider's general policy may differ from the specific policy for a 
 >
 > If OpenRouter is not able to establish or ascertain a clear policy for a provider or endpoint, we take a conservative stance and assume that the endpoint both retains and trains on data and mark it as such.
 
-A full list of providers and their data policies can be found [here](../privacy/provider-logging.md#data-retention--logging). Note that this list shows the default policy for each provider; if there is a particular endpoint that has a policy that differs from the provider default, it may not be available if "ZDR Only" is enabled.
+The [provider logging table](../privacy/provider-logging.md#data-retention-%26-logging) shows each provider's default policy. Individual endpoints can have different policies. Check the [endpoint list](#zero-retention-endpoints) for the model and provider slug you use.
 
 ## Per-Model-Group ZDR Enforcement
 
@@ -218,4 +218,6 @@ For inference content covered by OpenRouter's ZDR policy, we do not retain promp
 
 ## Zero Retention Endpoints
 
-The following endpoints are eligible when ZDR is enforced. Note that this list is also available programmatically via [https://openrouter.ai/api/v1/endpoints/zdr](https://openrouter.ai/api/v1/endpoints/zdr). It is automatically updated when there are changes to a provider's data policy. It also includes Safety Retention endpoints, which are used only if you [allow Safety Retention](#allowing-or-excluding-safety-retention). The [provider logging](../privacy/provider-logging.md#data-retention--logging) table shows which providers use Safety Retention.
+Find your model and check the [provider slug](../routing/provider-selection.md#targeting-specific-provider-endpoints) for the region or tier you use. Rows marked **Yes** under **Safety Retention** are eligible only if you [allow Safety Retention](#allowing-or-excluding-safety-retention).
+
+This table shows the public [ZDR endpoint list](https://openrouter.ai/api/v1/endpoints/zdr). Your account settings and guardrails can narrow the list.

@@ -12,13 +12,9 @@ agent:
 
 # Decisions API
 
-> Complete guide to OpenRouter's Decisions API. Submit application state with typed questions (noul, choice, score, box) and receive deterministic, structured judgments with calibrated probabilities instead of generated text.
+> Complete guide to POST /api/v1/decisions. Ask typed questions about application state and get calibrated judgments (noul, choice, score, box) and extracted values (text, numbers, dates, durations, estimates, forecasts and lists) in one request.
 
-> [!NOTE]
->
-> [`POST /api/v1/decisions`](decisions-v1.md) takes every body on this page unchanged and adds the Extractions value types as question types, so one request can both judge and extract. This route keeps working.
-
-The Decisions API (`POST /api/alpha/decisions`) allows applications to query specialized System One decision models (such as [TypeSafe Jev](https://openrouter.ai/typesafe/jev-1.14), Cloudflare Clef, Inception Mercury Decide, and Liquid D1) with application state and one or more typed questions. Instead of generating conversational text that requires prompt engineering and regex extraction, decision models return deterministic, typed answers with calibrated probability distributions.
+The Decisions API (`POST /api/v1/decisions`) allows applications to query specialized System One decision models (such as [TypeSafe Jev](https://openrouter.ai/typesafe/jev-1.14), Cloudflare Clef, Inception Mercury Decide, and Liquid D1) with application state and one or more typed questions. Instead of generating conversational text that requires prompt engineering and regex extraction, decision models return deterministic, typed answers: judgments with calibrated probability distributions, and values extracted from the state. One request can mix both kinds. The full schema is in the [API reference](../../api/api-reference/decisions/submit-a-decisions-request.md).
 
 ## When to use Decisions
 
@@ -26,8 +22,7 @@ OpenRouter offers several ways to obtain structured outputs. Choose the API that
 
 | Mechanism | Endpoint | Primary output | Best for |
 | - | - | - | - |
-| **Decisions API** | `POST /api/alpha/decisions` | Typed answers (`choice`, `noul`, `score`, `box`) with probabilities | Fast branching logic, routing, safety verification, policy enforcement, triage, and multi-criteria evaluations |
-| **Extractions API** | `POST /api/alpha/extractions` | Named typed fields (`text`, `number`, `date`, `list`, `estimate`) | Extracting structured fields and entity values from invoices, contracts, forms, and documents |
+| **Decisions API** | `POST /api/v1/decisions` | Typed judgments (`noul`, `choice`, `score`, `box`) with probabilities, and extracted values (`extract_*`, `multi_extract_*`) | Fast branching logic, routing, safety verification, policy enforcement, triage, and extracting fields from invoices, contracts, forms, and documents |
 | **Structured Outputs** | `POST /api/v1/chat/completions` with `json_schema` | Arbitrary JSON conforming to a schema | Generating complex nested data structures, conversational JSON, or creative content |
 | **Classifiers** | `POST /api/v1/chat/completions` with routing plugins | Market-share / routing classification | Routing chat requests to preferred LLMs |
 
@@ -93,16 +88,27 @@ fmt.Println(string(body))
 Popular Decisions models include:
 
 * `typesafe/jev-1.14` (and `~typesafe/jev-latest`): High-accuracy System One model supporting text and images across all question types including bounding-box localization (`box`).
+
 * `cloudflare/clef-flash`: Fast, low-latency decision model for high-throughput routing and filtering.
+
 * `inception/mercury-decide`: Fast classification model optimized for high-volume text decision pipelines.
+
 * `liquid/d1.2` (and `liquid/d1.2-ultra` for harder decisions): High-throughput decision model for automated triage and gating, reading text and images.
+
+* **Judgment questions** (`noul`, `predicate`, `choice`, `score`, `box`): `GET /api/v1/models?output_modalities=decisions`.
+
+* **Value questions** (`extract_*`, `multi_extract_*`): `GET /api/v1/models?endpoints=/api/alpha/extractions`. These are the models whose endpoints serve value questions.
+
+* **Mixed requests** need an endpoint that serves both kinds, such as `liquid/d1.2`. A model in both lists can still fail with a `400` when none of its endpoints serves both.
+
+Which question types a given model takes depends on its provider. A request with a type the model can't serve fails with a `400` that lists the types it does take; see [Capability errors](#capability-errors).
 
 ## Quickstart
 
 Send an application context string in `state` along with one or more typed questions under `questions`:
 
 ```bash theme={null}
-curl -s https://openrouter.ai/api/alpha/decisions \
+curl -s https://openrouter.ai/api/v1/decisions \
   -H "Authorization: Bearer $OPENROUTER_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
@@ -136,7 +142,7 @@ curl -s https://openrouter.ai/api/alpha/decisions \
 ```
 
 ```typescript title="TypeScript" lines theme={null}
-const response = await fetch('https://openrouter.ai/api/alpha/decisions', {
+const response = await fetch('https://openrouter.ai/api/v1/decisions', {
   method: 'POST',
   headers: {
     Authorization: `Bearer ${process.env.OPENROUTER_API_KEY}`,
@@ -183,7 +189,7 @@ import os
 import requests
 
 response = requests.post(
-    "https://openrouter.ai/api/alpha/decisions",
+    "https://openrouter.ai/api/v1/decisions",
     headers={
         "Authorization": f"Bearer {os.environ['OPENROUTER_API_KEY']}",
         "Content-Type": "application/json",
@@ -264,7 +270,7 @@ func main() {
     }
   }`
 
-	req, err := http.NewRequest("POST", "https://openrouter.ai/api/alpha/decisions", strings.NewReader(body))
+	req, err := http.NewRequest("POST", "https://openrouter.ai/api/v1/decisions", strings.NewReader(body))
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -363,7 +369,7 @@ export interface DecisionsResponse {
 }
 
 async function evaluateTicket(ticketText: string): Promise<DecisionsResponse> {
-  const response = await fetch('https://openrouter.ai/api/alpha/decisions', {
+  const response = await fetch('https://openrouter.ai/api/v1/decisions', {
     method: 'POST',
     headers: {
       Authorization: `Bearer ${apiKey}`,
@@ -446,7 +452,7 @@ class DecisionsResponse(TypedDict):
 
 def evaluate_ticket(ticket_text: str) -> DecisionsResponse:
     response = requests.post(
-        "https://openrouter.ai/api/alpha/decisions",
+        "https://openrouter.ai/api/v1/decisions",
         headers={
             "Authorization": f"Bearer {api_key}",
             "Content-Type": "application/json",
@@ -554,7 +560,7 @@ func evaluateTicket(apiKey, ticketText string) (*DecisionsResponse, error) {
 		return nil, err
 	}
 
-	req, err := http.NewRequest("POST", "https://openrouter.ai/api/alpha/decisions", bytes.NewReader(body))
+	req, err := http.NewRequest("POST", "https://openrouter.ai/api/v1/decisions", bytes.NewReader(body))
 	if err != nil {
 		return nil, err
 	}
@@ -614,7 +620,7 @@ func main() {
 
 ```bash title="cURL" lines theme={null}
 #!/bin/bash
-response=$(curl -sS --fail-with-body https://openrouter.ai/api/alpha/decisions \
+response=$(curl -sS --fail-with-body https://openrouter.ai/api/v1/decisions \
   -H "Authorization: Bearer $OPENROUTER_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
@@ -649,7 +655,7 @@ echo "Security probability: $security"
 ```
 
 ```bash title="cURL" lines theme={null}
-response=$(curl -sS --fail-with-body https://openrouter.ai/api/alpha/decisions \
+response=$(curl -sS --fail-with-body https://openrouter.ai/api/v1/decisions \
   -H "Authorization: Bearer $OPENROUTER_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
@@ -685,7 +691,7 @@ echo "Security probability: $security"
 ```
 
 ```bash title="cURL" lines theme={null}
-response=$(curl -s https://openrouter.ai/api/alpha/decisions \
+response=$(curl -s https://openrouter.ai/api/v1/decisions \
   -H "Authorization: Bearer $OPENROUTER_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
@@ -756,7 +762,7 @@ payload = {
 }
 
 response = requests.post(
-    "https://openrouter.ai/api/alpha/decisions",
+    "https://openrouter.ai/api/v1/decisions",
     headers={
         "Authorization": f"Bearer {api_key}",
         "Content-Type": "application/json",
@@ -809,7 +815,7 @@ const payload = {
   },
 };
 
-const response = await fetch("https://openrouter.ai/api/alpha/decisions", {
+const response = await fetch("https://openrouter.ai/api/v1/decisions", {
   method: "POST",
   headers: {
     Authorization: `Bearer ${apiKey}`,
@@ -890,7 +896,7 @@ func main() {
 		log.Fatal(err)
 	}
 
-	req, err := http.NewRequest("POST", "https://openrouter.ai/api/alpha/decisions", bytes.NewReader(body))
+	req, err := http.NewRequest("POST", "https://openrouter.ai/api/v1/decisions", bytes.NewReader(body))
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -939,7 +945,7 @@ func main() {
 
 ```bash title="cURL" lines theme={null}
 #!/bin/bash
-response=$(curl -sS --fail-with-body https://openrouter.ai/api/alpha/decisions \
+response=$(curl -sS --fail-with-body https://openrouter.ai/api/v1/decisions \
   -H "Authorization: Bearer $OPENROUTER_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
@@ -974,7 +980,7 @@ echo "Urgency score (0-2 scale): $score"
 ```
 
 ```bash title="cURL" lines theme={null}
-response=$(curl -sS --fail-with-body https://openrouter.ai/api/alpha/decisions \
+response=$(curl -sS --fail-with-body https://openrouter.ai/api/v1/decisions \
   -H "Authorization: Bearer $OPENROUTER_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
@@ -1010,7 +1016,7 @@ echo "Urgency score (0-2 scale): $priority"
 ```
 
 ```bash title="cURL" lines theme={null}
-response=$(curl -s https://openrouter.ai/api/alpha/decisions \
+response=$(curl -s https://openrouter.ai/api/v1/decisions \
   -H "Authorization: Bearer $OPENROUTER_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
@@ -1052,7 +1058,7 @@ Urgency score (0-2 scale): 2
 
 ## Question primitives
 
-The Decisions API supports four question primitives:
+The Decisions API supports four judgment question primitives, plus the [value questions](#value-questions) below. `predicate` is accepted as another name for `noul`, and its answer has type `noul`.
 
 ### 1. `noul` (Binary evaluation)
 
@@ -1185,7 +1191,64 @@ Decisions models accept multimodal inputs via two patterns:
 
 For detailed per-provider adapter compatibility tables and media size limits, see the [Multimodal Decisions guide](../community/multimodal-decisions.md).
 
+## Value questions
+
+Every question requires a `type`. `instructions` is optional on every type except `box`. Value questions take a string; judgment questions also take a JSON object or array. Judgment questions take the `criteria` shapes above; value questions put their settings in `criteria`.
+
+| `type` | Answer | `criteria` |
+| - | - | - |
+| `noul` | Probability (`0`–`1`) that the statement is true | Optional `{ "true": ..., "false": ... }` guidance |
+| `predicate` | Same as `noul`; the answer has type `noul` | Same as `noul` |
+| `choice` | Winning key, plus per-key probabilities when the provider returns them | Map of option keys to descriptions |
+| `score` | Expected score on `0`–`N-1`, plus per-level probabilities when the provider returns them | Ordered list of `N` levels |
+| `box` | Bounding box as fractions of the image size | None. `instructions` (required) names the target and its image. Served by TypeSafe Jev only |
+| `extract_text` | String | Optional: `unit`, `null_threshold` |
+| `extract_number` | Number | Optional: `unit`, `integer`, `decimals`, `null_threshold` |
+| `extract_date` | ISO date | Optional: `unit`, `null_threshold` |
+| `extract_time` | Time of day | Optional: `unit`, `null_threshold` |
+| `extract_datetime` | ISO date and time | Optional: `unit`, `null_threshold` |
+| `extract_duration` | Length of time in `criteria.unit` | Optional: `unit`, `integer`, `decimals`, `null_threshold` |
+| `extract_estimate` | Number or date distribution | Required: `min`, `max`. Optional: `step`, `scale`, `unit` |
+| `extract_forecast` | One estimate per step | Required: `min`, `max`, `horizon`, `interval`. Optional: `step`, `scale`, `unit` |
+| `multi_extract_text` | List of strings | Optional: `unit`, `null_threshold` (read by Mercury only; other providers return `400`) |
+| `multi_extract_number` | List of numbers | Optional: `unit`, `integer`, `decimals` |
+| `multi_extract_date` | List of ISO dates | Optional: `unit` |
+
+The value types are the Extractions field types, with the field keys other than `type` and `instructions` moved into `criteria`. Their keys and answer fields are the same as on Extractions:
+
+| Field `type` | Field keys | Answer keys |
+| - | - | - |
+| `text` | `instructions?`, `unit?`, `null_threshold?` | `value`, `guess?`, `span?`, `p_null?`, `confidence?`, `source?`, `spell_confidence?` |
+| `number` | `instructions?`, `unit?`, `integer?`, `decimals?`, `null_threshold?` | `value`, `guess?`, `span?`, `p_null?`, `confidence?`, `source?`, `spell_confidence?` |
+| `date` | `instructions?`, `unit?`, `null_threshold?` | `value`, `guess?`, `span?`, `p_null?`, `confidence?`, `source?`, `spell_confidence?` |
+| `time` | `instructions?`, `unit?`, `null_threshold?` | `value`, `guess?`, `span?`, `p_null?`, `confidence?`, `source?`, `spell_confidence?` |
+| `datetime` | `instructions?`, `unit?`, `null_threshold?` | `value`, `guess?`, `span?`, `p_null?`, `confidence?`, `source?`, `spell_confidence?` |
+| `duration` | `instructions?`, `unit?`, `integer?`, `decimals?`, `null_threshold?` | `value`, `guess?`, `unit?`, `span?`, `p_null?`, `confidence?`, `source?`, `spell_confidence?` |
+| `list` | `instructions?`, `items`, `unit?`, `integer?`, `decimals?`, `null_threshold?` | `value`, `guess?`, `spans?`, `confidences?`, `p_null?`, `confidence?`, `source?`, `spell_confidence?` |
+| `estimate` | `instructions?`, `unit?`, `min`, `max`, `step?`, `scale?`, `null_threshold?` | `value`, `guess?`, `mean?`, `median?`, `p10?`, `p90?`, `p_below?`, `p_above?`, `quantiles?`, `p_null?`, `confidence?`, `source?`, `spell_confidence?` |
+| `forecast` | `instructions?`, `unit?`, `min`, `max`, `step?`, `scale?`, `horizon`, `interval`, `null_threshold?` | `value`, `guess?`, `mean?`, `median?`, `p10?`, `p90?`, `steps?`, `p_null?`, `confidence?`, `source?`, `spell_confidence?` |
+
+In that table, `list` is `multi_extract_text`, `multi_extract_number` or `multi_extract_date` (the list's item type is the question type, so `criteria` takes no `items`), and `forecast` is `extract_forecast`. Per-model rules for each key, such as which models take `null_threshold` or `unit`, are in [Extractions field types](../community/extractions.md#field-types).
+
+### Answers
+
+`answers` maps each question key to an answer whose `type` matches the question (`predicate` answers have type `noul`), or to a `refusal` when the provider declined that question.
+
+* Judgment answers are described above and in [Decisions schema](decisions-schema.md#response-schema-reference).
+* Value answers carry `value` (or `null` when `p_null` crossed `null_threshold`), and, when the provider returns them, `guess`, `p_null`, `confidence`, `span` (`spans` for lists), `source` and `spell_confidence`. `extract_estimate` and `extract_forecast` answers add the distribution. See [Extractions answers](../community/extractions.md#answers).
+* A request with value questions can also return `truncated` and `state_text`, and `usage` can add `state_tokens`, `image_tokens`, `schema_tokens` and `passes`.
+
 ## Request schema reference
+
+| Field | Type | Required | Description |
+| - | - | - | - |
+| `model` | string | Yes | Model slug. |
+| `state` | string, object, or array | Yes, unless every question is a value question and the request carries `assets` | The content to evaluate. Value questions read an object or array `state` as its JSON text, so their spans index that text. Value questions don't read inline `image_url`, `input_audio`, `video_url` or `file` parts, and a request with value questions that carries one returns `400`; send images and PDFs as `assets` instead, on models that read them. |
+| `questions` | object | Yes | Map of question keys to typed questions. At least one. |
+| `assets` | object | No | Files keyed by a reference string you write in `state` or a question's `instructions`: PNG and JPEG, plus WebP and PDF for value questions on models that read them. Every asset must be referenced, except in a value-only request with an empty or omitted `state`, which reads its assets without a reference. In a request with `noul`, `choice`, `score` or `box` questions, an asset that `state` or one of those questions references must be PNG or JPEG; an asset only value questions reference can also be WebP or PDF. When value questions carry two or more assets, an object or array `state` can't name an asset as a whole value (for example `{"receipt": "receipt_a"}`), which returns `400`; name it inside a string `state` or `instructions` instead. |
+| `reference_date` | string (`YYYY-MM-DD`) | No | Anchors dates written without a year in `extract_date`, `extract_datetime` and `multi_extract_date` answers. Other question types ignore it. Not every provider takes it: Liquid rejects any request that sets it with a `400`, mixed requests included. |
+| `provider` | object | No | [Provider routing preferences](../routing/provider-selection.md), plus provider options under `provider.options`. |
+| `session_id`, `trace`, `user` | string, object, string | No | Session grouping, trace metadata and end-user ID, as in the [Decisions schema](decisions-schema.md). |
 
 Every request and response field, the nesting and question-key limits, and each answer type are in the [Decisions schema reference](decisions-schema.md).
 
@@ -1209,3 +1272,75 @@ If a provider declines to answer an individual question (for instance, due to co
 ```
 
 Always check an answer's `type` before reading numeric scores or probability maps in production code. Treat a refusal, a question key missing from `answers`, or an unexpected `type` as "not answered", never as a safe or negative verdict: when the decision gates something sensitive, fail closed and route the input to a human.
+
+## Mixed requests
+
+A request that mixes value questions with `noul`, `predicate`, `choice`, `score` or `box` questions runs on an endpoint that serves both kinds:
+
+* It is one generation: one quota slot, one bill with the usage of both kinds summed, and one set of merged answers.
+* It succeeds or fails as a whole. A failed request is not billed.
+* One endpoint must serve both kinds. When no endpoint of the model does, the request fails with a `400` before anything is sent upstream.
+* Safety screening covers both kinds: known-content screening uses the stricter of the Decisions and Extractions settings, and the abuse rules for both kinds apply.
+
+## Capability errors
+
+A question type, setting or asset that the routed endpoint can't serve fails with a `400` before anything is sent upstream. For a question type, the message names the question and lists every type the endpoint that refused it takes, and `error.metadata.accepted_question_types` carries the same list for code to read:
+
+```json theme={null}
+{
+  "error": {
+    "code": 400,
+    "message": "Perplexity does not accept multi_extract_number questions; question \"total\" is a multi_extract_number. On Perplexity, perplexity/pplx-decider-v1.3 accepts noul, predicate, choice, score, extract_text and multi_extract_text questions",
+    "metadata": {
+      "accepted_question_types": ["noul", "predicate", "choice", "score", "extract_text", "multi_extract_text"]
+    }
+  }
+}
+```
+
+The list comes from the question types each provider's adapter declares, so it can't drift from the types the endpoint serves. It covers question types only, not settings or assets. A refused decision question is named by its position in the request (`question 2`) rather than its key. Two limits: a refused type lists only what the refusing endpoint takes, so when the model has several endpoints another one may still take that type; and when the model can't serve a whole family (value questions sent to a Decisions-only model), the message names the family, not a question, and `accepted_question_types` combines the types of all the model's endpoints. The per-provider Decisions question types are in [Multimodal Decisions](../community/multimodal-decisions.md#what-each-endpoint-accepts).
+
+## Migrating from the alpha routes
+
+**From `/api/alpha/decisions`:** change the URL. The body and the answers are the same.
+
+**From `/api/alpha/extractions`:** rename `fields` to `questions`, rename each field type, and move every field key other than `type` and `instructions` into `criteria`. The exception is a `list` field: its `items` picks the `multi_extract_*` type and is dropped, so it never goes in `criteria`. `reference_date`, `assets` and `provider` stay where they are.
+
+| Extractions field | `/api/v1/decisions` question |
+| - | - |
+| `{ "type": "text" }` | `{ "type": "extract_text" }` |
+| `{ "type": "number", "decimals": 2 }` | `{ "type": "extract_number", "criteria": { "decimals": 2 } }` |
+| `{ "type": "date" }`, `time`, `datetime`, `duration` | `extract_date`, `extract_time`, `extract_datetime`, `extract_duration` |
+| `{ "type": "estimate", "min": 0, "max": 120 }` | `{ "type": "extract_estimate", "criteria": { "min": 0, "max": 120 } }` |
+| `{ "type": "forecast", ... }` | `{ "type": "extract_forecast", "criteria": { ... } }` |
+| `{ "type": "list", "items": "text" }` | `{ "type": "multi_extract_text" }` |
+| `{ "type": "list", "items": "number", "integer": true }` | `{ "type": "multi_extract_number", "criteria": { "integer": true } }` |
+| `{ "type": "list", "items": "date" }` | `{ "type": "multi_extract_date" }` |
+
+Answers change type the same way: a `list` of text answers as `multi_extract_text`, a `forecast` as `extract_forecast`, and so on.
+
+For example, this Extractions request:
+
+```json theme={null}
+{
+  "model": "cloudflare/clairic",
+  "state": "Invoice INV-2291 issued 2026-09-02, net 30. Contacts: Dana Ruiz, Priya Shah. Total $1080.",
+  "fields": {
+    "total": { "type": "number", "decimals": 2, "unit": "USD" },
+    "contacts": { "type": "list", "items": "text" }
+  }
+}
+```
+
+is this `/api/v1/decisions` request:
+
+```json theme={null}
+{
+  "model": "cloudflare/clairic",
+  "state": "Invoice INV-2291 issued 2026-09-02, net 30. Contacts: Dana Ruiz, Priya Shah. Total $1080.",
+  "questions": {
+    "total": { "type": "extract_number", "criteria": { "decimals": 2, "unit": "USD" } },
+    "contacts": { "type": "multi_extract_text" }
+  }
+}
+```

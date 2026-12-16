@@ -22,17 +22,32 @@ OpenRouter supports audio through dedicated speech endpoints and through multimo
 
 ## Audio Inputs
 
-Send audio files to multimodal chat models for analysis, Q\&A, and processing alongside text prompts. For dedicated speech-to-text transcription (including multipart file uploads, inline audio, direct URLs on models that support them, and silence handling without LLM hallucination), use the [Speech-to-Text endpoint](stt.md) (`POST /api/v1/audio/transcriptions`) instead.
+To ask a question about an audio clip, use the [Models API](https://openrouter.ai/api/v1/models?input_modalities=audio) with `input_modalities=audio` to find a compatible model. Send the clip alongside your text prompt using the [Responses API](../../../api_reference/responses/overview.md) (`POST /api/v1/responses`).
 
-Multimodal audio input requests use the [Responses API](../../../api_reference/responses/overview.md) (`/api/v1/responses`) with the `input_audio` content type. Audio files must be base64-encoded and include the format specification.
+Set `type` to `"input_audio"` and include exactly one of `input_audio` or `audio_url` in each audio part. Replace `BASE64_AUDIO` with the base64-encoded file contents.
 
-**Note**: Audio files must be **base64-encoded** - direct URLs are not supported for audio content.
+```json title="Raw base64 with a format" theme={null}
+{
+  "type": "input_audio",
+  "input_audio": {
+    "data": "BASE64_AUDIO",
+    "format": "wav"
+  }
+}
+```
 
-You can search for models that support audio input by filtering to audio input modality on our [Models page](../models.md).
+```json title="Base64 data URL" theme={null}
+{
+  "type": "input_audio",
+  "audio_url": "data:audio/wav;base64,BASE64_AUDIO"
+}
+```
+
+The Responses API rejects HTTP and HTTPS URLs in `audio_url`. To transcribe audio from a public URL, choose a [Speech-to-Text model](stt.md) that supports URL input. You can also [upload a file with a multipart request](stt.md#openai-compatible-multipart-requests).
 
 ### Sending Audio Files
 
-Here's how to send an audio file for processing:
+These examples read a local WAV file and send the raw base64 form.
 
 ```typescript title="TypeScript SDK" expandable lines theme={null}
 import { OpenRouter } from '@openrouter/sdk';
@@ -53,7 +68,7 @@ const base64Audio = await encodeAudioToBase64(audioPath);
 
 const result = await openRouter.responses.send({
   responsesRequest: {
-    model: "google/gemini-2.5-flash",
+    model: "~google/gemini-flash-latest",
     input: [
       {
         role: "user",
@@ -119,7 +134,7 @@ input_items = [
 ]
 
 payload = {
-    "model": "google/gemini-2.5-flash",
+    "model": "~google/gemini-flash-latest",
     "input": input_items
 }
 
@@ -147,7 +162,7 @@ const response = await fetch("https://openrouter.ai/api/v1/responses", {
     "Content-Type": "application/json",
   },
   body: JSON.stringify({
-    model: "google/gemini-2.5-flash",
+    model: "~google/gemini-flash-latest",
     input: [
       {
         role: "user",
@@ -197,7 +212,7 @@ func main() {
 	base64Audio := base64.StdEncoding.EncodeToString(audioBytes)
 
 	body, _ := json.Marshal(map[string]any{
-		"model": "google/gemini-2.5-flash",
+		"model": "~google/gemini-flash-latest",
 		"input": []any{
 			map[string]any{
 				"role": "user",
@@ -238,7 +253,7 @@ curl -s https://openrouter.ai/api/v1/responses \
   -H "Authorization: Bearer $OPENROUTER_API_KEY" \
   -d @- <<EOF | jq .
 {
-  "model": "google/gemini-2.5-flash",
+  "model": "~google/gemini-flash-latest",
   "input": [
     {
       "role": "user",
@@ -276,7 +291,7 @@ EOF
   maxOutputTokens: null,
   maxToolCalls: null,
   metadata: {},
-  model: "google/gemini-2.5-flash",
+  model: "google/gemini-4-hydrogen",
   object: "response",
   output: [
     {
@@ -308,10 +323,12 @@ EOF
 
 ### Supported Audio Input Formats
 
-The Responses API (`/api/v1/responses`) accepts two `format` values for `input_audio`:
+For the Responses API, match the format or data URL prefix to the file.
 
-* `wav` - WAV audio
-* `mp3` - MP3 audio
+| File | `input_audio.format` | `audio_url` prefix |
+| - | - | - |
+| WAV | `wav` | `data:audio/wav;base64,` |
+| MP3 | `mp3` | `data:audio/mpeg;base64,` |
 
 Chat Completions (`/api/v1/chat/completions`) accepts any format string the provider supports, such as `aiff`, `aac`, `ogg`, `flac`, `m4a`, `pcm16`, or `pcm24`, in the `input_audio.format` field of its content parts.
 

@@ -34,7 +34,7 @@ curl -i https://openrouter.ai/api/v1/responses \
   -H "Content-Type: application/json" \
   -H "X-OpenRouter-Cache: true" \
   -d '{
-    "model": "google/gemini-2.5-flash",
+    "model": "~google/gemini-flash-latest",
     "input": "What is the meaning of life?"
   }'
 ```
@@ -50,7 +50,7 @@ response = requests.post(
         "X-OpenRouter-Cache": "true",
     },
     json={
-        "model": "google/gemini-2.5-flash",
+        "model": "~google/gemini-flash-latest",
         "input": "What is the meaning of life?",
     },
 )
@@ -80,7 +80,7 @@ const response = await fetch('https://openrouter.ai/api/v1/responses', {
     'X-OpenRouter-Cache': 'true',
   },
   body: JSON.stringify({
-    model: 'google/gemini-2.5-flash',
+    model: '~google/gemini-flash-latest',
     input: 'What is the meaning of life?',
   }),
 });
@@ -100,7 +100,7 @@ response = client.responses.create(
   extra_headers={
     "X-OpenRouter-Cache": "true",
   },
-  model="google/gemini-2.5-flash",
+  model="~google/gemini-flash-latest",
   input="What is the meaning of life?",
 )
 
@@ -120,7 +120,7 @@ const openai = new OpenAI({
 });
 
 const response = await openai.responses.create({
-  model: 'google/gemini-2.5-flash',
+  model: '~google/gemini-flash-latest',
   input: 'What is the meaning of life?',
 });
 
@@ -133,7 +133,7 @@ console.log(JSON.stringify(response, null, 2));
   id: "gen-1794949914-l6iMDjqDOF9JmwSUZk11",
   object: "response",
   created_at: 1794949914,
-  model: "google/gemini-2.5-flash",
+  model: "google/gemini-4-hydrogen",
   status: "completed",
   completed_at: 1794949919,
   output: [
@@ -183,7 +183,7 @@ X-OpenRouter-Cache-TTL: 300
 {
   "id": "gen-abc123",
   "object": "response",
-  "model": "google/gemini-2.5-flash",
+  "model": "google/gemini-4-hydrogen",
   "status": "completed",
   "output": [
     {
@@ -224,7 +224,7 @@ X-OpenRouter-Cache-Source-Id: gen-abc123
   "id": "gen-def456",
   "object": "response",
   "created_at": 1746000012,
-  "model": "google/gemini-2.5-flash",
+  "model": "google/gemini-4-hydrogen",
   "status": "completed",
   "output": [
     {

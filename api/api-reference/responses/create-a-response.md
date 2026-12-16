@@ -38,6 +38,8 @@ servers:
 security:
   - apiKey: []
 tags:
+  - description: API Key Tags endpoints
+    name: API Key Tags
   - description: API key management endpoints
     name: API Keys
   - description: Analytics and usage endpoints
@@ -1450,6 +1452,7 @@ components:
         - code_interpreter_call.outputs
         - web_search_call.results
         - web_search_call.action.sources
+        - message.output_text.logprobs
       example: file_search_call.results
       type: string
     Inputs:
@@ -2755,6 +2758,7 @@ components:
             - type
           type: object
         - $ref: '#/components/schemas/ToolChoiceMcp'
+        - $ref: '#/components/schemas/ToolChoiceCustom'
       example: auto
     FunctionTool:
       description: Function tool definition
@@ -7230,6 +7234,8 @@ components:
             - 'null'
         reasoning:
           $ref: '#/components/schemas/PersistentReasoningUpdate'
+        tools:
+          $ref: '#/components/schemas/PersistentConfigurationUpdateTools'
         type:
           enum:
             - configuration_update
@@ -7812,7 +7818,7 @@ components:
         - Amazon Bedrock
         - Amazon Nova
         - Anthropic
-        - AnyScale
+        - Anyscale
         - Arcee AI
         - AssemblyAI
         - AtlasCloud
@@ -7918,10 +7924,12 @@ components:
         - StepFun
         - Stealth
         - StreamLake
+        - Subquadratic
         - Switchpoint
         - Tencent
         - Tenstorrent
         - Thinking Machines
+        - Tinfoil
         - Together
         - Unbiased
         - Upstage
@@ -8382,6 +8390,9 @@ components:
         streamlake:
           additionalProperties: {}
           type: object
+        subquadratic:
+          additionalProperties: {}
+          type: object
         switchpoint:
           additionalProperties: {}
           type: object
@@ -8395,6 +8406,9 @@ components:
           additionalProperties: {}
           type: object
         thinkingmachines:
+          additionalProperties: {}
+          type: object
+        tinfoil:
           additionalProperties: {}
           type: object
         together:
@@ -8632,6 +8646,22 @@ components:
       required:
         - type
         - server_label
+      type: object
+    ToolChoiceCustom:
+      description: Force the model to call a specific custom tool
+      example:
+        name: apply_patch
+        type: custom
+      properties:
+        name:
+          type: string
+        type:
+          enum:
+            - custom
+          type: string
+      required:
+        - type
+        - name
       type: object
     WebSearchEngineEnum:
       description: >-
@@ -12100,6 +12130,22 @@ components:
         type: input_video
         video_url: https://example.com/video.mp4
       properties:
+        end_offset:
+          description: >-
+            Offset where the clip ends, as seconds with an `s` suffix. Applied
+            by providers that support video clipping (currently Google Gemini).
+          example: 40s
+          pattern: ^\d+(\.\d{1,9})?s$
+          type: string
+        fps:
+          description: >-
+            Frames sampled per second, above 0 and at most 24. Applied by
+            providers that support frame-rate control (currently Google Gemini).
+          example: 1
+          exclusiveMinimum: 0
+          format: double
+          maximum: 24
+          type: number
         processing:
           description: >-
             Video processing mode. `agentic` enables agentic video processing
@@ -12109,6 +12155,13 @@ components:
             - agentic
             - static
           example: agentic
+          type: string
+        start_offset:
+          description: >-
+            Offset where the clip starts, as seconds with an `s` suffix. Applied
+            by providers that support video clipping (currently Google Gemini).
+          example: 10s
+          pattern: ^\d+(\.\d{1,9})?s$
           type: string
         type:
           enum:
@@ -12459,6 +12512,26 @@ components:
           $ref: '#/components/schemas/ExperimentalReasoning'
       required:
         - experimental
+      type: object
+    PersistentConfigurationUpdateTools:
+      additionalProperties: false
+      description: Tool changes applied with a mid-session switch to persistent reasoning.
+      example:
+        add:
+          - definition:
+              type: clock
+      properties:
+        add:
+          description: Tools added from this point in the conversation onward.
+          example:
+            - definition:
+                type: clock
+          items:
+            $ref: '#/components/schemas/PersistentUpdateAddedTool'
+          minItems: 1
+          type: array
+      required:
+        - add
       type: object
     ArmorAutoMode:
       properties:
@@ -14802,6 +14875,18 @@ components:
         - code
         - message
       type: object
+    PersistentUpdateAddedTool:
+      additionalProperties: false
+      description: Tool added by a persistent reasoning configuration update.
+      example:
+        definition:
+          type: clock
+      properties:
+        definition:
+          $ref: '#/components/schemas/PersistentUpdateClockToolDefinition'
+      required:
+        - definition
+      type: object
     ArmorRule:
       properties:
         id:
@@ -15138,6 +15223,21 @@ components:
           - 111
         logprob: -0.5
         token: Hello
+    PersistentUpdateClockToolDefinition:
+      additionalProperties: false
+      description: >-
+        Hosted clock tool added when switching to persistent reasoning
+        mid-session.
+      example:
+        type: clock
+      properties:
+        type:
+          enum:
+            - clock
+          type: string
+      required:
+        - type
+      type: object
     ContainerFileIds:
       description: >-
         Workspace file ids (or_file_…) to attach into the container before the

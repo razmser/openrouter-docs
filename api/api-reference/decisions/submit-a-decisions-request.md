@@ -12,7 +12,7 @@ agent:
 
 # Submit a Decisions request
 
-> Asks a Decisions model typed questions about the content in `state` and returns one typed answer per question. Every `/api/alpha/decisions` body works here unchanged; the [Decisions v1 guide](../../../guides/features/decisions-v1.md) walks through each question type.
+> Asks a Decisions model typed questions about the content in `state` and returns one typed answer per question. Every `/api/alpha/decisions` body works here unchanged; the [Decisions guide](../../../guides/features/decisions.md) walks through each question type.
 
 ### Question types
 
@@ -39,11 +39,11 @@ agent:
 
 ### Mixed requests
 
-A request that mixes value questions with `noul`, `predicate`, `choice`, `score` or `box` runs as one generation on an endpoint that serves both. The answers are merged, usage is summed, and the request succeeds or fails as a whole. See [Mixed requests](../../../guides/features/decisions-v1.md#mixed-requests).
+A request that mixes value questions with `noul`, `predicate`, `choice`, `score` or `box` runs as one generation on an endpoint that serves both. The answers are merged, usage is summed, and the request succeeds or fails as a whole. See [Mixed requests](../../../guides/features/decisions.md#mixed-requests).
 
 ### Errors
 
-A question type, setting or asset the endpoint cannot serve fails with `400` before anything is sent upstream. A failed request is not billed. See [Capability errors](../../../guides/features/decisions-v1.md#capability-errors).
+A question type, setting or asset the endpoint cannot serve fails with `400` before anything is sent upstream. A failed request is not billed. See [Capability errors](../../../guides/features/decisions.md#capability-errors).
 
 
 
@@ -69,6 +69,8 @@ servers:
 security:
   - apiKey: []
 tags:
+  - description: API Key Tags endpoints
+    name: API Key Tags
   - description: API key management endpoints
     name: API Keys
   - description: Analytics and usage endpoints
@@ -190,8 +192,8 @@ paths:
       description: >-
         Asks a Decisions model typed questions about the content in `state` and
         returns one typed answer per question. Every `/api/alpha/decisions` body
-        works here unchanged; the [Decisions v1
-        guide](/docs/guides/features/decisions-v1) walks through each question
+        works here unchanged; the [Decisions
+        guide](/docs/guides/features/decisions) walks through each question
         type.
 
 
@@ -248,7 +250,7 @@ paths:
         `score` or `box` runs as one generation on an endpoint that serves both.
         The answers are merged, usage is summed, and the request succeeds or
         fails as a whole. See [Mixed
-        requests](/docs/guides/features/decisions-v1#mixed-requests).
+        requests](/docs/guides/features/decisions#mixed-requests).
 
 
         ### Errors
@@ -257,7 +259,7 @@ paths:
         A question type, setting or asset the endpoint cannot serve fails with
         `400` before anything is sent upstream. A failed request is not billed.
         See [Capability
-        errors](/docs/guides/features/decisions-v1#capability-errors).
+        errors](/docs/guides/features/decisions#capability-errors).
       operationId: createDecisions
       requestBody:
         content:
@@ -512,15 +514,16 @@ components:
             PDFs from here. Write a reference wherever the asset belongs in
             `state` or a question `instructions`; every asset must be referenced
             at least once. A value-only request with an empty or omitted `state`
-            is the exception: its assets are read without a reference, as on
-            `/api/alpha/extractions`. Requests with `noul`, `choice`, `score` or
-            `box` questions follow `/api/alpha/decisions`, which takes PNG and
-            JPEG assets only and always requires a reference. When value
-            questions carry two or more assets, an object or array `state`
-            cannot name an asset as a whole value (for example `{"receipt":
-            "receipt_a"}`), because the extractor reads images by position and
-            cannot map the key; that returns 400. Name it inside a string
-            `state` or a question `instructions` instead.
+            is the exception: its assets are read without a reference. `noul`,
+            `choice`, `score` and `box` questions also receive the assets
+            referenced in `state` or in their own `instructions` or `criteria`,
+            and those assets must be PNG or JPEG; an asset referenced only by
+            value questions can be a PDF. When value questions carry two or more
+            assets, an object or array `state` cannot name an asset as a whole
+            value (for example `{"receipt": "receipt_a"}`), because the
+            extractor reads images by position and cannot map the key; that
+            returns 400. Name it inside a string `state` or a question
+            `instructions` instead.
           type: object
         model:
           type: string
@@ -532,13 +535,13 @@ components:
           additionalProperties:
             description: >-
               A typed question. `noul`, `choice`, `score` and `box` are the
-              alpha Decisions questions, unchanged, and `predicate` is another
-              name for `noul`. The value types (`extract_text`,
-              `extract_number`, `extract_date`, `extract_time`,
-              `extract_datetime`, `extract_duration`, `extract_estimate`,
-              `extract_forecast`) take their settings in `criteria`.
-              `multi_extract_text`, `multi_extract_number` and
-              `multi_extract_date` answer with several values.
+              original Decisions questions, and `predicate` is another name for
+              `noul`. The value types (`extract_text`, `extract_number`,
+              `extract_date`, `extract_time`, `extract_datetime`,
+              `extract_duration`, `extract_estimate`, `extract_forecast`) take
+              their settings in `criteria`. `multi_extract_text`,
+              `multi_extract_number` and `multi_extract_date` answer with
+              several values.
             discriminator:
               mapping:
                 box: '#/components/schemas/DecisionsBoxQuestion'
@@ -580,8 +583,8 @@ components:
         reference_date:
           description: >-
             ISO date that anchors dates written without a year in
-            `extract_date`, `extract_datetime` and `multi_extract_date` answers,
-            as on `/api/alpha/extractions`. Other question types do not read it.
+            `extract_date`, `extract_datetime` and `multi_extract_date` answers.
+            Other question types do not read it.
           pattern: ^\d{4}-\d{2}-\d{2}$
           type: string
         session_id:
@@ -1235,10 +1238,9 @@ components:
         criteria:
           additionalProperties: false
           description: >-
-            Settings for this value type: the keys of the matching
-            `/api/alpha/extractions` field type other than `type`,
-            `instructions` and, for `multi_extract_*`, `items`: the question
-            type sets the item type.
+            Settings for this value type. `type` and `instructions` stay on the
+            question, and `multi_extract_*` criteria take no `items`: the
+            question type sets the item type.
           properties:
             null_threshold:
               description: Probability of null above which `value` is null. Default 0.5.
@@ -1267,10 +1269,9 @@ components:
         criteria:
           additionalProperties: false
           description: >-
-            Settings for this value type: the keys of the matching
-            `/api/alpha/extractions` field type other than `type`,
-            `instructions` and, for `multi_extract_*`, `items`: the question
-            type sets the item type.
+            Settings for this value type. `type` and `instructions` stay on the
+            question, and `multi_extract_*` criteria take no `items`: the
+            question type sets the item type.
           properties:
             null_threshold:
               description: Probability of null above which `value` is null. Default 0.5.
@@ -1299,10 +1300,9 @@ components:
         criteria:
           additionalProperties: false
           description: >-
-            Settings for this value type: the keys of the matching
-            `/api/alpha/extractions` field type other than `type`,
-            `instructions` and, for `multi_extract_*`, `items`: the question
-            type sets the item type.
+            Settings for this value type. `type` and `instructions` stay on the
+            question, and `multi_extract_*` criteria take no `items`: the
+            question type sets the item type.
           properties:
             decimals:
               description: Decimal places kept in `value`.
@@ -1339,10 +1339,9 @@ components:
         criteria:
           additionalProperties: false
           description: >-
-            Settings for this value type: the keys of the matching
-            `/api/alpha/extractions` field type other than `type`,
-            `instructions` and, for `multi_extract_*`, `items`: the question
-            type sets the item type.
+            Settings for this value type. `type` and `instructions` stay on the
+            question, and `multi_extract_*` criteria take no `items`: the
+            question type sets the item type.
           properties:
             max:
               anyOf:
@@ -1405,10 +1404,9 @@ components:
         criteria:
           additionalProperties: false
           description: >-
-            Settings for this value type: the keys of the matching
-            `/api/alpha/extractions` field type other than `type`,
-            `instructions` and, for `multi_extract_*`, `items`: the question
-            type sets the item type.
+            Settings for this value type. `type` and `instructions` stay on the
+            question, and `multi_extract_*` criteria take no `items`: the
+            question type sets the item type.
           properties:
             horizon:
               description: Number of forecast steps.
@@ -1487,10 +1485,9 @@ components:
         criteria:
           additionalProperties: false
           description: >-
-            Settings for this value type: the keys of the matching
-            `/api/alpha/extractions` field type other than `type`,
-            `instructions` and, for `multi_extract_*`, `items`: the question
-            type sets the item type.
+            Settings for this value type. `type` and `instructions` stay on the
+            question, and `multi_extract_*` criteria take no `items`: the
+            question type sets the item type.
           properties:
             decimals:
               description: Decimal places kept in `value`.
@@ -1527,10 +1524,9 @@ components:
         criteria:
           additionalProperties: false
           description: >-
-            Settings for this value type: the keys of the matching
-            `/api/alpha/extractions` field type other than `type`,
-            `instructions` and, for `multi_extract_*`, `items`: the question
-            type sets the item type.
+            Settings for this value type. `type` and `instructions` stay on the
+            question, and `multi_extract_*` criteria take no `items`: the
+            question type sets the item type.
           properties:
             null_threshold:
               description: Probability of null above which `value` is null. Default 0.5.
@@ -1559,10 +1555,9 @@ components:
         criteria:
           additionalProperties: false
           description: >-
-            Settings for this value type: the keys of the matching
-            `/api/alpha/extractions` field type other than `type`,
-            `instructions` and, for `multi_extract_*`, `items`: the question
-            type sets the item type.
+            Settings for this value type. `type` and `instructions` stay on the
+            question, and `multi_extract_*` criteria take no `items`: the
+            question type sets the item type.
           properties:
             null_threshold:
               description: Probability of null above which `value` is null. Default 0.5.
@@ -1593,10 +1588,9 @@ components:
         criteria:
           additionalProperties: false
           description: >-
-            Settings for this value type: the keys of the matching
-            `/api/alpha/extractions` field type other than `type`,
-            `instructions` and, for `multi_extract_*`, `items`: the question
-            type sets the item type.
+            Settings for this value type. `type` and `instructions` stay on the
+            question, and `multi_extract_*` criteria take no `items`: the
+            question type sets the item type.
           properties:
             null_threshold:
               description: Probability of null above which `value` is null. Default 0.5.
@@ -1627,10 +1621,9 @@ components:
         criteria:
           additionalProperties: false
           description: >-
-            Settings for this value type: the keys of the matching
-            `/api/alpha/extractions` field type other than `type`,
-            `instructions` and, for `multi_extract_*`, `items`: the question
-            type sets the item type.
+            Settings for this value type. `type` and `instructions` stay on the
+            question, and `multi_extract_*` criteria take no `items`: the
+            question type sets the item type.
           properties:
             decimals:
               description: Decimal places kept in `value`.
@@ -1670,10 +1663,9 @@ components:
         criteria:
           additionalProperties: false
           description: >-
-            Settings for this value type: the keys of the matching
-            `/api/alpha/extractions` field type other than `type`,
-            `instructions` and, for `multi_extract_*`, `items`: the question
-            type sets the item type.
+            Settings for this value type. `type` and `instructions` stay on the
+            question, and `multi_extract_*` criteria take no `items`: the
+            question type sets the item type.
           properties:
             null_threshold:
               description: Probability of null above which `value` is null. Default 0.5.
@@ -2941,7 +2933,7 @@ components:
         - Amazon Bedrock
         - Amazon Nova
         - Anthropic
-        - AnyScale
+        - Anyscale
         - Arcee AI
         - AssemblyAI
         - AtlasCloud
@@ -3047,10 +3039,12 @@ components:
         - StepFun
         - Stealth
         - StreamLake
+        - Subquadratic
         - Switchpoint
         - Tencent
         - Tenstorrent
         - Thinking Machines
+        - Tinfoil
         - Together
         - Unbiased
         - Upstage
@@ -3511,6 +3505,9 @@ components:
         streamlake:
           additionalProperties: {}
           type: object
+        subquadratic:
+          additionalProperties: {}
+          type: object
         switchpoint:
           additionalProperties: {}
           type: object
@@ -3524,6 +3521,9 @@ components:
           additionalProperties: {}
           type: object
         thinkingmachines:
+          additionalProperties: {}
+          type: object
+        tinfoil:
           additionalProperties: {}
           type: object
         together:

@@ -38,6 +38,8 @@ servers:
 security:
   - apiKey: []
 tags:
+  - description: API Key Tags endpoints
+    name: API Key Tags
   - description: API key management endpoints
     name: API Keys
   - description: Analytics and usage endpoints
@@ -689,12 +691,8 @@ components:
           example: false
           type: boolean
         limit_usd:
-          description: >-
-            Spending limit in USD. Must be provided together with
-            `reset_interval`: a request that sets only one of the two is
-            rejected with a 400.
+          description: Spending limit in USD
           example: 50
-          format: double
           type:
             - number
             - 'null'

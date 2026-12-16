@@ -38,6 +38,8 @@ servers:
 security:
   - apiKey: []
 tags:
+  - description: API Key Tags endpoints
+    name: API Key Tags
   - description: API key management endpoints
     name: API Keys
   - description: Analytics and usage endpoints
@@ -408,7 +410,9 @@ components:
         declared_parameters:
           description: >-
             Parameters you declared the upstream supports. Requests that use a
-            parameter only route to this endpoint when it is tested or declared.
+            parameter route to this endpoint when it is declared, tested, or was
+            inherited from the catalog for this model and provider when the
+            endpoint was created.
           example:
             - temperature
             - seed

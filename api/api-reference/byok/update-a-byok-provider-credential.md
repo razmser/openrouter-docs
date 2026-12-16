@@ -38,6 +38,8 @@ servers:
 security:
   - apiKey: []
 tags:
+  - description: API Key Tags endpoints
+    name: API Key Tags
   - description: API key management endpoints
     name: API Keys
   - description: Analytics and usage endpoints
@@ -1024,10 +1026,12 @@ components:
         - speechify
         - stepfun
         - streamlake
+        - subquadratic
         - switchpoint
         - tencent
         - tenstorrent
         - thinkingmachines
+        - tinfoil
         - together
         - typesafe
         - unbiased

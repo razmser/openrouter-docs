@@ -38,6 +38,8 @@ servers:
 security:
   - apiKey: []
 tags:
+  - description: API Key Tags endpoints
+    name: API Key Tags
   - description: API key management endpoints
     name: API Keys
   - description: Analytics and usage endpoints
@@ -167,6 +169,11 @@ paths:
             application/json:
               example:
                 data:
+                  api_key_tag_policy:
+                    is_admin_defined_keys_only: false
+                    is_tags_required_on_new_keys: true
+                    required_tag_keys:
+                      - team
                   id: org_2dHFtVWx2n56w6HkM0000000000
                   is_filtered_model_catalog_enabled: true
               schema:
@@ -221,9 +228,16 @@ components:
   schemas:
     OrganizationSettings:
       example:
+        api_key_tag_policy:
+          is_admin_defined_keys_only: false
+          is_tags_required_on_new_keys: true
+          required_tag_keys:
+            - team
         id: org_2dHFtVWx2n56w6HkM0000000000
         is_filtered_model_catalog_enabled: true
       properties:
+        api_key_tag_policy:
+          $ref: '#/components/schemas/ApiKeyTagPolicy'
         id:
           description: ID of the organization the settings belong to
           example: org_2dHFtVWx2n56w6HkM0000000000
@@ -323,6 +337,47 @@ components:
             - 'null'
       required:
         - error
+      type: object
+    ApiKeyTagPolicy:
+      description: >-
+        Rules for the tags on every API key in the organization. Each
+        workspace's own rules apply on top. Present only when the management key
+        can view organization settings.
+      example:
+        is_admin_defined_keys_only: false
+        is_tags_required_on_new_keys: true
+        required_tag_keys:
+          - team
+      properties:
+        is_admin_defined_keys_only:
+          description: >-
+            When true, members may tag API keys only with tag keys that already
+            exist: those defined in `/api/v1/api-key-tags` and those already set
+            on one of the organization's API keys.
+          example: false
+          type: boolean
+        is_tags_required_on_new_keys:
+          description: >-
+            When true, every new API key must carry at least one tag, plus each
+            key in `required_tag_keys`.
+          example: true
+          type: boolean
+        required_tag_keys:
+          description: >-
+            Tag keys every new API key must carry with a non-empty value,
+            lowercased; a tag with the key but no value does not count. Applies
+            only while `is_tags_required_on_new_keys` is true. At most 5,
+            including the organization's own required keys.
+          example:
+            - team
+          items:
+            type: string
+          maxItems: 5
+          type: array
+      required:
+        - is_tags_required_on_new_keys
+        - required_tag_keys
+        - is_admin_defined_keys_only
       type: object
     UnauthorizedResponseErrorData:
       description: Error data for UnauthorizedResponse

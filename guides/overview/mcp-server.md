@@ -90,12 +90,18 @@ Not all clients pop up the auth automatically; some need a one-time login step a
 
 ## What you can do
 
-Most MCP tools look up live OpenRouter data. Inference tools such as `send-message` and `generate-image` can spend credits. Sending feedback does not spend credits.
+Most MCP tools look up live OpenRouter data. Inference tools such as `send-message`, `generate-image`, `generate-speech`, `generate-video`, and `send-batch` can spend credits. Sending feedback does not spend credits.
 
 | Tool | What it does |
 | - | - |
 | `send-message` | Send a message to any model and get its reply, to test a prompt or compare models |
-| `generate-image` | Generate or edit an image from a text prompt (and optional reference image URLs) and get it back either as a time-limited signed URL or inline as an image content block |
+| `generate-image` | Generate or edit images from a text prompt (and optional reference image URLs) and get them back as time-limited signed URLs or inline image content blocks. Supports async MCP Tasks and `n` (`1`–`4`) on task-augmented calls |
+| `generate-speech` | Synthesize speech from text and return a signed URL to the audio (valid 24 hours, opens without an API key) or inline audio when storage is unavailable. Supports async MCP Tasks |
+| `generate-video` | Start a video generation job. Supports async MCP Tasks; on synchronous clients, waits briefly and returns a `job_id` to poll with `get-video` |
+| `get-video` | Check the status, error, cost, and output of a video generation job started by `generate-video` |
+| `send-batch` | Submit multiple inference requests as one asynchronous [Batch API](https://openrouter.ai/docs/docs/guides/features/batch) job at discounted batch pricing with results within 24 hours. Supports async MCP Tasks |
+| `get-batch` | Check the lifecycle state and per-request completed/failed counts of a batch submitted with `send-batch` |
+| `list-batches` | List batches in your API key's workspace, newest first, with status, model, and per-request counts |
 | `list-models` | Search OpenRouter's live model catalog: free-text search, sort (including by any Artificial Analysis index, such as the Intelligence Index, the Capability Indexes, the Cyber, Openness, Multilingual and Decision indexes, and by Design Arena ELO), and filter by use case, prompt/completion price, minimum context, model age, Intelligence Index range (the deprecated Coding and Agentic Index ranges are still accepted and match no model), tool-calling success rate, model family, author, provider, input/output modality, supported parameters, and ZDR or region |
 | `get-model` | Full details for one model by `author/slug` (supports `:variant` suffixes and aliases) |
 | `list-model-endpoints` | Which providers serve a model, and their price, latency, throughput, and data policy |
@@ -115,6 +121,23 @@ Most MCP tools look up live OpenRouter data. Inference tools such as `send-messa
 | `ping` | Health check to verify the connection |
 
 When the tool offers general feedback, both personal and organization API keys can submit it.
+
+## Async Tasks
+
+OpenRouter MCP supports the **MCP Tasks** extension (`io.modelcontextprotocol/tasks`, introduced in MCP `2026-07-28`) for long-running media and batch tools:
+
+* `generate-image` (supports `n` from `1` to `4` in a single task; each image is billed, and `n` above `1` requires a task-augmented call)
+* `generate-speech`
+* `generate-video`
+* `send-batch`
+
+On a task-augmented tool call, the server starts the upstream OpenRouter job and immediately returns a task handle (`resultType: "task"`) instead of holding an open HTTP connection. Your client polls `tasks/get` and receives the final tool output inline once the job finishes.
+
+The server stays stateless: each task ID maps directly to its upstream OpenRouter job, and every `tasks/get` call authenticates with your API key so only your account can read its results.
+
+> [!NOTE]
+>
+> No configuration changes are required. Clients that negotiate MCP `2026-07-28` and declare `io.modelcontextprotocol/tasks` (including Claude Web, Claude Desktop, and Claude Code) use async tasks automatically. Clients on 2025-era MCP protocol versions (such as Codex CLI, Cursor, and OpenCode) continue receiving synchronous responses.
 
 ## Pick the right model for a task
 
@@ -158,5 +181,8 @@ By benchmark and provider:
 
 ## Troubleshooting
 
+* **Sign-in fails right after you click Connect.** Claude may say it couldn't register with OpenRouter's sign-in service. Check the server URL. Before June 24, 2026, the server lived at `https://openrouter.ai/mcp/mcp` and then `https://openrouter.ai/mcp`, and neither serves MCP anymore. Remove the connector and add it again with `https://mcp.openrouter.ai/mcp`.
+
 * **Tool calls fail with an auth error.** Re-run the authenticate step for your client. The key may have expired (7-day lifetime) or been disconnected.
+
 * **The login didn't pop automatically.** Some clients require a manual trigger. Use the per-client step above.

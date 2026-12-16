@@ -172,7 +172,7 @@ func main() {
     )
 
     res, err := s.Organization.UpdateSettings(ctx, components.UpdateOrganizationSettingsRequest{
-        IsFilteredModelCatalogEnabled: true,
+        IsFilteredModelCatalogEnabled: openrouter.Pointer(true),
     })
     if err != nil {
         log.Fatal(err)

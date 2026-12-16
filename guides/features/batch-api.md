@@ -22,7 +22,7 @@ The Batch API takes thousands of requests in one call, runs them in the backgrou
 
 > [card] Use the sync API when
 >
-> A user waits for the answer, or you need audio output, image edits, OpenRouter web search, or Zero Data Retention.
+> A user waits for the answer, or you need Chat Completions audio output, image edits, OpenRouter web search, or Zero Data Retention.
 
 ## Key facts
 
@@ -37,7 +37,7 @@ The Batch API takes thousands of requests in one call, runs them in the backgrou
 | Results | Paginate normalized rows with `GET /api/v1/batches/{id}/results`, or read them inline on `GET /api/v1/batches/{id}`. Match each result to its request with `custom_id`. |
 | Notifications | Optional signed webhook when the batch finishes. |
 | Cancellation | Stop a running OpenAI batch or Google Vertex batch job with `POST /api/v1/batches/{id}/cancel`. Enabled per organization. See [Cancel the batch](../../batch-quickstart.md#cancel-the-batch). |
-| Data | Stored requests and finalized results artifacts are deleted 30 days after each artifact is written, or when you delete the batch. [Generated image links](../../batch-quickstart.md#image-generation) expire 24 hours after storage. Batch endpoints do not train on your data. |
+| Data | Stored requests and finalized results artifacts are deleted 30 days after each artifact is written, or when you delete the batch. [Generated image links](batch-api/images-and-files.md#image-generation) expire 24 hours after storage. Batch endpoints do not train on your data. |
 
 ## How it works
 
@@ -170,7 +170,7 @@ Creating batch...
 >
 > A `202` means OpenRouter stored the batch, not that the batch is valid. OpenRouter checks each request after it accepts the batch. If a check fails, the batch moves to `failed` and `error.message` says why.
 
-The [Batch quickstart](../../batch-quickstart.md) walks through every step, including webhooks, polling, [paginating large batch results](../../batch-quickstart.md#paginating-large-batch-results), images and files, [cancellation](../../batch-quickstart.md#cancel-the-batch), and deletion.
+The [Batch quickstart](../../batch-quickstart.md) walks through every step, including webhooks, polling, [paginating large batch results](batch-api/pagination.md), images and files, [cancellation](../../batch-quickstart.md#cancel-the-batch), and deletion.
 
 ## Batch status
 
@@ -201,9 +201,9 @@ Before OpenRouter accepts a batch, it estimates the cost. If the estimate is mor
 | - | - |
 | Cancel a batch other than an OpenAI batch or Google Vertex batch job, or in an organization without [cancellation](../../batch-quickstart.md#cancel-the-batch) enabled | Wait for the batch to finish, then [delete it](../../batch-quickstart.md#delete-the-batch). |
 | Results from a cancelled batch on a provider other than OpenAI | OpenRouter returns no results, including for requests that finished before the cancellation. The provider still charges for those requests. |
-| Audio output, and image edits or `input_references` on the Images API | Use the sync API. For prompt-only image generation in a batch, use [the image generation endpoint](../../batch-quickstart.md#image-generation). |
-| Base64 images and video other than YouTube | Send public image URLs, or use the sync API. See [Images and files](../../batch-quickstart.md#add-images-and-files). |
-| `input_audio` message parts in Chat Completions batches | Use the sync API. See [Images and files](../../batch-quickstart.md#add-images-and-files) for the separate Google Vertex BYOK file option. |
+| Audio output on Chat Completions, and image edits or `input_references` on the Images API | Use the sync API. For prompt-only image generation in a batch, use [the image generation endpoint](batch-api/images-and-files.md#image-generation). Dedicated `/v1/audio/speech` batches (`:batch` TTS variants) are in [private preview](../../batch-quickstart.md#text-to-speech-private-preview). |
+| Base64 images and video other than YouTube | Send public image URLs, or use the sync API. See [Not supported](batch-api/images-and-files.md#not-supported). |
+| `input_audio` message parts in Chat Completions batches | Use the sync API. See [Images and files](batch-api/images-and-files.md) for the separate Google Vertex BYOK file option. |
 | Inline audio in transcription batches | Send a public audio URL for [batch audio transcriptions](../../batch-quickstart.md#audio-transcriptions), or use the sync API for inline audio. |
 | OpenRouter web search (`:online`, the `web` plugin) | Use the provider's own search tool on a model that supports it. |
 | Zero Data Retention | Use the sync API. Batch keeps data for 30 days, so it cannot run when your privacy settings require ZDR for the model's provider. |

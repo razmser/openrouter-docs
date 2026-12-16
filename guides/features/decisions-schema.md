@@ -14,7 +14,7 @@ agent:
 
 > Request and response fields for OpenRouter's Decisions API, with question-key limits and every answer type (noul, choice, score, box, refusal).
 
-Field summary for [`POST /api/alpha/decisions`](decisions.md). The generated [API reference](../../api/api-reference/alphadecisions/submit-a-decisions-request.md) is the full schema. [`POST /api/v1/decisions`](decisions-v1.md) accepts the same fields plus `reference_date`, `predicate` (another name for `noul`) and the value question types; its schema is in the [v1 API reference](../../api/api-reference/decisions/submit-a-decisions-request.md).
+Field summary for the judgment questions of [`POST /api/v1/decisions`](decisions.md). The generated [API reference](../../api/api-reference/decisions/submit-a-decisions-request.md) is the full schema. `reference_date` and the value question types are in [Value questions](decisions.md#value-questions).
 
 ## Request schema reference
 

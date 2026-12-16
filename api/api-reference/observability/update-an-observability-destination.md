@@ -12,7 +12,7 @@ agent:
 
 # Update an observability destination
 
-> Update an existing observability destination. Only the fields provided in the request body are updated. Enabling a disabled destination returns 400 if the workspace is at or above its limit for enabled destinations. A workspace-scoped management key only reaches destinations in its own workspace; any other `id` returns 404. [Management key](../../../guides/overview/auth/management-api-keys.md) required.
+> Update an existing observability destination. Only the fields provided in the request body are updated. Enabling a disabled destination returns 400 if the workspace is at or above its limit for enabled destinations. A workspace-scoped management key only reaches destinations in its own workspace; any other `id` returns 404. Changing `config` of a destination that sends the member's email turns that email off: an organization admin, or the owner of a personal account, can turn it back on in the dashboard. [Management key](../../../guides/overview/auth/management-api-keys.md) required.
 
 
 
@@ -38,6 +38,8 @@ servers:
 security:
   - apiKey: []
 tags:
+  - description: API Key Tags endpoints
+    name: API Key Tags
   - description: API key management endpoints
     name: API Keys
   - description: Analytics and usage endpoints
@@ -161,7 +163,10 @@ paths:
         in the request body are updated. Enabling a disabled destination returns
         400 if the workspace is at or above its limit for enabled destinations.
         A workspace-scoped management key only reaches destinations in its own
-        workspace; any other `id` returns 404. [Management
+        workspace; any other `id` returns 404. Changing `config` of a
+        destination that sends the member's email turns that email off: an
+        organization admin, or the owner of a personal account, can turn it back
+        on in the dashboard. [Management
         key](/docs/guides/overview/auth/management-api-keys) required.
       operationId: updateObservabilityDestination
       parameters:
@@ -2723,7 +2728,7 @@ components:
                 Template for S3 object path. The filename
                 ({traceId}-{timestamp}.json) is automatically appended.
                 Available variables: {prefix}, {date}, {year}, {month}, {day},
-                {apiKeyName}
+                {apiKeyName}, {generationId}
               type: string
             prefix:
               default: openrouter-traces

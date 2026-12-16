@@ -22,7 +22,7 @@ Model routing sits on top of [provider routing](../provider-selection.md). Once 
 
 > [!NOTE]
 >
-> Looking to classify, triage, or judge inputs with a **decision model** directly (instead of routing a chat prompt)? Use the [Decisions API](../../features/decisions.md) (`POST /api/alpha/decisions`) for typed answers (`choice`, `noul`, `score`, `box`) with calibrated probabilities, and discover available decision models with `GET /api/v1/models?output_modalities=decisions`.
+> Looking to classify, triage, or judge inputs with a **decision model** directly (instead of routing a chat prompt)? Use the [Decisions API](../../features/decisions.md) (`POST /api/v1/decisions`) for typed answers (`choice`, `noul`, `score`, `box`) with calibrated probabilities, and discover available decision models with `GET /api/v1/models?output_modalities=decisions`.
 
 ## Choose a router
 

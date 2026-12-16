@@ -50,7 +50,7 @@ agent:
 >   state: unknown,
 >   questions: Record<K, NoulQuestion>,
 > ): Promise<Record<K, number>> {
->   const res = await fetch('https://openrouter.ai/api/alpha/decisions', {
+>   const res = await fetch('https://openrouter.ai/api/v1/decisions', {
 >     method: 'POST',
 >     headers: {
 >       Authorization: `Bearer ${process.env.OPENROUTER_API_KEY}`,

@@ -38,6 +38,8 @@ servers:
 security:
   - apiKey: []
 tags:
+  - description: API Key Tags endpoints
+    name: API Key Tags
   - description: API key management endpoints
     name: API Keys
   - description: Analytics and usage endpoints
@@ -1340,6 +1342,11 @@ components:
           description: >-
             When true, reasoning cannot be disabled and effort "none" is
             rejected.
+          type: boolean
+        persistent:
+          description: >-
+            Present and `true` when the model supports Persistent reasoning in
+            Codex. This is a separate mode, not a `reasoning.effort` value.
           type: boolean
         supported_efforts:
           description: >-

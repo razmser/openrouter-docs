@@ -38,6 +38,8 @@ servers:
 security:
   - apiKey: []
 tags:
+  - description: API Key Tags endpoints
+    name: API Key Tags
   - description: API key management endpoints
     name: API Keys
   - description: Analytics and usage endpoints
@@ -5190,6 +5192,7 @@ components:
             - type
           type: object
         - $ref: '#/components/schemas/ToolChoiceMcp'
+        - $ref: '#/components/schemas/ToolChoiceCustom'
       example: auto
     FunctionTool:
       description: Function tool definition
@@ -8725,6 +8728,22 @@ components:
       required:
         - type
         - server_label
+      type: object
+    ToolChoiceCustom:
+      description: Force the model to call a specific custom tool
+      example:
+        name: apply_patch
+        type: custom
+      properties:
+        name:
+          type: string
+        type:
+          enum:
+            - custom
+          type: string
+      required:
+        - type
+        - name
       type: object
     WebSearchEngineEnum:
       description: >-

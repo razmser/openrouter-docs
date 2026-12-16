@@ -38,6 +38,8 @@ servers:
 security:
   - apiKey: []
 tags:
+  - description: API Key Tags endpoints
+    name: API Key Tags
   - description: API key management endpoints
     name: API Keys
   - description: Analytics and usage endpoints
@@ -263,6 +265,14 @@ components:
         name: Updated Workspace
         slug: updated-workspace
       properties:
+        api_key_tag_policy:
+          allOf:
+            - $ref: '#/components/schemas/ApiKeyTagPolicyRequest'
+            - description: >-
+                This workspace's rules for the tags on API keys. The
+                organization's rules apply on top. Replaced as a whole: send
+                every field. A policy that members could not meet together with
+                the organization's returns 400.
         default_image_model:
           description: Default image model for this workspace
           example: openai/dall-e-3
@@ -504,6 +514,49 @@ components:
       required:
         - error
       type: object
+    ApiKeyTagPolicyRequest:
+      additionalProperties: false
+      description: >-
+        Rules for the tags on every API key in the organization. Each
+        workspace's own rules apply on top. Present only when the management key
+        can view organization settings. Replaced as a whole: send every field. A
+        policy that some workspace could not meet returns 400.
+      example:
+        is_admin_defined_keys_only: false
+        is_tags_required_on_new_keys: true
+        required_tag_keys:
+          - team
+      properties:
+        is_admin_defined_keys_only:
+          description: >-
+            When true, members may tag API keys only with tag keys that already
+            exist: those defined in `/api/v1/api-key-tags` and those already set
+            on one of the organization's API keys.
+          example: false
+          type: boolean
+        is_tags_required_on_new_keys:
+          description: >-
+            When true, every new API key must carry at least one tag, plus each
+            key in `required_tag_keys`.
+          example: true
+          type: boolean
+        required_tag_keys:
+          description: >-
+            Tag keys every new API key must carry with a non-empty value,
+            lowercased; a tag with the key but no value does not count. Applies
+            only while `is_tags_required_on_new_keys` is true. At most 5,
+            including the organization's own required keys.
+          example:
+            - team
+          items:
+            type: string
+          maxItems: 5
+          type: array
+      required:
+        - is_tags_required_on_new_keys
+        - required_tag_keys
+        - is_admin_defined_keys_only
+      type: object
     Workspace:
       description: >-
         Workspace metadata. Configuration fields are omitted without permission
@@ -528,6 +581,8 @@ components:
         slug: production
         updated_at: '2025-08-24T15:45:00Z'
       properties:
+        api_key_tag_policy:
+          $ref: '#/components/schemas/WorkspaceApiKeyTagPolicy'
         created_at:
           description: ISO 8601 timestamp of when the workspace was created
           example: '2025-08-24T10:30:00Z'
@@ -741,6 +796,62 @@ components:
       required:
         - code
         - message
+      type: object
+    WorkspaceApiKeyTagPolicy:
+      description: >-
+        This workspace's rules for the tags on API keys. Returned by `GET` and
+        `PATCH` on a single workspace, with permission to view workspace
+        settings.
+      example:
+        effective_required_tag_keys:
+          - cost-center
+          - team
+        is_admin_defined_keys_only: false
+        is_tags_required_on_new_keys: true
+        required_tag_keys:
+          - team
+      properties:
+        effective_required_tag_keys:
+          description: >-
+            Read-only. The tag keys new API keys in this workspace must carry:
+            the organization's required keys plus this workspace's, for each
+            policy that requires tags.
+          example:
+            - cost-center
+            - team
+          items:
+            type: string
+          type: array
+        is_admin_defined_keys_only:
+          description: >-
+            When true, members may tag API keys only with tag keys that already
+            exist: those defined in `/api/v1/api-key-tags` and those already set
+            on one of the organization's API keys.
+          example: false
+          type: boolean
+        is_tags_required_on_new_keys:
+          description: >-
+            When true, every new API key must carry at least one tag, plus each
+            key in `required_tag_keys`.
+          example: true
+          type: boolean
+        required_tag_keys:
+          description: >-
+            Tag keys every new API key must carry with a non-empty value,
+            lowercased; a tag with the key but no value does not count. Applies
+            only while `is_tags_required_on_new_keys` is true. At most 5,
+            including the organization's own required keys.
+          example:
+            - team
+          items:
+            type: string
+          maxItems: 5
+          type: array
+      required:
+        - is_tags_required_on_new_keys
+        - required_tag_keys
+        - is_admin_defined_keys_only
+        - effective_required_tag_keys
       type: object
   securitySchemes:
     apiKey:

@@ -62,6 +62,8 @@ servers:
 security:
   - apiKey: []
 tags:
+  - description: API Key Tags endpoints
+    name: API Key Tags
   - description: API key management endpoints
     name: API Keys
   - description: Analytics and usage endpoints
@@ -260,6 +262,8 @@ paths:
               - creative
               - productivity
               - entertainment
+              - business
+              - developer-tools
             example: coding
             type: string
         - description: >-
@@ -280,16 +284,25 @@ paths:
               - cloud-agent
               - programming-app
               - native-app-builder
+              - agent-framework
+              - security
               - creative-writing
               - video-gen
               - image-gen
               - audio-gen
+              - design
               - roleplay
               - game
               - writing-assistant
               - general-chat
               - personal-agent
               - legal
+              - research
+              - education
+              - workflow-automation
+              - meeting-assistant
+              - sales-marketing
+              - customer-support
             example: cli-agent
             type: string
         - description: >-

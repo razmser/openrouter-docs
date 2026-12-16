@@ -38,6 +38,8 @@ servers:
 security:
   - apiKey: []
 tags:
+  - description: API Key Tags endpoints
+    name: API Key Tags
   - description: API key management endpoints
     name: API Keys
   - description: Analytics and usage endpoints
@@ -538,7 +540,9 @@ components:
             `reset_interval`: a request that sets only one of the two is
             rejected with a 400.
           example: 50
+          exclusiveMaximum: 1000000
           format: double
+          minimum: 0.000001
           type:
             - number
             - 'null'

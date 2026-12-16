@@ -293,7 +293,7 @@ The web search server tool supports multiple search engines:
 ### Privacy and regional availability
 
 * **ZDR enforcement:** `firecrawl` is rejected when ZDR is enforced in your account privacy settings or a guardrail. Other engines apply their own backend retention policies.
-* **IRR availability:** on `us.openrouter.ai`, `exa`, `auto`, and an omitted engine run on Exa. Every other engine, including `native`, is rejected. No engine is available on `eu.openrouter.ai`.
+* **IRR availability:** on `us.openrouter.ai` and `eu.openrouter.ai`, `exa`, `auto`, and an omitted engine run on Exa. Every other engine, including `native`, is rejected. On `eu.openrouter.ai`, Exa runs on its EU endpoint, which supports only `mode: "auto"` (the default); any other `mode` is rejected.
 
 See [Privacy and regional availability](../server-tools.md#privacy-and-regional-availability) for every server tool.
 
@@ -574,6 +574,14 @@ curl -s https://openrouter.ai/api/v1/responses \
 ```text title="Output" theme={null}
 Bitcoin (BTC) is currently **$63,992 USD**, down **$975 (-1.50%)** from the previous close.
 ```
+
+## Keys with a Spend Limit
+
+On an API key with a [credit limit](../../../api_reference/limits.md#credit-limits), OpenRouter checks the key's remaining limit before each paid `openrouter:web_search` call. Once the limit is used up, further search calls in the request return `status: "key_limit_reached"` in the tool result instead of searching. The check runs before the next search's cost is added, so the last search can take the key over its limit by up to the cost of one search.
+
+On a limited key, `openrouter:web_search` hands a search to the model's provider only when OpenRouter can cap how many searches the provider runs. Provider search outside this tool works differently. The [web search plugin](../plugins/web-search.md) with `"engine": "native"`, and models that search on their own, such as Google Search on Gemini, X Search on Grok, and Perplexity Sonar, run provider search even when OpenRouter can't cap it. Where the provider accepts a cap, such as Anthropic native web search, OpenRouter limits the searches to what the key's remaining limit covers, rounded up, and always allows at least one. In all of these cases, one request can take the key over its limit by the cost of that request's provider searches. The overage is billed to your credits, and the next request on that key fails the usual key-limit check.
+
+For the tightest control over search spend on a limited key, use `openrouter:web_search` with an explicit OpenRouter engine such as `exa`. The default `auto` engine can still choose provider search.
 
 ## Workspace Settings
 

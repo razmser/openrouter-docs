@@ -28,9 +28,9 @@ This is the index for every Jev resource on OpenRouter, and your entry point to 
 >
 > Current pricing, context length, provider, and data policy.
 
-> [card] [Decisions API reference](../../api/api-reference/alphadecisions/submit-a-decisions-request.md)
+> [card] [Decisions API reference](../../api/api-reference/decisions/submit-a-decisions-request.md)
 >
-> Full request and response schema for `POST /api/alpha/decisions`.
+> Full request and response schema for `POST /api/v1/decisions`.
 
 > [card] [Jev SDK for TypeScript and Python](typesafe-sdk.md)
 >
@@ -105,10 +105,10 @@ Jev is exposed via two OpenRouter API surfaces, the Decisions API and the System
 
 | Surface | Endpoint | Use it when |
 | - | - | - |
-| Decisions API | `POST https://openrouter.ai/api/alpha/decisions` | You are calling Jev from any language with plain HTTP, or through the OpenRouter [TypeScript](../../client-sdks/typescript/sdks/decisions/README.md), [Python](../../client-sdks/python/sdks/decisions/README.md), or [Go](../../client-sdks/go/sdks/decisions/README.md) SDK |
+| Decisions API | `POST https://openrouter.ai/api/v1/decisions` | You are calling Jev from any language with plain HTTP, or through the OpenRouter [TypeScript](../../client-sdks/typescript/sdks/decisions/README.md), [Python](../../client-sdks/python/sdks/decisions/README.md), or [Go](../../client-sdks/go/sdks/decisions/README.md) SDK |
 | System One API | `POST https://openrouter.ai/api/v1/systemone` | You already use the TypeSafe JavaScript or Python SDK and want to switch it to OpenRouter by changing the base URL |
 
-The [Jev SDK guide](typesafe-sdk.md) documents the System One path. The [Decisions API reference](../../api/api-reference/alphadecisions/submit-a-decisions-request.md) covers the Decisions path.
+The [Jev SDK guide](typesafe-sdk.md) documents the System One path. The [Decisions API reference](../../api/api-reference/decisions/submit-a-decisions-request.md) covers the Decisions path.
 
 ### Cookbooks
 
@@ -126,7 +126,7 @@ Step-by-step recipes with runnable code:
 
 [Decisions Lab](https://openrouter.ai/labs/decisions) runs Jev head to head with other models. In the [platform race](https://openrouter.ai/labs/decisions/race), two models each pick the next hop for their dog on a shared tower, and a scoreboard compares how they did.
 
-When you want typed fields (an invoice number, a total, a due date, a list of names) rather than answers to questions, the [Extractions API](extractions.md) serves extraction models on `POST /api/alpha/extractions` with the same envelope.
+When you want typed fields (an invoice number, a total, a due date, a list of names) rather than answers to questions, ask value questions (`extract_*`, `multi_extract_*`) on the same `POST /api/v1/decisions` route; the [Extractions guide](extractions.md) lists each extraction model's limits.
 
 ### TypeSafe documentation
 

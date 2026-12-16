@@ -493,7 +493,7 @@ OpenRouter automatically resolves known aliases. If you request `anthropic/claud
 
 ### 2. Rolling aliases (`~` prefix)
 
-Aliases prefixed with `~` (e.g. `~deepseek/deepseek-pro-latest`, `~typesafe/jev-latest`) point dynamically to the latest approved stable version of a model family. Use rolling aliases when you want automatic updates, or use pinned version slugs when reproducibility is critical. See [Latest Resolution](../guides/features/latest-resolution.md) for details.
+[Latest aliases](../guides/features/latest-resolution.md) such as `~deepseek/deepseek-pro-latest` track new releases in a model family. The catalog shows the current target in `alias_target.slug`. Provider restrictions can select an earlier version. Check the response's `model` field to see which version served a request.
 
 ### 3. Catalog variants vs. routing suffixes
 

@@ -38,6 +38,8 @@ servers:
 security:
   - apiKey: []
 tags:
+  - description: API Key Tags endpoints
+    name: API Key Tags
   - description: API key management endpoints
     name: API Keys
   - description: Analytics and usage endpoints
@@ -1021,7 +1023,7 @@ components:
         - Amazon Bedrock
         - Amazon Nova
         - Anthropic
-        - AnyScale
+        - Anyscale
         - Arcee AI
         - AssemblyAI
         - AtlasCloud
@@ -1127,10 +1129,12 @@ components:
         - StepFun
         - Stealth
         - StreamLake
+        - Subquadratic
         - Switchpoint
         - Tencent
         - Tenstorrent
         - Thinking Machines
+        - Tinfoil
         - Together
         - Unbiased
         - Upstage
@@ -1591,6 +1595,9 @@ components:
         streamlake:
           additionalProperties: {}
           type: object
+        subquadratic:
+          additionalProperties: {}
+          type: object
         switchpoint:
           additionalProperties: {}
           type: object
@@ -1604,6 +1611,9 @@ components:
           additionalProperties: {}
           type: object
         thinkingmachines:
+          additionalProperties: {}
+          type: object
+        tinfoil:
           additionalProperties: {}
           type: object
         together:

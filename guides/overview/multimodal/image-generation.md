@@ -256,7 +256,7 @@ Visit the [Models page](https://openrouter.ai/models?output_modalities=image) an
 
 ### Free Image Models
 
-`GET /api/v1/images/models` lists a model's free variant as its own entry, with an ID ending in `:free` (for example, `recraft/recraft-v4.1-flash-v2:free`), alongside the paid entry when both exist. To list only the free image models:
+Free image variants are not always offered. When one is, `GET /api/v1/images/models` lists it as its own entry with an ID ending in `:free`, alongside the paid entry when both exist. An empty list, as in the output below, means no free image model is available right now. To list only the free image models:
 
 ```bash lines theme={null}
 curl -s "https://openrouter.ai/api/v1/images/models" | jq '[.data[] | select(.id | endswith(":free")) | .id]'
@@ -527,6 +527,15 @@ For non-PNG outputs (e.g., JPEG, WebP, or SVG from Recraft vector models), `medi
   }
 }
 ```
+
+### Response Headers
+
+Successful responses to `POST /api/v1/images`, buffered or streamed, include these headers:
+
+| Header | Description |
+| - | - |
+| `X-Generation-Id` | The unique generation ID for the request, useful for tracking and debugging |
+| `X-Provider-Name` | The provider that served the request |
 
 ## Image Configuration Options
 
@@ -861,7 +870,7 @@ Example passing `moderation` to an OpenAI image model:
 
 ## Streaming Image Generation
 
-Models that support native SSE streaming (`supports_streaming: true` in the discovery API) can return partial images as they're generated:
+Models that support native SSE streaming (`supports_streaming: true` in the discovery API) return an SSE stream when you set `stream: true`:
 
 ```json lines theme={null}
 {
@@ -871,9 +880,13 @@ Models that support native SSE streaming (`supports_streaming: true` in the disc
 }
 ```
 
+> [!NOTE]
+>
+> **`partial_images` and upstream partial-image delivery:** You do not pass `partial_images` to `POST /api/v1/images` (top-level or under `provider.options`); OpenRouter sends `partial_images: 2` automatically on OpenAI streaming requests. Whether intermediate `image_generation.partial_image` events arrive depends on the upstream model: OpenAI's current `gpt-image-2*` models (`gpt-image-2`, `gpt-image-2.5-*`, `gpt-image-2.6-*`) emit only the final `image_generation.completed` event with no intermediate partial images. While the image renders, OpenRouter sends empty SSE comment lines (`:`) as keepalives; skip lines that do not start with `data:`.
+
 The response is an SSE stream with three event types:
 
-**Partial image** — emitted as each partial render becomes available:
+**Partial image** — emitted as each partial render becomes available, when the upstream model produces partial images:
 
 ```
 data: {"type":"image_generation.partial_image","partial_image_index":0,"b64_json":"<base64>"}
@@ -914,7 +927,7 @@ headers = {
 }
 
 response = requests.post(url, headers=headers, json={
-    "model": "bytedance-seed/seedream-4.5",
+    "model": "openai/gpt-image-2.6-sunburst",
     "prompt": "a detailed landscape painting",
     "stream": True
 }, stream=True)
@@ -969,7 +982,7 @@ const response = await fetch('https://openrouter.ai/api/v1/images', {
     'Content-Type': 'application/json',
   },
   body: JSON.stringify({
-    model: 'bytedance-seed/seedream-4.5',
+    model: 'openai/gpt-image-2.6-sunburst',
     prompt: 'a detailed landscape painting',
     stream: true,
   }),
@@ -1046,7 +1059,7 @@ curl -sS -N -X POST "https://openrouter.ai/api/v1/images" \
   -H "Authorization: Bearer $OPENROUTER_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "bytedance-seed/seedream-4.5",
+    "model": "openai/gpt-image-2.6-sunburst",
     "prompt": "a detailed landscape painting",
     "stream": true
   }' | while IFS= read -r line || [ -n "$line" ]; do
@@ -1086,7 +1099,7 @@ import (
 
 func main() {
 	payload, _ := json.Marshal(map[string]any{
-		"model":  "bytedance-seed/seedream-4.5",
+		"model":  "openai/gpt-image-2.6-sunburst",
 		"prompt": "a detailed landscape painting",
 		"stream": true,
 	})
@@ -1168,9 +1181,45 @@ func main() {
 ```
 
 ```text title="Output" theme={null}
-Generated image (1908076 chars)
-Stream finished after 0 event(s)
+Event: image_generation.completed (1747380 chars)
+Stream finished after 1 event(s)
 ```
+
+## Asynchronous Image Jobs
+
+Use `POST /api/v1/images/jobs` when a generation can take longer than you want to keep a connection open. The request body is the same as `POST /api/v1/images`. The endpoint returns `202 Accepted` with a job as soon as the request is accepted:
+
+```json lines theme={null}
+{
+  "id": "gen-img-1789480874-Ab3dEf9hIjKlMnOpQrSt",
+  "generation_id": "gen-img-1789480874-Ab3dEf9hIjKlMnOpQrSt",
+  "polling_url": "https://openrouter.ai/api/v1/images/jobs/gen-img-1789480874-Ab3dEf9hIjKlMnOpQrSt",
+  "status": "pending"
+}
+```
+
+Poll `polling_url` (`GET /api/v1/images/jobs/{jobId}`) with your API key until `status` is `completed` or `failed`. `status` moves from `pending` to `in_progress`, then to `completed` or `failed`. A completed job returns `urls`, one signed download URL per output in output order, with `expires_at` and, when available, `usage`. `usage` can be absent on a completed job. A failed job returns `error`.
+
+```bash title="cURL" lines theme={null}
+RESPONSE=$(curl -s -X POST "https://openrouter.ai/api/v1/images/jobs" \
+  -H "Authorization: Bearer $OPENROUTER_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "bytedance-seed/seedream-4.5",
+    "prompt": "a red panda astronaut floating in space, studio lighting"
+  }')
+echo "$RESPONSE"
+
+# jq -e fails when the response has no polling_url, such as an error response.
+POLLING_URL=$(jq -er '.polling_url' <<< "$RESPONSE") &&
+  curl "$POLLING_URL" -H "Authorization: Bearer $OPENROUTER_API_KEY"
+```
+
+* **Outputs are always signed URLs.** `response_format` is treated as `url`, so the request fails with `400 Bad Request` when OpenRouter can't issue URLs for you: `stream: true`, any zero-data-retention setting (`provider.zdr`, account settings, or guardrails), layer decomposition, or stored image URLs not being enabled for your account. Use `POST /api/v1/images` for those requests.
+* **Large inline inputs fail.** Async jobs accept smaller request bodies than `POST /api/v1/images`. An edit request with large inline input images, such as base64 data URLs, fails with `400 Bad Request`. Pass input images as hosted URLs, or use `POST /api/v1/images`.
+* **Treat URLs as secrets.** Anyone holding a URL can download that output until `expires_at`.
+* **Jobs have a 15-minute limit.** After 15 minutes OpenRouter starts cancelling the job. Keep polling until `status` is `completed` or `failed`, because a run that already delivered can still complete.
+* **Results expire.** Completed jobs stay readable until the earlier of 24 hours or `expires_at`. Failed jobs stay readable for 24 hours.
 
 ## Billing and Cancellation
 

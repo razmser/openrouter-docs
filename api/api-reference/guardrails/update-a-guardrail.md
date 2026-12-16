@@ -38,6 +38,8 @@ servers:
 security:
   - apiKey: []
 tags:
+  - description: API Key Tags endpoints
+    name: API Key Tags
   - description: API key management endpoints
     name: API Keys
   - description: Analytics and usage endpoints
@@ -528,7 +530,9 @@ components:
         limit_usd:
           description: New spending limit in USD
           example: 75
+          exclusiveMaximum: 1000000
           format: double
+          minimum: 0.000001
           type:
             - number
             - 'null'

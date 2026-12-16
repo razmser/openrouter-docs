@@ -380,6 +380,16 @@ The following documented routes reject regular API keys and must be called with 
 | `GET` | `/api/v1/analytics/meta` | [Get available analytics metrics and dimensions](../../../api/api-reference/analytics/get-available-analytics-metrics-and-dimensions.md) |
 | `POST` | `/api/v1/analytics/query` | [Query analytics data](../../../api/api-reference/analytics/query-analytics-data.md) |
 
+### API Key Tags
+
+| Method | Route | Reference |
+| - | - | - |
+| `GET` | `/api/v1/api-key-tags` | [List API key tag keys](../../../api/api-reference/api-key-tags/list-api-key-tag-keys.md) |
+| `POST` | `/api/v1/api-key-tags` | [Define an API key tag key](../../../api/api-reference/api-key-tags/define-an-api-key-tag-key.md) |
+| `GET` | `/api/v1/api-key-tags/{key}` | [Get an API key tag key](../../../api/api-reference/api-key-tags/get-an-api-key-tag-key.md) |
+| `DELETE` | `/api/v1/api-key-tags/{key}` | [Delete an API key tag key](../../../api/api-reference/api-key-tags/delete-an-api-key-tag-key.md) |
+| `PATCH` | `/api/v1/api-key-tags/{key}` | [Update an API key tag key](../../../api/api-reference/api-key-tags/update-an-api-key-tag-key.md) |
+
 ### API Keys
 
 | Method | Route | Reference |

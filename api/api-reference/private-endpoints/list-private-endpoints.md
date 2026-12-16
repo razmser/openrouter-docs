@@ -12,7 +12,7 @@ agent:
 
 # List private endpoints
 
-> List the organization's private endpoints, including drafts. Requires the private endpoints entitlement. [Management key](../../../guides/overview/auth/management-api-keys.md) required.
+> List the organization's private endpoints, including drafts, plus non-draft endpoints it has a routing grant for but does not manage (`is_owner: false`). Requires the private endpoints entitlement. [Management key](../../../guides/overview/auth/management-api-keys.md) required.
 
 
 
@@ -38,6 +38,8 @@ servers:
 security:
   - apiKey: []
 tags:
+  - description: API Key Tags endpoints
+    name: API Key Tags
   - description: API key management endpoints
     name: API Keys
   - description: Analytics and usage endpoints
@@ -157,9 +159,11 @@ paths:
         - Private Endpoints
       summary: List private endpoints
       description: >-
-        List the organization's private endpoints, including drafts. Requires
-        the private endpoints entitlement. [Management
-        key](/docs/guides/overview/auth/management-api-keys) required.
+        List the organization's private endpoints, including drafts, plus
+        non-draft endpoints it has a routing grant for but does not manage
+        (`is_owner: false`). Requires the private endpoints entitlement.
+        [Management key](/docs/guides/overview/auth/management-api-keys)
+        required.
       operationId: listPrivateEndpoints
       responses:
         '200':
@@ -214,7 +218,7 @@ components:
       properties:
         data:
           items:
-            $ref: '#/components/schemas/PrivateEndpointSummary'
+            $ref: '#/components/schemas/PrivateEndpointListItem'
           type: array
       required:
         - data
@@ -303,50 +307,22 @@ components:
       required:
         - error
       type: object
-    PrivateEndpointSummary:
-      properties:
-        created_at:
-          description: ISO timestamp of when the endpoint was created.
-          example: '2026-09-24T10:30:00Z'
-          type: string
-        id:
-          description: Stable identifier of the private endpoint.
-          example: 5b1c4c4e-7d0a-4a8e-9f3a-2d6c1b0e8a11
-          format: uuid
-          type: string
-        model_name:
-          description: >-
-            Display name of the model, or `null` when the model is no longer
-            listed.
-          example: 'OpenAI: GPT-4o'
-          type:
-            - string
-            - 'null'
-        model_permaslug:
-          description: Permanent slug of the model this endpoint serves.
-          example: openai/gpt-4o-2024-08-06
-          type: string
-        model_slug:
-          description: Public model slug, or `null` when the model is no longer listed.
-          example: openai/gpt-4o
-          type:
-            - string
-            - 'null'
-        provider_name:
-          description: Display name of the upstream provider.
-          example: Azure
-          type: string
-        status:
-          $ref: '#/components/schemas/PrivateEndpointStatus'
-      required:
-        - id
-        - status
-        - model_permaslug
-        - model_slug
-        - model_name
-        - provider_name
-        - created_at
-      type: object
+    PrivateEndpointListItem:
+      allOf:
+        - $ref: '#/components/schemas/PrivateEndpointSummary'
+        - properties:
+            is_owner:
+              description: >-
+                Whether your organization manages this endpoint. `false` means
+                your organization has a routing grant but someone else, usually
+                OpenRouter, manages the endpoint, so get, update, delete and
+                state-change calls return 404. Check `status` for whether the
+                endpoint is currently routable.
+              example: true
+              type: boolean
+          required:
+            - is_owner
+          type: object
     UnauthorizedResponseErrorData:
       description: Error data for UnauthorizedResponse
       example:
@@ -422,6 +398,50 @@ components:
       required:
         - code
         - message
+      type: object
+    PrivateEndpointSummary:
+      properties:
+        created_at:
+          description: ISO timestamp of when the endpoint was created.
+          example: '2026-09-24T10:30:00Z'
+          type: string
+        id:
+          description: Stable identifier of the private endpoint.
+          example: 5b1c4c4e-7d0a-4a8e-9f3a-2d6c1b0e8a11
+          format: uuid
+          type: string
+        model_name:
+          description: >-
+            Display name of the model, or `null` when the model is no longer
+            listed.
+          example: 'OpenAI: GPT-4o'
+          type:
+            - string
+            - 'null'
+        model_permaslug:
+          description: Permanent slug of the model this endpoint serves.
+          example: openai/gpt-4o-2024-08-06
+          type: string
+        model_slug:
+          description: Public model slug, or `null` when the model is no longer listed.
+          example: openai/gpt-4o
+          type:
+            - string
+            - 'null'
+        provider_name:
+          description: Display name of the upstream provider.
+          example: Azure
+          type: string
+        status:
+          $ref: '#/components/schemas/PrivateEndpointStatus'
+      required:
+        - id
+        - status
+        - model_permaslug
+        - model_slug
+        - model_name
+        - provider_name
+        - created_at
       type: object
     PrivateEndpointStatus:
       description: >-

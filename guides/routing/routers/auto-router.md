@@ -80,6 +80,8 @@ curl https://openrouter.ai/api/v1/responses \
 4. **Route to a provider.** The request goes through the same [provider routing](../provider-selection.md) a direct request to that model would, so provider health, latency, price, and your provider preferences still apply.
 5. **Carry signals to the next turn.** Later turns use what happened earlier in the session, such as whether the model is struggling and how much context is already cached.
 
+Your guardrails and provider settings narrow the pool, not the decision model: the default decision model runs on OpenRouter's own key, outside those settings. The pool is chosen from the models your allowed providers serve, so at least one provider you allow must serve a model the router can route to, or the request fails with `404`.
+
 To see why the router picked a model, opt in to [router metadata](router-metadata.md) with the `X-OpenRouter-Metadata: enabled` header. The `jev-router` stage in `openrouter_metadata.pipeline` lists `resolved_models`, the routed `candidates` with their reasoning effort and estimated cost, and the `reason` for the pick. See [Jev Router: Seeing what the router did](jev-router.md#seeing-what-the-router-did) for every field. In the [chatroom](https://openrouter.ai/chat?models=openrouter%2Fauto), a routing insights panel shows the same analysis beside each reply.
 
 ## Usage
@@ -988,7 +990,7 @@ To cap what a request may cost, [`provider.max_price`](../provider-selection.md#
 
 * [Body Builder](../../features/body-builder.md) - Generate multiple parallel API requests
 
-* [Latest Model Resolution](../../features/latest-resolution.md) - Always target the newest version of a model family
+* [Latest Model Resolution](../../features/latest-resolution.md) - Track new releases in a model family
 
 * [Model Fallbacks](../model-fallbacks.md) - Configure fallback models
 
