@@ -1053,6 +1053,7 @@ components:
         - Ollama
         - OpenAI
         - OpenInference
+        - Ornn
         - Parallel
         - Parasail
         - ParetoAlpha
@@ -1439,6 +1440,9 @@ components:
           additionalProperties: {}
           type: object
         openai:
+          additionalProperties: {}
+          type: object
+        ornn:
           additionalProperties: {}
           type: object
         parallel:

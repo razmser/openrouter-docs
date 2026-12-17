@@ -53,7 +53,7 @@ A policy says which tokens from an issuer may exchange, and which API key they a
 | Subject | Optional. When set, must equal the token's `sub` claim exactly. |
 | Audience | Required. Must equal one of the token's `aud` values exactly, so a token the issuer minted for another service is never accepted. |
 | Condition | Optional. A [CEL](https://cel.dev) expression that must evaluate to `true` (see below). |
-| Acts as API key | A workspace API key or a management key owned by your organization. Personal keys cannot be targeted. The kind of key decides what the issued token can do: a workspace key grants the `inference` scope, a management key grants the `management` scope. |
+| Acts as API key | A workspace API key or a management key owned by your organization, either organization-wide or scoped to one workspace. Personal keys cannot be targeted. The kind of key decides what the issued token can do: a workspace key grants the `inference` scope, a management key grants the `management` scope. |
 
 A policy must set at least one of Subject or Condition. Each policy has an id shown under its name. Your workload sends that id as `federation_policy_id` with every exchange, which binds the exchange to your organization even if another organization trusts the same issuer, subject, and audience. Policies can be paused with the **Enabled** switch.
 
@@ -183,9 +183,9 @@ A policy that acts as a management key issues tokens with `"scope": "management"
 
 > [!WARNING]
 >
-> A management key can create and delete API keys, change guardrails, and manage workspaces for the whole organization. Pin management-key policies to the narrowest subject you can, for example a protected CI branch, and add claim checks or a condition for anything else your identity provider asserts.
+> An organization management key can create and delete API keys, change guardrails, and manage workspaces for the whole organization; a workspace-scoped one can do the same within its workspace. Prefer a workspace-scoped key when the workload only manages one workspace. Its tokens work only on management routes that accept workspace-scoped keys; organization-wide routes, such as listing workspaces, refuse them. Pin management-key policies to the narrowest subject you can, for example a protected CI branch, and add claim checks or a condition for anything else your identity provider asserts.
 
-```bash title="List workspaces with a management-scoped access token" theme={null}
+```bash title="List workspaces with a token from an organization management key policy" theme={null}
 curl https://openrouter.ai/api/v1/workspaces \
   -H "Authorization: Bearer $ACCESS_TOKEN"
 ```

@@ -2,7 +2,7 @@
 
 Markdown mirror of [OpenRouter's documentation](https://openrouter.ai/docs/quickstart).
 
-Contains **640 pages**, discovered from the [page index](https://openrouter.ai/docs/llms.txt) and [supplementary index](https://openrouter.ai/docs/sitemap.xml).
+Contains **641 pages**, discovered from the [page index](https://openrouter.ai/docs/llms.txt) and [supplementary index](https://openrouter.ai/docs/sitemap.xml).
 
 Links to mirrored pages point to local files; external links and images remain online. Code examples and OpenAPI blocks are preserved.
 
@@ -432,6 +432,7 @@ Generated files are replaced by the next successful sync. Original content belon
 - [Hermes Agent](cookbook/coding-agents/hermes-integration.md)
 - [Junie CLI](cookbook/coding-agents/junie.md)
 - [Using MCP Servers with OpenRouter](cookbook/coding-agents/mcp-servers.md)
+- [Nanocode](cookbook/coding-agents/nanocode-integration.md)
 - [OpenClaw 🦞](cookbook/coding-agents/openclaw-integration.md)
 - [OpenCode](cookbook/coding-agents/opencode-integration.md)
 - [Build a Landing Page with Multiple Models via OpenRouter MCP](cookbook/design-and-frontend/multi-model-landing-page.md)

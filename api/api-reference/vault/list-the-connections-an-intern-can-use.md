@@ -708,6 +708,8 @@ components:
                   - holds_grant
                 type: object
               type: array
+            can_suggest_link:
+              type: boolean
           required:
             - accounts
           type: object

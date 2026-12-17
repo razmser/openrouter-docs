@@ -1161,7 +1161,10 @@ components:
                 - 'null'
             web_search_requests:
               description: >-
-                Number of web searches performed by server-side tools. For
+                Number of billed web searches run by server-side tools. A
+                server-orchestrated search call that did not run (for example,
+                refused by max_uses or the key spend limit) or that failed is
+                not counted, so this can be lower than tool_calls_requested. For
                 server-orchestrated tool calls a web search is also counted in
                 tool_calls_requested; provider-native web search may report
                 web_search_requests only. Do not sum the two.
@@ -1625,6 +1628,7 @@ components:
         - Ollama
         - OpenAI
         - OpenInference
+        - Ornn
         - Parallel
         - Parasail
         - ParetoAlpha
@@ -2011,6 +2015,9 @@ components:
           additionalProperties: {}
           type: object
         openai:
+          additionalProperties: {}
+          type: object
+        ornn:
           additionalProperties: {}
           type: object
         parallel:

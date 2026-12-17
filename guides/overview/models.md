@@ -39,11 +39,18 @@ When the parameter is omitted, the endpoint returns text-output models only. Mod
 | `decisions` | Decision models such as [Jev](https://openrouter.ai/typesafe/jev-1.13) that return typed judgments instead of text. See [Jev Lab](https://openrouter.ai/labs/jev) and the [Jev gating recipe](../../cookbook/building-agents/gate-tool-calls-with-jev.md). Models that pull typed fields out of text, images and PDFs answer value questions on `POST /api/v1/decisions` (see [Extractions](../community/extractions.md)); that guide lists them |
 | `all` | Include all models, skip modality filtering |
 
+> [!TIP]
+>
+> For a smaller, modality-specific catalog response, you can also call the dedicated catalog endpoints directly (for example, `GET /api/v1/embeddings/models` for embedding models, `GET /api/v1/images/models`, `GET /api/v1/videos/models`, `GET /api/v1/rerank/models`, `GET /api/v1/audio/speech/models`, or `GET /api/v1/audio/transcriptions/models`). See [Models API](https://openrouter.ai/docs/api-reference/models.md) for the full list.
+
 Examples:
 
 ```bash lines theme={null}
 # Default (text models only)
 curl "https://openrouter.ai/api/v1/models"
+
+# Embedding models only (or call GET /api/v1/embeddings/models)
+curl "https://openrouter.ai/api/v1/models?output_modalities=embeddings"
 
 # Image generation models only
 curl "https://openrouter.ai/api/v1/models?output_modalities=image"
@@ -62,6 +69,9 @@ curl "https://openrouter.ai/api/v1/models?output_modalities=all"
 // Default (text models only)
 const textModels = await fetch('https://openrouter.ai/api/v1/models').then((r) => r.json());
 
+// Embedding models only (or call GET /api/v1/embeddings/models)
+const embeddingModels = await fetch('https://openrouter.ai/api/v1/models?output_modalities=embeddings').then((r) => r.json());
+
 // Image generation models only
 const imageModels = await fetch('https://openrouter.ai/api/v1/models?output_modalities=image').then((r) => r.json());
 
@@ -75,6 +85,7 @@ const decisionModels = await fetch('https://openrouter.ai/api/v1/models?output_m
 const allModels = await fetch('https://openrouter.ai/api/v1/models?output_modalities=all').then((r) => r.json());
 
 console.log('Text models:', textModels.data.length);
+console.log('Embedding models:', embeddingModels.data.length);
 console.log('Image models:', imageModels.data.length);
 console.log('Text and image models:', textAndImageModels.data.length);
 console.log('Decision models:', decisionModels.data.length);
@@ -86,6 +97,9 @@ import requests
 
 # Default (text models only)
 text_models = requests.get("https://openrouter.ai/api/v1/models")
+
+# Embedding models only (or call GET /api/v1/embeddings/models)
+embedding_models = requests.get("https://openrouter.ai/api/v1/models", params={"output_modalities": "embeddings"})
 
 # Image generation models only
 image_models = requests.get("https://openrouter.ai/api/v1/models", params={"output_modalities": "image"})
@@ -100,6 +114,7 @@ decision_models = requests.get("https://openrouter.ai/api/v1/models", params={"o
 all_models = requests.get("https://openrouter.ai/api/v1/models", params={"output_modalities": "all"})
 
 print("Text models:", len(text_models.json()["data"]))
+print("Embedding models:", len(embedding_models.json()["data"]))
 print("Image models:", len(image_models.json()["data"]))
 print("Text and image models:", len(text_image_models.json()["data"]))
 print("Decision models:", len(decision_models.json()["data"]))
@@ -123,6 +138,7 @@ func main() {
 		query string
 	}{
 		{"Text models", ""},                                         // Default (text models only)
+		{"Embedding models", "?output_modalities=embeddings"},       // Embedding models only
 		{"Image models", "?output_modalities=image"},                 // Image generation models only
 		{"Text and image models", "?output_modalities=text,image"},   // Text and image models
 		{"Decision models", "?output_modalities=decisions"},          // Decision models only (e.g. Jev)
@@ -150,6 +166,7 @@ func main() {
 
 ```text title="Output" theme={null}
 Text models: 477
+Embedding models: 48
 Image models: 74
 Text and image models: 538
 Decision models: 45
@@ -586,7 +603,7 @@ Each model in the `data` array contains the following standardized fields:
 
 #### Pricing Object
 
-All pricing values are in USD per token/request/unit. A value of `"0"` indicates the feature is free.
+All pricing values are in USD per token/request/unit. A value of `"0"` indicates the feature is free. A `prompt` and `completion` of `"-1"` mean the model has no fixed price of its own: routers such as `openrouter/auto` bill each request at the prices of the models they call. The [usage accounting](../../cookbook/administration/usage-accounting.md) on each response reports the actual cost.
 
 ```typescript lines theme={null}
 {

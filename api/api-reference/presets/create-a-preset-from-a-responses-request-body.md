@@ -3516,7 +3516,9 @@ components:
                     description: >-
                       Image input content item. Provide either an image_url (a
                       URL or a base64 data URL) or the file_id of an uploaded
-                      image.
+                      image. prompt_cache_breakpoint is forwarded only for
+                      image_url inputs; it is ignored when the image is sent by
+                      file_id.
                     example:
                       detail: auto
                       image_url: https://example.com/image.jpg
@@ -3586,6 +3588,8 @@ components:
                 description: >-
                   Image input content item. Provide either an image_url (a URL
                   or a base64 data URL) or the file_id of an uploaded image.
+                  prompt_cache_breakpoint is forwarded only for image_url
+                  inputs; it is ignored when the image is sent by file_id.
                 example:
                   detail: auto
                   image_url: https://example.com/image.jpg
@@ -3715,7 +3719,9 @@ components:
                         description: >-
                           Image input content item. Provide either an image_url
                           (a URL or a base64 data URL) or the file_id of an
-                          uploaded image.
+                          uploaded image. prompt_cache_breakpoint is forwarded
+                          only for image_url inputs; it is ignored when the
+                          image is sent by file_id.
                         example:
                           detail: auto
                           image_url: https://example.com/image.jpg
@@ -5517,7 +5523,9 @@ components:
                         description: >-
                           Image input content item. Provide either an image_url
                           (a URL or a base64 data URL) or the file_id of an
-                          uploaded image.
+                          uploaded image. prompt_cache_breakpoint is forwarded
+                          only for image_url inputs; it is ignored when the
+                          image is sent by file_id.
                         example:
                           detail: auto
                           image_url: https://example.com/image.jpg
@@ -5775,6 +5783,8 @@ components:
                 description: >-
                   Image input content item. Provide either an image_url (a URL
                   or a base64 data URL) or the file_id of an uploaded image.
+                  prompt_cache_breakpoint is forwarded only for image_url
+                  inputs; it is ignored when the image is sent by file_id.
                 example:
                   detail: auto
                   image_url: https://example.com/image.jpg
@@ -6611,7 +6621,9 @@ components:
     InputImage:
       description: >-
         Image input content item. Provide either an image_url (a URL or a base64
-        data URL) or the file_id of an uploaded image.
+        data URL) or the file_id of an uploaded image. prompt_cache_breakpoint
+        is forwarded only for image_url inputs; it is ignored when the image is
+        sent by file_id.
       example:
         detail: auto
         image_url: https://example.com/image.jpg
@@ -6632,6 +6644,8 @@ components:
           type:
             - string
             - 'null'
+        prompt_cache_breakpoint:
+          $ref: '#/components/schemas/PromptCacheBreakpoint'
         type:
           enum:
             - input_image
@@ -6755,6 +6769,7 @@ components:
         - Ollama
         - OpenAI
         - OpenInference
+        - Ornn
         - Parallel
         - Parasail
         - ParetoAlpha
@@ -7141,6 +7156,9 @@ components:
           additionalProperties: {}
           type: object
         openai:
+          additionalProperties: {}
+          type: object
+        ornn:
           additionalProperties: {}
           type: object
         parallel:
@@ -8065,11 +8083,25 @@ components:
           type: array
         engine:
           $ref: '#/components/schemas/WebSearchEngineEnum'
+        exclude_domains:
+          description: >-
+            Alias of `excluded_domains`, matching the name the `web` plugin
+            uses. Cannot be set together with `excluded_domains`.
+          items:
+            type: string
+          type: array
         excluded_domains:
           description: >-
             Exclude search results from these domains. Supported by Exa,
             Firecrawl, Parallel, Perplexity, Anthropic, OpenAI, and SpaceXSI.
             Cannot be used with allowed_domains.
+          items:
+            type: string
+          type: array
+        include_domains:
+          description: >-
+            Alias of `allowed_domains`, matching the name the `web` plugin uses.
+            Cannot be set together with `allowed_domains`.
           items:
             type: string
           type: array

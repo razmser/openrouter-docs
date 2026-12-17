@@ -12,7 +12,7 @@ agent:
 
 # List Benchmarks
 
-> Unified benchmark endpoint that aggregates scores from multiple benchmark sources (Artificial Analysis, Design Arena, and OpenRouter's own tau-bench, GPQA, and web-search evals). Filter by source to reproduce the exact shapes from the legacy per-source endpoints, or use task_type to find models suited for specific workloads. Artificial Analysis items carry one score per Artificial Analysis index (Intelligence Index, Finance & Accounting Index, Strategy & Ops Index, Legal Index, Healthcare & Medical Index, Engineering Index, Economics Index, Cyber Index, Openness Index, Multilingual Index, Decision Index); attribute Artificial Analysis when you republish them. A response whose items all come from one source carries that source's citation in meta; in a mixed response, attribute each item by its source. Use task_type=search (or a search_* benchmark_type) for OpenRouter's search benchmarks, which publish each model's highest-scoring eligible evaluation configuration with same-configuration runs combined by task-weighted mean. Authenticate with any valid OpenRouter API key. Rate-limited to 30 requests/minute per key and 500 requests/day per account.
+> Unified benchmark endpoint that aggregates scores from multiple benchmark sources (Artificial Analysis, Design Arena, and OpenRouter's own tau-bench, GPQA, and web-search evals). Filter by source to reproduce the exact shapes from the legacy per-source endpoints, or use task_type to find models suited for specific workloads. Artificial Analysis items carry one score per Artificial Analysis index (Intelligence Index, Finance & Accounting Index, Strategy & Ops Index, Legal Index, Healthcare & Medical Index, Engineering Index, Economics Index, Cyber Index, Openness Index, Multilingual Index, Decision Index, Coding Agent Index); attribute Artificial Analysis when you republish them. A response whose items all come from one source carries that source's citation in meta; in a mixed response, attribute each item by its source. Use task_type=search (or a search_* benchmark_type) for OpenRouter's search benchmarks, which publish each model's highest-scoring eligible evaluation configuration with same-configuration runs combined by task-weighted mean. Authenticate with any valid OpenRouter API key. Rate-limited to 30 requests/minute per key and 500 requests/day per account.
 
 
 
@@ -167,16 +167,16 @@ paths:
         Analysis items carry one score per Artificial Analysis index
         (Intelligence Index, Finance & Accounting Index, Strategy & Ops Index,
         Legal Index, Healthcare & Medical Index, Engineering Index, Economics
-        Index, Cyber Index, Openness Index, Multilingual Index, Decision Index);
-        attribute Artificial Analysis when you republish them. A response whose
-        items all come from one source carries that source's citation in meta;
-        in a mixed response, attribute each item by its source. Use
-        task_type=search (or a search_* benchmark_type) for OpenRouter's search
-        benchmarks, which publish each model's highest-scoring eligible
-        evaluation configuration with same-configuration runs combined by
-        task-weighted mean. Authenticate with any valid OpenRouter API key.
-        Rate-limited to 30 requests/minute per key and 500 requests/day per
-        account.
+        Index, Cyber Index, Openness Index, Multilingual Index, Decision Index,
+        Coding Agent Index); attribute Artificial Analysis when you republish
+        them. A response whose items all come from one source carries that
+        source's citation in meta; in a mixed response, attribute each item by
+        its source. Use task_type=search (or a search_* benchmark_type) for
+        OpenRouter's search benchmarks, which publish each model's
+        highest-scoring eligible evaluation configuration with
+        same-configuration runs combined by task-weighted mean. Authenticate
+        with any valid OpenRouter API key. Rate-limited to 30 requests/minute
+        per key and 500 requests/day per account.
       operationId: getBenchmarks
       parameters:
         - description: >-
@@ -230,6 +230,7 @@ paths:
               - cyber
               - multilingual
               - decision
+              - coding-agent
               - search
             example: intelligence
             type: string
@@ -350,6 +351,8 @@ paths:
               example:
                 data:
                   - agentic_index: null
+                    coding_agent_index: 64.2
+                    coding_agent_name: Claude Code
                     coding_index: null
                     cyber_index: 36.4
                     decision_index: 75.7
@@ -436,6 +439,8 @@ components:
       example:
         data:
           - agentic_index: null
+            coding_agent_index: 64.2
+            coding_agent_name: Claude Code
             coding_index: null
             cyber_index: 36.4
             decision_index: 75.7
@@ -580,6 +585,8 @@ components:
         retired those indexes.
       example:
         agentic_index: null
+        coding_agent_index: 64.2
+        coding_agent_name: Claude Code
         coding_index: null
         cyber_index: 36.4
         decision_index: 75.7
@@ -608,6 +615,28 @@ components:
           format: double
           type:
             - number
+            - 'null'
+        coding_agent_index:
+          description: >-
+            Artificial Analysis Coding Agent Index score, on a 0-100 scale: the
+            model's best across the configurations Artificial Analysis
+            evaluated. Higher is better. Each configuration pairs the model with
+            a coding agent and reasoning effort; the score is the best across
+            them. Null when Artificial Analysis has not published a score for
+            the model.
+          example: 64.2
+          format: double
+          type:
+            - number
+            - 'null'
+        coding_agent_name:
+          description: >-
+            Coding agent the `coding_agent_index` score was measured in, as
+            Artificial Analysis names it. Null when `coding_agent_index` is null
+            or its configuration names no agent.
+          example: Claude Code
+          type:
+            - string
             - 'null'
         coding_index:
           deprecated: true
@@ -780,6 +809,8 @@ components:
         - openness_index
         - multilingual_index
         - decision_index
+        - coding_agent_index
+        - coding_agent_name
         - pricing
       type: object
     UnifiedBenchmarksDAItem:

@@ -156,6 +156,8 @@ with OpenRouter(
 | `max_multilingual_index` | *OptionalNullable\[float]* | ➖ | Maximum Artificial Analysis Multilingual Index score (0-100); unscored models are excluded. | 100 |
 | `min_decision_index` | *OptionalNullable\[float]* | ➖ | Minimum Artificial Analysis Decision Index score (0-100); unscored models are excluded. | 50 |
 | `max_decision_index` | *OptionalNullable\[float]* | ➖ | Maximum Artificial Analysis Decision Index score (0-100); unscored models are excluded. | 100 |
+| `min_coding_agent_index` | *OptionalNullable\[float]* | ➖ | Minimum Artificial Analysis Coding Agent Index score (0-100); unscored models are excluded. | 50 |
+| `max_coding_agent_index` | *OptionalNullable\[float]* | ➖ | Maximum Artificial Analysis Coding Agent Index score (0-100); unscored models are excluded. | 100 |
 | `min_tool_success_rate` | *OptionalNullable\[float]* | ➖ | Minimum tool-calling success rate, as a fraction in \[0, 1] (e.g. 0.9 = 90% of requests finishing with a tool\_calls finish reason). | 0.9 |
 | `max_tool_success_rate` | *OptionalNullable\[float]* | ➖ | Maximum tool-calling success rate, as a fraction in \[0, 1]. | 1 |
 | `retries` | [Optional\[utils.RetryConfig\]](https://openrouter.ai/docs/client-sdks/python/models/utils/retryconfig.mdx) | ➖ | Configuration to override the default retry behavior of the client. | |

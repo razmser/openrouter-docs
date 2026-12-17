@@ -311,6 +311,7 @@ paths:
               - ollama
               - open-inference
               - openai
+              - ornn
               - parallel
               - parasail
               - pareto-alpha
@@ -922,6 +923,7 @@ components:
         - ollama
         - open-inference
         - openai
+        - ornn
         - parallel
         - parasail
         - pareto-alpha

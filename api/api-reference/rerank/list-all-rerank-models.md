@@ -1494,6 +1494,7 @@ components:
       example:
         artificial_analysis:
           agentic_index: null
+          coding_agent_index: 64.2
           coding_index: null
           cyber_index: 36.4
           decision_index: 75.7
@@ -1605,7 +1606,10 @@ components:
         - object
         - 'null'
     PublicPricing:
-      description: Pricing information for the model
+      description: >-
+        Pricing information for the model. A prompt and completion of "-1" mean
+        the model has no fixed price of its own: routers such as openrouter/auto
+        bill each request at the prices of the models they call.
       example:
         completion: '0.00006'
         image: '0'
@@ -1947,6 +1951,7 @@ components:
         them.
       example:
         agentic_index: null
+        coding_agent_index: 64.2
         coding_index: null
         cyber_index: 36.4
         decision_index: 75.7
@@ -1966,6 +1971,19 @@ components:
             Deprecated: Artificial Analysis has retired its Agentic Index and no
             longer publishes it. Always null.
           example: null
+          format: double
+          type:
+            - number
+            - 'null'
+        coding_agent_index:
+          description: >-
+            Artificial Analysis Coding Agent Index score, on a 0-100 scale: the
+            model's best across the configurations Artificial Analysis
+            evaluated. Higher is better. Each configuration pairs the model with
+            a coding agent and reasoning effort; the score is the best across
+            them. Null when Artificial Analysis has not published a score for
+            the model.
+          example: 64.2
           format: double
           type:
             - number
@@ -2123,6 +2141,7 @@ components:
         - openness_index
         - multilingual_index
         - decision_index
+        - coding_agent_index
       type: object
     DABenchmarkEntry:
       description: A single Design Arena benchmark entry for a specific arena+category

@@ -501,7 +501,8 @@ components:
         ignored_models:
           description: >-
             Array of model identifiers to exclude from routing (slug or
-            canonical_slug accepted)
+            canonical_slug accepted). `["all"]` blocks every model; `all` must
+            be the only entry.
           example:
             - openai/gpt-4o-mini
           items:
@@ -1046,7 +1047,9 @@ components:
           format: uuid
           type: string
         ignored_models:
-          description: Array of model canonical_slugs to exclude from routing
+          description: >-
+            Array of model canonical_slugs to exclude from routing. `["all"]`
+            blocks every model.
           example:
             - openai/gpt-4o-mini-2024-07-18
           items:

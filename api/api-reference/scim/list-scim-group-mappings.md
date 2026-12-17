@@ -349,9 +349,16 @@ components:
         organization_id:
           type: string
         role:
+          description: >-
+            Workspace role granted to members of the SCIM group. `viewer` and
+            `restricted_viewer` are coming soon and not yet available (`viewer`
+            is read-only for the whole workspace; `restricted_viewer` is
+            read-only for the member’s own activity).
           enum:
             - admin
             - member
+            - viewer
+            - restricted_viewer
           type: string
         scim_group_id:
           format: uuid

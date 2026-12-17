@@ -583,10 +583,14 @@ components:
                     - 'null'
                 web_search_requests:
                   description: >-
-                    Number of web searches performed by server-side tools. For
-                    server-orchestrated tool calls a web search is also counted
-                    in tool_calls_requested; provider-native web search may
-                    report web_search_requests only. Do not sum the two.
+                    Number of billed web searches run by server-side tools. A
+                    server-orchestrated search call that did not run (for
+                    example, refused by max_uses or the key spend limit) or that
+                    failed is not counted, so this can be lower than
+                    tool_calls_requested. For server-orchestrated tool calls a
+                    web search is also counted in tool_calls_requested;
+                    provider-native web search may report web_search_requests
+                    only. Do not sum the two.
                   type:
                     - integer
                     - 'null'
@@ -1105,11 +1109,16 @@ components:
                                 - 'null'
                             web_search_requests:
                               description: >-
-                                Number of web searches performed by server-side
-                                tools. For server-orchestrated tool calls a web
-                                search is also counted in tool_calls_requested;
-                                provider-native web search may report
-                                web_search_requests only. Do not sum the two.
+                                Number of billed web searches run by server-side
+                                tools. A server-orchestrated search call that
+                                did not run (for example, refused by max_uses or
+                                the key spend limit) or that failed is not
+                                counted, so this can be lower than
+                                tool_calls_requested. For server-orchestrated
+                                tool calls a web search is also counted in
+                                tool_calls_requested; provider-native web search
+                                may report web_search_requests only. Do not sum
+                                the two.
                               type:
                                 - integer
                                 - 'null'
@@ -1139,11 +1148,16 @@ components:
                                 - 'null'
                             web_search_requests:
                               description: >-
-                                Number of web searches performed by server-side
-                                tools. For server-orchestrated tool calls a web
-                                search is also counted in tool_calls_requested;
-                                provider-native web search may report
-                                web_search_requests only. Do not sum the two.
+                                Number of billed web searches run by server-side
+                                tools. A server-orchestrated search call that
+                                did not run (for example, refused by max_uses or
+                                the key spend limit) or that failed is not
+                                counted, so this can be lower than
+                                tool_calls_requested. For server-orchestrated
+                                tool calls a web search is also counted in
+                                tool_calls_requested; provider-native web search
+                                may report web_search_requests only. Do not sum
+                                the two.
                               type:
                                 - integer
                                 - 'null'
@@ -1736,6 +1750,7 @@ components:
         - Ollama
         - OpenAI
         - OpenInference
+        - Ornn
         - Parallel
         - Parasail
         - ParetoAlpha
@@ -4259,7 +4274,10 @@ components:
                 - 'null'
             web_search_requests:
               description: >-
-                Number of web searches performed by server-side tools. For
+                Number of billed web searches run by server-side tools. A
+                server-orchestrated search call that did not run (for example,
+                refused by max_uses or the key spend limit) or that failed is
+                not counted, so this can be lower than tool_calls_requested. For
                 server-orchestrated tool calls a web search is also counted in
                 tool_calls_requested; provider-native web search may report
                 web_search_requests only. Do not sum the two.
@@ -7966,7 +7984,10 @@ components:
             - 'null'
         web_search_requests:
           description: >-
-            Number of web searches performed by server-side tools. For
+            Number of billed web searches run by server-side tools. A
+            server-orchestrated search call that did not run (for example,
+            refused by max_uses or the key spend limit) or that failed is not
+            counted, so this can be lower than tool_calls_requested. For
             server-orchestrated tool calls a web search is also counted in
             tool_calls_requested; provider-native web search may report
             web_search_requests only. Do not sum the two.
@@ -8311,7 +8332,9 @@ components:
     InputImage:
       description: >-
         Image input content item. Provide either an image_url (a URL or a base64
-        data URL) or the file_id of an uploaded image.
+        data URL) or the file_id of an uploaded image. prompt_cache_breakpoint
+        is forwarded only for image_url inputs; it is ignored when the image is
+        sent by file_id.
       example:
         detail: auto
         image_url: https://example.com/image.jpg
@@ -8332,6 +8355,8 @@ components:
           type:
             - string
             - 'null'
+        prompt_cache_breakpoint:
+          $ref: '#/components/schemas/PromptCacheBreakpoint'
         type:
           enum:
             - input_image

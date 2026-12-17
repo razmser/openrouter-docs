@@ -900,6 +900,12 @@ components:
             - boolean
             - 'null'
         ignored_models:
+          description: >-
+            Model identifiers to exclude from routing (slug or canonical_slug
+            accepted). `["all"]` blocks every model wherever this policy
+            applies; `all` must be the only entry.
+          example:
+            - openai/gpt-4o-mini
           items:
             type: string
           type:
@@ -1461,6 +1467,12 @@ components:
             - boolean
             - 'null'
         ignored_models:
+          description: >-
+            Model identifiers to exclude from routing (slug or canonical_slug
+            accepted). `["all"]` blocks every model wherever this policy
+            applies; `all` must be the only entry.
+          example:
+            - openai/gpt-4o-mini
           items:
             type: string
           type:

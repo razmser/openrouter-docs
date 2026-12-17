@@ -3937,6 +3937,7 @@ components:
         - Ollama
         - OpenAI
         - OpenInference
+        - Ornn
         - Parallel
         - Parasail
         - ParetoAlpha
@@ -4323,6 +4324,9 @@ components:
           additionalProperties: {}
           type: object
         openai:
+          additionalProperties: {}
+          type: object
+        ornn:
           additionalProperties: {}
           type: object
         parallel:
@@ -4870,11 +4874,25 @@ components:
           type: array
         engine:
           $ref: '#/components/schemas/WebSearchEngineEnum'
+        exclude_domains:
+          description: >-
+            Alias of `excluded_domains`, matching the name the `web` plugin
+            uses. Cannot be set together with `excluded_domains`.
+          items:
+            type: string
+          type: array
         excluded_domains:
           description: >-
             Exclude search results from these domains. Supported by Exa,
             Firecrawl, Parallel, Perplexity, Anthropic, OpenAI, and SpaceXSI.
             Cannot be used with allowed_domains.
+          items:
+            type: string
+          type: array
+        include_domains:
+          description: >-
+            Alias of `allowed_domains`, matching the name the `web` plugin uses.
+            Cannot be set together with `allowed_domains`.
           items:
             type: string
           type: array

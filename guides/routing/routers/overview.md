@@ -60,4 +60,4 @@ Send the `X-OpenRouter-Metadata: enabled` header to get [router metadata](router
 
 ## Pricing
 
-Routers don't add a routing fee. You pay the standard price of the model that serves the request, and the context length is that model's. Judge-backed [Switchyard](switchyard-router.md#the-judge) requests also bill a separate judge call.
+Routers don't add a routing fee. You pay the standard price of the model that serves the request, and the context length is that model's. Judge-backed [Switchyard](switchyard-router.md#the-judge) requests also bill a separate judge call. Because most routers have no fixed price of their own, the [Models API](../../overview/models.md) lists their `prompt` and `completion` pricing as `"-1"`. The Free Models Router is the exception and lists `"0"`.
