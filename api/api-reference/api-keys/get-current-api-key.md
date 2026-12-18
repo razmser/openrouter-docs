@@ -187,6 +187,15 @@ paths:
                   byok_usage_monthly: 17.38
                   byok_usage_weekly: 17.38
                   creator_user_id: user_2dHFtVWx2n56w6HkM0000000000
+                  data_policy:
+                    free_model_training_disabled: true
+                    paid_model_training_disabled: true
+                    zdr_required:
+                      anthropic: true
+                      google: true
+                      openai: true
+                      other: true
+                      xai: true
                   effective_budget:
                     budget_id: null
                     guardrail_id: 0df9e665-d932-5740-b2c7-b52af166bc11
@@ -242,6 +251,15 @@ paths:
                     byok_usage_monthly: 17.38
                     byok_usage_weekly: 17.38
                     creator_user_id: user_2dHFtVWx2n56w6HkM0000000000
+                    data_policy:
+                      free_model_training_disabled: true
+                      paid_model_training_disabled: true
+                      zdr_required:
+                        anthropic: true
+                        google: true
+                        openai: true
+                        other: true
+                        xai: true
                     effective_budget:
                       budget_id: null
                       guardrail_id: 0df9e665-d932-5740-b2c7-b52af166bc11
@@ -296,6 +314,15 @@ paths:
                       byok_usage_monthly: 17.38
                       byok_usage_weekly: 17.38
                       creator_user_id: user_2dHFtVWx2n56w6HkM0000000000
+                      data_policy:
+                        free_model_training_disabled: true
+                        paid_model_training_disabled: true
+                        zdr_required:
+                          anthropic: true
+                          google: true
+                          openai: true
+                          other: true
+                          xai: true
                       effective_budget:
                         budget_id: null
                         guardrail_id: 0df9e665-d932-5740-b2c7-b52af166bc11
@@ -403,6 +430,8 @@ paths:
                         type:
                           - string
                           - 'null'
+                      data_policy:
+                        $ref: '#/components/schemas/KeyDataPolicy'
                       effective_budget:
                         anyOf:
                           - $ref: '#/components/schemas/KeyBudget'
@@ -554,6 +583,7 @@ paths:
                       - organization_id
                       - workspace_id
                       - allowed_data_regions
+                      - data_policy
                       - free_model_daily_requests
                       - rate_limit
                     type: object
@@ -702,6 +732,42 @@ components:
         - resets_at
         - include_byok
       type: object
+    KeyDataPolicy:
+      description: >-
+        Zero Data Retention and training rules for requests made with this key.
+        Null when the key cannot read guardrails: a Custom management key
+        without the `guardrails:read` grant.
+      example:
+        free_model_training_disabled: true
+        paid_model_training_disabled: true
+        zdr_required:
+          anthropic: true
+          google: true
+          openai: true
+          other: true
+          xai: true
+      properties:
+        free_model_training_disabled:
+          description: >-
+            Whether this key's account settings or guardrails stop providers
+            from training on prompts to free models.
+          example: true
+          type: boolean
+        paid_model_training_disabled:
+          description: >-
+            Whether this key's account settings or guardrails stop providers
+            from training on prompts to paid models.
+          example: true
+          type: boolean
+        zdr_required:
+          $ref: '#/components/schemas/KeyDataPolicyZdrRequired'
+      required:
+        - zdr_required
+        - free_model_training_disabled
+        - paid_model_training_disabled
+      type:
+        - object
+        - 'null'
     FreeModelDailyRequests:
       description: >-
         Free-model (`:free` variant) daily request quota for the account that
@@ -778,6 +844,44 @@ components:
             - 'null'
       required:
         - error
+      type: object
+    KeyDataPolicyZdrRequired:
+      description: >-
+        Whether this key's account settings or guardrails require Zero Data
+        Retention for models from each lab.
+      example:
+        anthropic: true
+        google: true
+        openai: true
+        other: true
+        xai: true
+      properties:
+        anthropic:
+          description: Anthropic models
+          example: true
+          type: boolean
+        google:
+          description: Google models
+          example: true
+          type: boolean
+        openai:
+          description: OpenAI models
+          example: true
+          type: boolean
+        other:
+          description: Models from every other author
+          example: true
+          type: boolean
+        xai:
+          description: SpaceXSI models (author `x-ai`)
+          example: true
+          type: boolean
+      required:
+        - anthropic
+        - openai
+        - google
+        - xai
+        - other
       type: object
     UnauthorizedResponseErrorData:
       description: Error data for UnauthorizedResponse

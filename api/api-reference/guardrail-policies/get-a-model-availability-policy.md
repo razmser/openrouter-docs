@@ -625,6 +625,10 @@ components:
           type:
             - boolean
             - 'null'
+        enforce_verified_zdr:
+          type:
+            - boolean
+            - 'null'
         enforce_zdr:
           type:
             - boolean

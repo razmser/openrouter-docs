@@ -734,6 +734,7 @@ components:
                   - user_id
                   - api_key_name
                   - finish_reason
+                  - zdr_enforced
                   - input
                   - output
                   - total_cost

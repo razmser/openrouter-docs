@@ -536,12 +536,13 @@ components:
             description: >-
               A typed question. `noul`, `choice`, `score` and `box` are the
               original Decisions questions, and `predicate` is another name for
-              `noul`. The value types (`extract_text`, `extract_number`,
-              `extract_date`, `extract_time`, `extract_datetime`,
-              `extract_duration`, `extract_estimate`, `extract_forecast`) take
-              their settings in `criteria`. `multi_extract_text`,
-              `multi_extract_number` and `multi_extract_date` answer with
-              several values.
+              `noul`. `multi_choice` selects every option in `criteria` that
+              applies, possibly none. The value types (`extract_text`,
+              `extract_number`, `extract_date`, `extract_time`,
+              `extract_datetime`, `extract_duration`, `extract_estimate`,
+              `extract_forecast`) take their settings in `criteria`.
+              `multi_extract_text`, `multi_extract_number` and
+              `multi_extract_date` answer with several values.
             discriminator:
               mapping:
                 box: '#/components/schemas/DecisionsBoxQuestion'
@@ -554,6 +555,7 @@ components:
                 extract_number: '#/components/schemas/DecisionsV1ExtractNumberQuestion'
                 extract_text: '#/components/schemas/DecisionsV1ExtractTextQuestion'
                 extract_time: '#/components/schemas/DecisionsV1ExtractTimeQuestion'
+                multi_choice: '#/components/schemas/DecisionsMultiChoiceQuestion'
                 multi_extract_date: '#/components/schemas/DecisionsV1MultiExtractDateQuestion'
                 multi_extract_number: '#/components/schemas/DecisionsV1MultiExtractNumberQuestion'
                 multi_extract_text: '#/components/schemas/DecisionsV1MultiExtractTextQuestion'
@@ -567,6 +569,7 @@ components:
               - $ref: '#/components/schemas/DecisionsChoiceQuestion'
               - $ref: '#/components/schemas/DecisionsScoreQuestion'
               - $ref: '#/components/schemas/DecisionsBoxQuestion'
+              - $ref: '#/components/schemas/DecisionsMultiChoiceQuestion'
               - $ref: '#/components/schemas/DecisionsV1ExtractTextQuestion'
               - $ref: '#/components/schemas/DecisionsV1ExtractNumberQuestion'
               - $ref: '#/components/schemas/DecisionsV1ExtractDateQuestion'
@@ -650,6 +653,7 @@ components:
                 extract_number: '#/components/schemas/DecisionsV1ExtractNumberAnswer'
                 extract_text: '#/components/schemas/DecisionsV1ExtractTextAnswer'
                 extract_time: '#/components/schemas/DecisionsV1ExtractTimeAnswer'
+                multi_choice: '#/components/schemas/DecisionsMultiChoiceAnswer'
                 multi_extract_date: '#/components/schemas/DecisionsV1MultiExtractDateAnswer'
                 multi_extract_number: '#/components/schemas/DecisionsV1MultiExtractNumberAnswer'
                 multi_extract_text: '#/components/schemas/DecisionsV1MultiExtractTextAnswer'
@@ -662,6 +666,7 @@ components:
               - $ref: '#/components/schemas/DecisionsChoiceAnswer'
               - $ref: '#/components/schemas/DecisionsScoreAnswer'
               - $ref: '#/components/schemas/DecisionsBoxAnswer'
+              - $ref: '#/components/schemas/DecisionsMultiChoiceAnswer'
               - $ref: '#/components/schemas/DecisionsRefusalAnswer'
               - $ref: '#/components/schemas/DecisionsV1ExtractTextAnswer'
               - $ref: '#/components/schemas/DecisionsV1ExtractNumberAnswer'
@@ -1579,6 +1584,41 @@ components:
       required:
         - type
       type: object
+    DecisionsMultiChoiceQuestion:
+      description: >-
+        Selects every option in `criteria` that applies, possibly none, in one
+        pass. Answered only by endpoints that serve it natively; every other
+        endpoint rejects it with `400` before anything is sent upstream.
+      properties:
+        criteria:
+          additionalProperties:
+            anyOf:
+              - type: string
+              - additionalProperties: {}
+                type: object
+              - items: {}
+                type: array
+              - type: 'null'
+            description: A plain string, or a JSON object or array of structured guidance.
+          minProperties: 1
+          type: object
+        instructions:
+          anyOf:
+            - type: string
+            - additionalProperties: {}
+              type: object
+            - items: {}
+              type: array
+            - type: 'null'
+          description: A plain string, or a JSON object or array of structured guidance.
+        type:
+          enum:
+            - multi_choice
+          type: string
+      required:
+        - type
+        - criteria
+      type: object
     DecisionsV1MultiExtractDateQuestion:
       additionalProperties: false
       description: >-
@@ -2391,6 +2431,33 @@ components:
       required:
         - type
         - value
+      type: object
+    DecisionsMultiChoiceAnswer:
+      properties:
+        choices:
+          description: Every selected option key; empty when no option applies.
+          items:
+            type: string
+          type: array
+        confidence:
+          description: The probability that `choices` is exactly the right set.
+          format: double
+          type: number
+        probabilities:
+          additionalProperties:
+            format: double
+            type: number
+          description: >-
+            The probability that each option applies, judged on its own; they
+            need not sum to 1.
+          type: object
+        type:
+          enum:
+            - multi_choice
+          type: string
+      required:
+        - type
+        - choices
       type: object
     DecisionsV1MultiExtractDateAnswer:
       properties:

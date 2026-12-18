@@ -477,6 +477,17 @@ components:
               type:
                 - number
                 - 'null'
+            metadata:
+              additionalProperties:
+                type: string
+              description: >-
+                Metadata stored on this generation: the request body `metadata`
+                plus custom `trace` keys. Present only when the workspace has
+                request metadata storage enabled and the generation has
+                metadata.
+              example:
+                customer_id: cust_123
+              type: object
             model:
               description: Model used for the generation
               example: sao10k/l3-stheno-8b

@@ -403,12 +403,13 @@ components:
         questions:
           additionalProperties:
             description: >-
-              A Decisions question using a boolean, choice, ordered score, or
-              image bounding-box evaluation.
+              A Decisions question using a boolean, choice, multiple-choice,
+              ordered score, or image bounding-box evaluation.
             discriminator:
               mapping:
                 box: '#/components/schemas/DecisionsBoxQuestion'
                 choice: '#/components/schemas/DecisionsChoiceQuestion'
+                multi_choice: '#/components/schemas/DecisionsMultiChoiceQuestion'
                 noul: '#/components/schemas/DecisionsNoulQuestion'
                 score: '#/components/schemas/DecisionsScoreQuestion'
               propertyName: type
@@ -417,6 +418,7 @@ components:
               - $ref: '#/components/schemas/DecisionsChoiceQuestion'
               - $ref: '#/components/schemas/DecisionsScoreQuestion'
               - $ref: '#/components/schemas/DecisionsBoxQuestion'
+              - $ref: '#/components/schemas/DecisionsMultiChoiceQuestion'
           type: object
         session_id:
           description: >-
@@ -460,12 +462,14 @@ components:
         answers:
           additionalProperties:
             description: >-
-              A Decisions answer using a boolean, choice, score, or image
-              bounding-box evaluation, or a refusal of that question.
+              A Decisions answer using a boolean, choice, multiple-choice,
+              score, or image bounding-box evaluation, or a refusal of that
+              question.
             discriminator:
               mapping:
                 box: '#/components/schemas/DecisionsBoxAnswer'
                 choice: '#/components/schemas/DecisionsChoiceAnswer'
+                multi_choice: '#/components/schemas/DecisionsMultiChoiceAnswer'
                 noul: '#/components/schemas/DecisionsNoulAnswer'
                 refusal: '#/components/schemas/DecisionsRefusalAnswer'
                 score: '#/components/schemas/DecisionsScoreAnswer'
@@ -475,6 +479,7 @@ components:
               - $ref: '#/components/schemas/DecisionsChoiceAnswer'
               - $ref: '#/components/schemas/DecisionsScoreAnswer'
               - $ref: '#/components/schemas/DecisionsBoxAnswer'
+              - $ref: '#/components/schemas/DecisionsMultiChoiceAnswer'
               - $ref: '#/components/schemas/DecisionsRefusalAnswer'
           type: object
         id:
@@ -1010,6 +1015,41 @@ components:
         - type
         - criteria
       type: object
+    DecisionsMultiChoiceQuestion:
+      description: >-
+        Selects every option in `criteria` that applies, possibly none, in one
+        pass. Answered only by endpoints that serve it natively; every other
+        endpoint rejects it with `400` before anything is sent upstream.
+      properties:
+        criteria:
+          additionalProperties:
+            anyOf:
+              - type: string
+              - additionalProperties: {}
+                type: object
+              - items: {}
+                type: array
+              - type: 'null'
+            description: A plain string, or a JSON object or array of structured guidance.
+          minProperties: 1
+          type: object
+        instructions:
+          anyOf:
+            - type: string
+            - additionalProperties: {}
+              type: object
+            - items: {}
+              type: array
+            - type: 'null'
+          description: A plain string, or a JSON object or array of structured guidance.
+        type:
+          enum:
+            - multi_choice
+          type: string
+      required:
+        - type
+        - criteria
+      type: object
     DecisionsNoulQuestion:
       properties:
         criteria:
@@ -1188,6 +1228,33 @@ components:
       required:
         - type
         - choice
+      type: object
+    DecisionsMultiChoiceAnswer:
+      properties:
+        choices:
+          description: Every selected option key; empty when no option applies.
+          items:
+            type: string
+          type: array
+        confidence:
+          description: The probability that `choices` is exactly the right set.
+          format: double
+          type: number
+        probabilities:
+          additionalProperties:
+            format: double
+            type: number
+          description: >-
+            The probability that each option applies, judged on its own; they
+            need not sum to 1.
+          type: object
+        type:
+          enum:
+            - multi_choice
+          type: string
+      required:
+        - type
+        - choices
       type: object
     DecisionsNoulAnswer:
       properties:

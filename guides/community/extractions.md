@@ -18,7 +18,7 @@ agent:
 >
 > This page covers the value questions (`extract_*` and `multi_extract_*`) of [`POST /api/v1/decisions`](../features/decisions.md) model by model. The alpha `POST /api/alpha/extractions` route still works; to move a request off it, see [Migrating from the alpha routes](../features/decisions.md#migrating-from-the-alpha-routes).
 
-Value questions on `POST /api/v1/decisions` ask an extraction model for typed fields: the invoice number in a document, the total as a number, a due date, a list of names, or an estimate with its distribution. You describe each field once as a question in the `questions` map and get one typed answer per question back, with the probability that the text contains nothing for it. A request can mix value questions with judgment questions (`noul`, `choice`, `score`, `box`) on a model that serves both; see [Mixed requests](../features/decisions.md#mixed-requests).
+Value questions on `POST /api/v1/decisions` ask an extraction model for typed fields: the invoice number in a document, the total as a number, a due date, a list of names, or an estimate with its distribution. You describe each field once as a question in the `questions` map and get one typed answer per question back, with the probability that the text contains nothing for it. A request can mix value questions with judgment questions (`noul`, `choice`, `score`, `box`, `multi_choice`) on a model that serves both; see [Mixed requests](../features/decisions.md#mixed-requests).
 
 ## Supported models
 

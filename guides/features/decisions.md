@@ -12,7 +12,7 @@ agent:
 
 # Decisions API
 
-> Complete guide to POST /api/v1/decisions. Ask typed questions about application state and get calibrated judgments (noul, choice, score, box) and extracted values (text, numbers, dates, durations, estimates, forecasts and lists) in one request.
+> Complete guide to POST /api/v1/decisions. Ask typed questions about application state and get calibrated judgments (noul, choice, score, box, multi_choice) and extracted values (text, numbers, dates, durations, estimates, forecasts and lists) in one request.
 
 The Decisions API (`POST /api/v1/decisions`) allows applications to query specialized System One decision models (such as [TypeSafe Jev](https://openrouter.ai/typesafe/jev-1.14), Cloudflare Clef, Inception Mercury Decide, and Liquid D1) with application state and one or more typed questions. Instead of generating conversational text that requires prompt engineering and regex extraction, decision models return deterministic, typed answers: judgments with calibrated probability distributions, and values extracted from the state. One request can mix both kinds. The full schema is in the [API reference](../../api/api-reference/decisions/submit-a-decisions-request.md).
 
@@ -22,7 +22,7 @@ OpenRouter offers several ways to obtain structured outputs. Choose the API that
 
 | Mechanism | Endpoint | Primary output | Best for |
 | - | - | - | - |
-| **Decisions API** | `POST /api/v1/decisions` | Typed judgments (`noul`, `choice`, `score`, `box`) with probabilities, and extracted values (`extract_*`, `multi_extract_*`) | Fast branching logic, routing, safety verification, policy enforcement, triage, and extracting fields from invoices, contracts, forms, and documents |
+| **Decisions API** | `POST /api/v1/decisions` | Typed judgments (`noul`, `choice`, `score`, `box`, `multi_choice`) with probabilities, and extracted values (`extract_*`, `multi_extract_*`) | Fast branching logic, routing, safety verification, policy enforcement, triage, and extracting fields from invoices, contracts, forms, and documents |
 | **Structured Outputs** | `POST /api/v1/chat/completions` with `json_schema` | Arbitrary JSON conforming to a schema | Generating complex nested data structures, conversational JSON, or creative content |
 | **Classifiers** | `POST /api/v1/chat/completions` with routing plugins | Market-share / routing classification | Routing chat requests to preferred LLMs |
 
@@ -95,7 +95,7 @@ Popular Decisions models include:
 
 * `liquid/d1.2` (and `liquid/d1.2-ultra` for harder decisions): High-throughput decision model for automated triage and gating, reading text and images.
 
-* **Judgment questions** (`noul`, `predicate`, `choice`, `score`, `box`): `GET /api/v1/models?output_modalities=decisions`.
+* **Judgment questions** (`noul`, `predicate`, `choice`, `score`, `box`, `multi_choice`): `GET /api/v1/models?output_modalities=decisions`.
 
 * **Value questions** (`extract_*`, `multi_extract_*`): `GET /api/v1/models?endpoints=/api/alpha/extractions`. These are the models whose endpoints serve value questions.
 
@@ -354,6 +354,7 @@ export type DecisionAnswer =
   | { type: 'choice'; choice: string; probabilities?: Record<string, number>; confidence?: number }
   | { type: 'score'; score: number; probabilities?: Record<string, number>; confidence?: number }
   | { type: 'box'; box: { top: number; bottom: number; left: number; right: number }; confidence?: number }
+  | { type: 'multi_choice'; choices: string[]; probabilities?: Record<string, number>; confidence?: number }
   | { type: 'refusal' };
 
 export interface DecisionsResponse {
@@ -446,7 +447,7 @@ class DecisionsResponse(TypedDict):
     id: str
     model: str
     provider: str
-    answers: dict[str, dict[str, Any]]  # each answer has a "type": noul | choice | score | box | refusal
+    answers: dict[str, dict[str, Any]]  # each answer has a "type": noul | choice | score | box | multi_choice | refusal
     usage: Usage
 
 
@@ -1058,7 +1059,7 @@ Urgency score (0-2 scale): 2
 
 ## Question primitives
 
-The Decisions API supports four judgment question primitives, plus the [value questions](#value-questions) below. `predicate` is accepted as another name for `noul`, and its answer has type `noul`.
+The Decisions API supports five judgment question primitives, plus the [value questions](#value-questions) below. `predicate` is accepted as another name for `noul`, and its answer has type `noul`.
 
 ### 1. `noul` (Binary evaluation)
 
@@ -1182,6 +1183,47 @@ The response returns coordinates as fractions of the image dimensions from top-l
 }
 ```
 
+### 5. `multi_choice` (Multi-label selection)
+
+Served by Ant Digital endpoints only, today `antdigital/lingdt-decision-fast-1.0:free`. Selects every option that applies, possibly none, in one pass. `criteria` maps each option key to a description, as in `choice`, and needs at least one option:
+
+```json theme={null}
+{
+  "model": "antdigital/lingdt-decision-fast-1.0:free",
+  "state": "The customer was charged twice for one order and asks for the money back.",
+  "questions": {
+    "issues": {
+      "type": "multi_choice",
+      "instructions": "Which issues does the customer raise?",
+      "criteria": {
+        "charge": "Double charge",
+        "refund": "Wants a refund",
+        "delivery": "Delivery problem"
+      }
+    }
+  }
+}
+```
+
+The response includes:
+
+* `choices`: Every selected option key; an empty array when no option applies.
+* `probabilities` (optional): The probability that each option applies, judged on its own. They need not sum to `1.0`.
+* `confidence` (optional): The probability that `choices` is exactly the right set.
+
+```json theme={null}
+{
+  "issues": {
+    "type": "multi_choice",
+    "choices": ["charge", "refund"],
+    "probabilities": { "charge": 1, "refund": 0.9022, "delivery": 0 },
+    "confidence": 0.9022
+  }
+}
+```
+
+Other Decisions endpoints reject `multi_choice` with a `400` that lists the types they take; see [Capability errors](#capability-errors).
+
 ## Multimodal inputs: `state` parts and `assets`
 
 Decisions models accept multimodal inputs via two patterns:
@@ -1202,6 +1244,7 @@ Every question requires a `type`. `instructions` is optional on every type excep
 | `choice` | Winning key, plus per-key probabilities when the provider returns them | Map of option keys to descriptions |
 | `score` | Expected score on `0`–`N-1`, plus per-level probabilities when the provider returns them | Ordered list of `N` levels |
 | `box` | Bounding box as fractions of the image size | None. `instructions` (required) names the target and its image. Served by TypeSafe Jev only |
+| `multi_choice` | Every selected key (possibly none), plus per-key probabilities that need not sum to `1` | Map of option keys to descriptions, at least one. Served by Ant Digital endpoints only |
 | `extract_text` | String | Optional: `unit`, `null_threshold` |
 | `extract_number` | Number | Optional: `unit`, `integer`, `decimals`, `null_threshold` |
 | `extract_date` | ISO date | Optional: `unit`, `null_threshold` |
@@ -1245,7 +1288,7 @@ In that table, `list` is `multi_extract_text`, `multi_extract_number` or `multi_
 | `model` | string | Yes | Model slug. |
 | `state` | string, object, or array | Yes, unless every question is a value question and the request carries `assets` | The content to evaluate. Value questions read an object or array `state` as its JSON text, so their spans index that text. Value questions don't read inline `image_url`, `input_audio`, `video_url` or `file` parts, and a request with value questions that carries one returns `400`; send images and PDFs as `assets` instead, on models that read them. |
 | `questions` | object | Yes | Map of question keys to typed questions. At least one. |
-| `assets` | object | No | Files keyed by a reference string you write in `state` or a question's `instructions`: PNG and JPEG, plus WebP and PDF for value questions on models that read them. Every asset must be referenced, except in a value-only request with an empty or omitted `state`, which reads its assets without a reference. In a request with `noul`, `choice`, `score` or `box` questions, an asset that `state` or one of those questions references must be PNG or JPEG; an asset only value questions reference can also be WebP or PDF. When value questions carry two or more assets, an object or array `state` can't name an asset as a whole value (for example `{"receipt": "receipt_a"}`), which returns `400`; name it inside a string `state` or `instructions` instead. |
+| `assets` | object | No | Files keyed by a reference string you write in `state` or a question's `instructions`: PNG and JPEG, plus WebP and PDF for value questions on models that read them. Every asset must be referenced, except in a value-only request with an empty or omitted `state`, which reads its assets without a reference. In a request with `noul`, `choice`, `score`, `box` or `multi_choice` questions, an asset that `state` or one of those questions references must be PNG or JPEG; an asset only value questions reference can also be WebP or PDF. When value questions carry two or more assets, an object or array `state` can't name an asset as a whole value (for example `{"receipt": "receipt_a"}`), which returns `400`; name it inside a string `state` or `instructions` instead. |
 | `reference_date` | string (`YYYY-MM-DD`) | No | Anchors dates written without a year in `extract_date`, `extract_datetime` and `multi_extract_date` answers. Other question types ignore it. Not every provider takes it: Liquid rejects any request that sets it with a `400`, mixed requests included. |
 | `provider` | object | No | [Provider routing preferences](../routing/provider-selection.md), plus provider options under `provider.options`. |
 | `session_id`, `trace`, `user` | string, object, string | No | Session grouping, trace metadata and end-user ID, as in the [Decisions schema](decisions-schema.md). |
@@ -1275,7 +1318,7 @@ Always check an answer's `type` before reading numeric scores or probability map
 
 ## Mixed requests
 
-A request that mixes value questions with `noul`, `predicate`, `choice`, `score` or `box` questions runs on an endpoint that serves both kinds:
+A request that mixes value questions with `noul`, `predicate`, `choice`, `score`, `box` or `multi_choice` questions runs on an endpoint that serves both kinds:
 
 * It is one generation: one quota slot, one bill with the usage of both kinds summed, and one set of merged answers.
 * It succeeds or fails as a whole. A failed request is not billed.

@@ -194,6 +194,8 @@ A 2019 statement backing a carbon tax with dividends was signed by over 3,500 US
 
 > [!NOTE]
 >
+> **Chat Completions support is in beta**
+>
 > Fusion in the `tools` array also works on `/chat/completions`, but it's slower there than on the [Responses API](../../../api_reference/responses/overview.md) used in the examples above. For latency-sensitive use, stay on the Responses API.
 
 ## When does the model invoke it?

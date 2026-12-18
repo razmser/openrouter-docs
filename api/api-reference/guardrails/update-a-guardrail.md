@@ -446,6 +446,16 @@ components:
           type:
             - boolean
             - 'null'
+        enforce_verified_zdr:
+          description: >-
+            Route every model only to ZDR endpoints whose provider has
+            independently verified zero data retention. Safety Retention
+            endpoints still follow the allow_safety_retention_* choices. Null or
+            false inherits the account setting; a guardrail can only tighten it.
+          example: false
+          type:
+            - boolean
+            - 'null'
         enforce_zdr:
           deprecated: true
           description: >-
@@ -985,6 +995,16 @@ components:
             request from GET /models; a model the client names directly is still
             routed. Any true across the workspace default, member, and API key
             guardrails applies.
+          example: false
+          type:
+            - boolean
+            - 'null'
+        enforce_verified_zdr:
+          description: >-
+            Route every model only to ZDR endpoints whose provider has
+            independently verified zero data retention. Safety Retention
+            endpoints still follow the allow_safety_retention_* choices. Null or
+            false inherits the account setting; a guardrail can only tighten it.
           example: false
           type:
             - boolean

@@ -1234,6 +1234,83 @@ components:
           required:
             - type
           type: object
+        - additionalProperties: false
+          properties:
+            passthrough_parameters:
+              additionalProperties:
+                $ref: '#/components/schemas/ParameterDescriptor'
+              type: object
+            supported_inputs:
+              additionalProperties: false
+              properties:
+                assets:
+                  additionalProperties: false
+                  properties:
+                    type:
+                      enum:
+                        - enum
+                      type: string
+                    values:
+                      items:
+                        enum:
+                          - png
+                          - jpg
+                          - jpeg
+                          - webp
+                          - pdf
+                        type: string
+                      type: array
+                  required:
+                    - type
+                    - values
+                  type: object
+                media_parts:
+                  additionalProperties: false
+                  properties:
+                    type:
+                      enum:
+                        - enum
+                      type: string
+                    values:
+                      items:
+                        enum:
+                          - image_url
+                          - input_audio
+                          - video_url
+                          - file
+                        type: string
+                      type: array
+                  required:
+                    - type
+                    - values
+                  type: object
+                state:
+                  additionalProperties: false
+                  properties:
+                    type:
+                      enum:
+                        - enum
+                      type: string
+                    values:
+                      items:
+                        enum:
+                          - string
+                          - object
+                          - array
+                        type: string
+                      type: array
+                  required:
+                    - type
+                    - values
+                  type: object
+              type: object
+            type:
+              enum:
+                - decisions
+              type: string
+          required:
+            - type
+          type: object
     ModelOutputModalityV2:
       oneOf:
         - additionalProperties: false
