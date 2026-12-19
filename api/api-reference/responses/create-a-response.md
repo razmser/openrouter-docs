@@ -123,6 +123,11 @@ tags:
     name: STT
     x-displayName: Transcriptions
   - description: >-
+      Copy sampled workspace traffic to a pinned endpoint or BYOK key.
+      Enterprise private beta. Requires an organization management key with
+      shadow rule, private endpoint and BYOK access.
+    name: Shadow Routing
+  - description: >-
       System One endpoints for models such as Jev, compatible with the TypeSafe
       SDKs. See https://openrouter.ai/docs/guides/community/typesafe-sdk.
     name: SystemOne
@@ -5150,6 +5155,8 @@ components:
                           image_url: https://example.com/image.jpg
                           type: input_image
                       - $ref: '#/components/schemas/InputFile'
+                      - $ref: '#/components/schemas/InputAudio'
+                      - $ref: '#/components/schemas/InputVideo'
                   type: array
           type: object
       description: The output from a function call execution
@@ -6954,6 +6961,8 @@ components:
                           image_url: https://example.com/image.jpg
                           type: input_image
                       - $ref: '#/components/schemas/InputFile'
+                      - $ref: '#/components/schemas/InputAudio'
+                      - $ref: '#/components/schemas/InputVideo'
                   type: array
           type: object
       description: >-
@@ -12518,16 +12527,74 @@ components:
       type: object
     InputAudio:
       description: Audio input content item. Send either `input_audio` or `audio_url`.
+      else:
+        anyOf:
+          - properties:
+              audio_url:
+                pattern: ^data:(?:audio/wav|audio/x-wav|audio/wave);base64,
+              format:
+                properties:
+                  type:
+                    const: audio/wav
+          - properties:
+              audio_url:
+                pattern: ^data:(?:audio/mpeg|audio/mp3);base64,
+              format:
+                properties:
+                  type:
+                    const: audio/mpeg
+          - properties:
+              audio_url:
+                pattern: ^data:(?:audio/mp4|audio/m4a);base64,
+              format:
+                properties:
+                  type:
+                    const: audio/mp4
+          - properties:
+              audio_url:
+                pattern: ^data:(?:audio/webm);base64,
+              format:
+                properties:
+                  type:
+                    const: audio/webm
+          - properties:
+              audio_url:
+                pattern: ^data:(?:audio/ogg);base64,
+              format:
+                properties:
+                  type:
+                    const: audio/ogg
+          - properties:
+              audio_url:
+                pattern: ^data:(?:audio/pcm);base64,
+              format:
+                properties:
+                  type:
+                    const: audio/pcm
+            required:
+              - format
+        required:
+          - audio_url
       example:
         input_audio:
           data: SGVsbG8gV29ybGQ=
           format: mp3
         type: input_audio
+      if:
+        required:
+          - input_audio
       properties:
         audio_url:
-          description: Base64 audio as a `data:audio/wav` or `data:audio/mpeg` data URL
+          description: Base64 audio data URL for WAV, MP3, MP4/M4A, WebM, Ogg, or raw PCM.
           type: string
+        format:
+          $ref: '#/components/schemas/ResponsesInputAudioFormat'
         input_audio:
+          description: Base64 audio with its container format or raw PCM sample rate.
+          if:
+            properties:
+              format:
+                const: pcm
           properties:
             data:
               type: string
@@ -12535,10 +12602,26 @@ components:
               enum:
                 - mp3
                 - wav
+                - m4a
+                - mp4
+                - webm
+                - ogg
+                - pcm
               type: string
+            sample_rate:
+              description: Sample rate in Hz. Required only for raw PCM.
           required:
             - data
             - format
+          then:
+            properties:
+              sample_rate:
+                description: Sample rate in Hz. Required only for raw PCM.
+                maximum: 48000
+                minimum: 8000
+                type: integer
+            required:
+              - sample_rate
           type: object
         type:
           enum:
@@ -12546,6 +12629,13 @@ components:
           type: string
       required:
         - type
+      then:
+        not:
+          anyOf:
+            - required:
+                - audio_url
+            - required:
+                - format
       type: object
     InputVideo:
       description: Video input content item
@@ -15345,6 +15435,42 @@ components:
         - item_id
         - output_index
         - sequence_number
+      type: object
+    ResponsesInputAudioFormat:
+      description: >-
+        Raw PCM requires the source sample rate in Hz. Encoded containers carry
+        their own sample rate.
+      else:
+        not:
+          required:
+            - sample_rate
+      example:
+        sample_rate: 16000
+        type: audio/pcm
+      if:
+        properties:
+          type:
+            const: audio/pcm
+      properties:
+        sample_rate:
+          description: Sample rate in Hz. Required only for raw PCM.
+          maximum: 48000
+          minimum: 8000
+          type: integer
+        type:
+          enum:
+            - audio/wav
+            - audio/mpeg
+            - audio/mp4
+            - audio/webm
+            - audio/ogg
+            - audio/pcm
+          type: string
+      required:
+        - type
+      then:
+        required:
+          - sample_rate
       type: object
     FileCitation:
       example:

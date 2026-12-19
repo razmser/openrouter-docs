@@ -2,7 +2,7 @@
 
 Markdown mirror of [OpenRouter's documentation](https://openrouter.ai/docs/quickstart).
 
-Contains **641 pages**, discovered from the [page index](https://openrouter.ai/docs/llms.txt) and [supplementary index](https://openrouter.ai/docs/sitemap.xml).
+Contains **652 pages**, discovered from the [page index](https://openrouter.ai/docs/llms.txt) and [supplementary index](https://openrouter.ai/docs/sitemap.xml).
 
 Links to mirrored pages point to local files; external links and images remain online. Code examples and OpenAPI blocks are preserved.
 
@@ -205,6 +205,12 @@ Generated files are replaced by the next successful sync. Original content belon
 - [List SCIM organization role mappings](api/api-reference/scim/list-scim-organization-role-mappings.md)
 - [Start a SCIM directory sync](api/api-reference/scim/start-a-scim-directory-sync.md)
 - [Update a SCIM group mapping](api/api-reference/scim/update-a-scim-group-mapping.md)
+- [Create a shadow rule](api/api-reference/shadow-routing/create-a-shadow-rule.md)
+- [Delete a shadow rule](api/api-reference/shadow-routing/delete-a-shadow-rule.md)
+- [Get a shadow rule](api/api-reference/shadow-routing/get-a-shadow-rule.md)
+- [List shadow rule targets](api/api-reference/shadow-routing/list-shadow-rule-targets.md)
+- [List shadow rules](api/api-reference/shadow-routing/list-shadow-rules.md)
+- [Update a shadow rule](api/api-reference/shadow-routing/update-a-shadow-rule.md)
 - [Create transcription](api/api-reference/stt/create-transcription.md)
 - [Get a speech-to-text model](api/api-reference/stt/get-a-speech-to-text-model.md)
 - [List speech-to-text models](api/api-reference/stt/list-speech-to-text-models.md)
@@ -254,6 +260,8 @@ Generated files are replaced by the next successful sync. Original content belon
 - [Error Handling](api_reference/responses/error-handling.md)
 - [Responses API](api_reference/responses/overview.md)
 - [Reasoning](api_reference/responses/reasoning.md)
+- [Multiple and Parallel Tool Calls](api_reference/responses/tool-calling-multiple-tools.md)
+- [Streaming Tool Calls](api_reference/responses/tool-calling-streaming.md)
 - [Tool Calling](api_reference/responses/tool-calling.md)
 - [Web Search](api_reference/responses/web-search.md)
 - [Streaming](api_reference/streaming.md)
@@ -300,6 +308,7 @@ Generated files are replaced by the next successful sync. Original content belon
 - [Rerank](client-sdks/go/sdks/rerank/README.md)
 - [Responses](client-sdks/go/sdks/responses/README.md)
 - [Scim](client-sdks/go/sdks/scim/README.md)
+- [Shadow Routing](client-sdks/go/sdks/shadowrouting/README.md)
 - [STT](client-sdks/go/sdks/stt/README.md)
 - [SystemOne](client-sdks/go/sdks/systemone/README.md)
 - [Tools](client-sdks/go/sdks/tools/README.md)
@@ -344,6 +353,7 @@ Generated files are replaced by the next successful sync. Original content belon
 - [Rerank](client-sdks/python/sdks/rerank/README.md)
 - [Responses](client-sdks/python/sdks/responses/README.md)
 - [Scim](client-sdks/python/sdks/scim/README.md)
+- [Shadow Routing](client-sdks/python/sdks/shadowrouting/README.md)
 - [STT](client-sdks/python/sdks/stt/README.md)
 - [SystemOne](client-sdks/python/sdks/systemone/README.md)
 - [Tools](client-sdks/python/sdks/tools/README.md)
@@ -388,6 +398,7 @@ Generated files are replaced by the next successful sync. Original content belon
 - [Rerank](client-sdks/typescript/sdks/rerank/README.md)
 - [Responses](client-sdks/typescript/sdks/responses/README.md)
 - [Scim](client-sdks/typescript/sdks/scim/README.md)
+- [Shadow Routing](client-sdks/typescript/sdks/shadowrouting/README.md)
 - [STT](client-sdks/typescript/sdks/stt/README.md)
 - [SystemOne](client-sdks/typescript/sdks/systemone/README.md)
 - [Tools](client-sdks/typescript/sdks/tools/README.md)
@@ -611,7 +622,7 @@ Generated files are replaced by the next successful sync. Original content belon
 - [Image Inputs](guides/overview/multimodal/image-understanding.md)
 - [Multimodal Capabilities](guides/overview/multimodal/overview.md)
 - [PDF Inputs](guides/overview/multimodal/pdfs.md)
-- [Realtime Audio (Alpha)](guides/overview/multimodal/realtime.md)
+- [Realtime (Alpha)](guides/overview/multimodal/realtime.md)
 - [Speech-to-Text](guides/overview/multimodal/stt.md)
 - [Text-to-Speech](guides/overview/multimodal/tts.md)
 - [Video Generation](guides/overview/multimodal/video-generation.md)

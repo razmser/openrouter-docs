@@ -123,6 +123,11 @@ tags:
     name: STT
     x-displayName: Transcriptions
   - description: >-
+      Copy sampled workspace traffic to a pinned endpoint or BYOK key.
+      Enterprise private beta. Requires an organization management key with
+      shadow rule, private endpoint and BYOK access.
+    name: Shadow Routing
+  - description: >-
       System One endpoints for models such as Jev, compatible with the TypeSafe
       SDKs. See https://openrouter.ai/docs/guides/community/typesafe-sdk.
     name: SystemOne
@@ -3896,6 +3901,17 @@ components:
     BatchImageGenerationImage:
       description: A generated image, as a link to its stored copy
       properties:
+        image_edit_details:
+          description: >-
+            Encrypted provider state for continuing an edit of this image, such
+            as OpenAI gpt-image `encrypted_edit_state` or the Gemini image
+            `thoughtSignature`. Pass the entries back unchanged as
+            `image_edit_details`, together with this image in
+            `input_references`, on a follow-up image-to-image request to the
+            same provider. Present only when the provider returned it.
+          items:
+            $ref: '#/components/schemas/ImageEditDetail'
+          type: array
         layer:
           $ref: '#/components/schemas/ImageGenerationLayer'
         media_type:
@@ -7949,6 +7965,39 @@ components:
         - type
         - error_code
       type: object
+    ImageEditDetail:
+      description: >-
+        Encrypted provider state for continuing an edit of a generated image,
+        such as OpenAI gpt-image `encrypted_edit_state` or the Gemini image
+        `thoughtSignature`.
+      example:
+        data: gAAAAABo...
+        format: openai-images-v1
+        id: 6e9cd392-c86f-4fa9-92b4-b415e67cdb2a
+        type: image_edit.encrypted
+      properties:
+        data:
+          description: Opaque provider state. Pass it back unchanged.
+          type: string
+        format:
+          enum:
+            - openai-images-v1
+            - google-gemini-v1
+          type: string
+        id:
+          description: >-
+            Provider identifier of the generation the state belongs to, when it
+            returns one.
+          type: string
+        type:
+          enum:
+            - image_edit.encrypted
+          type: string
+      required:
+        - type
+        - format
+        - data
+      type: object
     ImageGenerationLayer:
       description: >-
         Layer metadata, present when the request asked the provider to split the
@@ -8038,16 +8087,74 @@ components:
       type: object
     InputAudio:
       description: Audio input content item. Send either `input_audio` or `audio_url`.
+      else:
+        anyOf:
+          - properties:
+              audio_url:
+                pattern: ^data:(?:audio/wav|audio/x-wav|audio/wave);base64,
+              format:
+                properties:
+                  type:
+                    const: audio/wav
+          - properties:
+              audio_url:
+                pattern: ^data:(?:audio/mpeg|audio/mp3);base64,
+              format:
+                properties:
+                  type:
+                    const: audio/mpeg
+          - properties:
+              audio_url:
+                pattern: ^data:(?:audio/mp4|audio/m4a);base64,
+              format:
+                properties:
+                  type:
+                    const: audio/mp4
+          - properties:
+              audio_url:
+                pattern: ^data:(?:audio/webm);base64,
+              format:
+                properties:
+                  type:
+                    const: audio/webm
+          - properties:
+              audio_url:
+                pattern: ^data:(?:audio/ogg);base64,
+              format:
+                properties:
+                  type:
+                    const: audio/ogg
+          - properties:
+              audio_url:
+                pattern: ^data:(?:audio/pcm);base64,
+              format:
+                properties:
+                  type:
+                    const: audio/pcm
+            required:
+              - format
+        required:
+          - audio_url
       example:
         input_audio:
           data: SGVsbG8gV29ybGQ=
           format: mp3
         type: input_audio
+      if:
+        required:
+          - input_audio
       properties:
         audio_url:
-          description: Base64 audio as a `data:audio/wav` or `data:audio/mpeg` data URL
+          description: Base64 audio data URL for WAV, MP3, MP4/M4A, WebM, Ogg, or raw PCM.
           type: string
+        format:
+          $ref: '#/components/schemas/ResponsesInputAudioFormat'
         input_audio:
+          description: Base64 audio with its container format or raw PCM sample rate.
+          if:
+            properties:
+              format:
+                const: pcm
           properties:
             data:
               type: string
@@ -8055,10 +8162,26 @@ components:
               enum:
                 - mp3
                 - wav
+                - m4a
+                - mp4
+                - webm
+                - ogg
+                - pcm
               type: string
+            sample_rate:
+              description: Sample rate in Hz. Required only for raw PCM.
           required:
             - data
             - format
+          then:
+            properties:
+              sample_rate:
+                description: Sample rate in Hz. Required only for raw PCM.
+                maximum: 48000
+                minimum: 8000
+                type: integer
+            required:
+              - sample_rate
           type: object
         type:
           enum:
@@ -8066,6 +8189,13 @@ components:
           type: string
       required:
         - type
+      then:
+        not:
+          anyOf:
+            - required:
+                - audio_url
+            - required:
+                - format
       type: object
     InputFile:
       description: File input content item
@@ -10101,6 +10231,42 @@ components:
           type: string
       required:
         - text
+      type: object
+    ResponsesInputAudioFormat:
+      description: >-
+        Raw PCM requires the source sample rate in Hz. Encoded containers carry
+        their own sample rate.
+      else:
+        not:
+          required:
+            - sample_rate
+      example:
+        sample_rate: 16000
+        type: audio/pcm
+      if:
+        properties:
+          type:
+            const: audio/pcm
+      properties:
+        sample_rate:
+          description: Sample rate in Hz. Required only for raw PCM.
+          maximum: 48000
+          minimum: 8000
+          type: integer
+        type:
+          enum:
+            - audio/wav
+            - audio/mpeg
+            - audio/mp4
+            - audio/webm
+            - audio/ogg
+            - audio/pcm
+          type: string
+      required:
+        - type
+      then:
+        required:
+          - sample_rate
       type: object
     PromptCacheBreakpoint:
       description: >-

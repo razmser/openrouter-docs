@@ -42,6 +42,12 @@ Send audio files to speech-capable models for transcription, analysis, and proce
 
 [Learn more about audio →](audio.md)
 
+### Realtime audio (alpha)
+
+Build a voice agent, transcribe live speech, or share camera or screen frames during a conversation over a WebSocket.
+
+[Compare realtime models by feature →](realtime.md#choosing-a-model)
+
 ### Video
 
 Send video files to video-capable models for analysis, description, object detection, and action recognition. OpenRouter supports multiple video formats for comprehensive video understanding tasks.

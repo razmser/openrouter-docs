@@ -10,19 +10,65 @@ agent:
 > Fetch the complete documentation index at: https://openrouter.ai/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
 
-# Realtime Audio (Alpha)
+# Realtime (Alpha)
 
-> Alpha. Hold low-latency spoken conversations with realtime voice models over one WebSocket endpoint and one OpenAI Realtime-compatible event schema
+> Compare realtime voice models for spoken conversations, live transcription, function calling, and video input over WebSocket.
 
-The Realtime API is in alpha. OpenRouter exposes realtime voice models through one WebSocket endpoint, `wss://openrouter.ai/api/alpha/realtime`. You stream microphone audio in, and the model streams audio, text, and transcripts back. Every model except the native-protocol ones listed under [Supported models](#supported-models) speaks the [OpenAI Realtime](https://platform.openai.com/docs/guides/realtime) event schema, so clients built for OpenAI Realtime, such as Pipecat and LiveKit Agents, work by changing the URL and the key. Some settings and events behave differently per provider: check the [transcription restrictions](#session-schema) before you migrate, since an input transcription setting the model does not support ends the session, and see [Client events](#client-events) and [Interruptions](#interruptions) for Gemini Live and [Gemini Live Duplex](#gemini-live-duplex) for the full-duplex model.
+Stream microphone audio over a WebSocket for a spoken conversation or live transcription. Some models also accept camera or screen frames.
 
-> [!WARNING]
+> [card] [By feature](#choosing-a-model)
 >
-> Realtime is an alpha API, served under `/api/alpha/`. The endpoint path, event schema, supported models, pricing, and limits can change without notice before general availability, so pin your client to the behavior documented here and expect to update it. Access can be limited to accounts that OpenRouter enables: a key without access gets HTTP 403 before the WebSocket opens. Realtime runs only in the Global data region, so a key restricted to another region also gets HTTP 403.
+> Find models for your task.
+
+> [card] [By model](#supported-realtime-models)
+>
+> Compare features side by side.
+
+[Run the Python quickstart](#quickstart) or [list models available to your key](#discover-capabilities-with-the-api).
+
+## Choosing a model
+
+| I want to… | Start with |
+| - | - |
+| Read a script aloud (TTS) | [ElevenLabs Eleven v3](tts.md#elevenlabs-eleven-v3) on the Text-to-Speech API |
+| Send text and get a spoken reply | [Realtime v1 Mini](#elevenlabs-realtime-v1-mini), [Grok Voice](#xai-grok-voice), or [GPT-Realtime 2.1](#openai-gpt-realtime-2-1) |
+| Transcribe live speech without a reply | [Scribe v2 Realtime or v3 Live](#elevenlabs-scribe) |
+| Share camera or screen frames | [Gemini 3.8 Live or Live 1](#google-gemini-live), or [Gemini Live Duplex 1](#google-gemini-live-duplex-1) |
+| Talk over the model while sharing video | [Gemini Live Duplex 1](#google-gemini-live-duplex-1) listens while it speaks (full duplex) |
+| Add function calls to a voice agent | [GPT-Realtime 2.1](#openai-gpt-realtime-2-1) and the [tool example](#tools-and-function-calling) |
+
+[Compare models side by side](#supported-realtime-models) or [check caller transcripts, interruptions, and billing](#capabilities-by-feature).
+
+## Supported realtime models
+
+Select a model to see its settings and examples. **STT** streams live transcripts without spoken replies. **Voice** streams spoken replies. Both use the Realtime WebSocket. For **TTS**, send a script to the separate [Text-to-Speech API](tts.md) and stream the audio as the model generates it.
+
+| Model | TTS | STT | Voice | Video | Duplex | Tools |
+| - | :-: | :-: | :-: | :-: | :-: | :-: |
+| [ElevenLabs Eleven v3](tts.md#elevenlabs-eleven-v3) | **✓** | — | — | — | — | — |
+| [ElevenLabs Realtime v1 Mini](#elevenlabs-realtime-v1-mini) | — | — | **✓** | — | — | **✓** |
+| [ElevenLabs Scribe v2 and v3](#elevenlabs-scribe) | — | **✓** | — | — | — | — |
+| [Google Gemini 3.8 Live and Live 1](#google-gemini-live) | — | — | **✓** | **✓** | — | **✓** |
+| [Google Gemini Live Duplex 1](#google-gemini-live-duplex-1) | — | — | **✓** | **✓** | **✓** | **✓** |
+| [Meta Muse Realtime Voice 1.0](#meta-muse-realtime-voice-1-0) | — | — | **✓** | — | — | — |
+| [Microsoft Azure Realtime](#microsoft-azure-realtime-and-realtime-flash-1) | — | — | **✓** | — | — | **✓** |
+| [Microsoft Realtime Flash 1](#microsoft-azure-realtime-and-realtime-flash-1) | — | — | **✓** | — | — | **✓** |
+| [OpenAI GPT-Realtime 2.1](#openai-gpt-realtime-2-1) | — | — | **✓** | — | — | **✓** |
+| [OpenAI GPT-Live 1 and 1.2](#openai-gpt-live-1-and-1-2) | — | — | **✓** | — | **✓** | — |
+| [Qwen Audio 3.1 Realtime Plus and Flash](#qwen-audio-3-1-realtime-plus-and-flash) | — | — | **✓** | — | — | **✓** |
+| [xAI Grok Voice](#xai-grok-voice) | — | — | **✓** | — | — | **✓** |
+
+For a model that listens while it speaks and accepts camera or screen frames, look for checks in both **Duplex** and **Video**. With **Tools**, you can declare functions in `session.update`.
+
+Most realtime models use the [OpenAI Realtime](https://platform.openai.com/docs/guides/realtime) event schema. To connect an existing client such as Pipecat or LiveKit Agents, set the WebSocket URL to `wss://openrouter.ai/api/alpha/realtime` and use your OpenRouter API key. GPT-Live and Scribe each use their own protocol.
 
 ## Quickstart
 
-This connection smoke test opens a WebSocket with your API key in the `Authorization` header and the model slug in the `model` query parameter, sends a `session.update`, asks for one spoken reply, and saves the reply audio:
+> [!WARNING]
+>
+> Realtime is in alpha. The endpoint path, events, models, pricing, and limits can change without notice. Use a server-side API key with realtime access in the Global data region. A key without access or restricted to another region gets HTTP 403 before the WebSocket opens.
+
+Install `websockets` (version 14 or later) and set `OPENROUTER_API_KEY`. This Python example asks GPT-Realtime 2.1 for one spoken reply and saves the audio.
 
 ```python title="Python" lines theme={null}
 import asyncio, base64, json, os
@@ -76,6 +122,302 @@ asyncio.run(main())
 
 `reply.pcm` is raw 16-bit little-endian mono PCM at 24 kHz; play it with, for example, `ffplay -f s16le -ar 24000 -ac 1 reply.pcm`. A real client plays each decoded `delta` chunk as it arrives instead of saving them. To talk with your microphone, stream base64-encoded 16-bit PCM chunks in `input_audio_buffer.append` events. With `server_vad` turn detection, the model replies when you stop speaking.
 
+## Capabilities by feature
+
+> [accordion] Which models can transcribe the caller?
+>
+> * [Gemini Live Duplex 1](#google-gemini-live-duplex-1) transcribes the caller by default.
+> * [Muse](#meta-muse-realtime-voice-1-0) accepts `audio.input.transcription: {}` in the first `session.update`.
+> * [Grok Voice](#xai-grok-voice) and [Realtime v1 Mini](#elevenlabs-realtime-v1-mini) accept `audio.input.transcription` if you omit `model`.
+> * [Scribe](#elevenlabs-scribe) returns transcripts only.
+>
+> A caller transcript records what the user says. An output transcript records the model's spoken reply.
+
+> [accordion] Which models accept images or video?
+>
+> * **Images** — [GPT-Realtime 2.1](#openai-gpt-realtime-2-1), [Azure Realtime](#microsoft-azure-realtime-and-realtime-flash-1), [Gemini 3.8 Live and Live 1](#google-gemini-live).
+> * **Video** — [Gemini 3.8 Live and Live 1](#google-gemini-live) and [Gemini Live Duplex 1](#google-gemini-live-duplex-1). Send one base64 JPEG frame per `input_video_buffer.append` event at about one frame per second. See the [video frame example](#gemini-live-duplex).
+> * **Full-duplex conversation with video** — [Gemini Live Duplex 1](#google-gemini-live-duplex-1) listens while it speaks. GPT-Live 1.2 supports video only over WebRTC on OpenAI.
+
+> [accordion] Which models can call functions?
+>
+> [GPT-Realtime 2.1](#openai-gpt-realtime-2-1), [Grok Voice](#xai-grok-voice), [Realtime v1 Mini](#elevenlabs-realtime-v1-mini), [Qwen](#qwen-audio-3-1-realtime-plus-and-flash), and [both Microsoft models](#microsoft-azure-realtime-and-realtime-flash-1) accept function tools in `session.update`. [Gemini Live](#google-gemini-live) and [Gemini Live Duplex](#google-gemini-live-duplex-1) accept tools only in the first update. See [Tools and function calling](#tools-and-function-calling).
+
+> [accordion] Can I interrupt a reply or change settings mid-session?
+>
+> * [GPT-Realtime 2.1](#openai-gpt-realtime-2-1), [Grok Voice](#xai-grok-voice), [Realtime v1 Mini](#elevenlabs-realtime-v1-mini), [Qwen](#qwen-audio-3-1-realtime-plus-and-flash), and [both Microsoft models](#microsoft-azure-realtime-and-realtime-flash-1) support cancellation, truncation, and session updates. Realtime v1 Mini locks voice activity settings once audio starts.
+> * [Muse](#meta-muse-realtime-voice-1-0) accepts cancellation and trims replies itself. [Gemini Live](#google-gemini-live) and [Gemini Live Duplex](#google-gemini-live-duplex-1) handle spoken interruptions automatically and reject manual cancellation and truncation. Reconnect to change settings on Muse or either Gemini family.
+> * [GPT-Live](#openai-gpt-live-1-and-1-2) and [Scribe](#elevenlabs-scribe) use native events. Scribe has no spoken reply to interrupt.
+
+> [accordion] How do models charge for a session?
+>
+> * **Per minute** — Grok Voice, Realtime v1 Mini, Muse, and GPT-Live.
+> * **Per hour** — Scribe.
+> * **Per token** — GPT-Realtime 2.1, Qwen, Gemini 3.8 Live, Gemini Live 1, and both Microsoft models.
+> * **Per minute plus tokens** — Gemini Live Duplex 1. The minute rate increases while video is on.
+>
+> Compare prices on each model's page and see [Billing](#billing) for how OpenRouter measures usage.
+
+## Capabilities by model
+
+Use the model ID in the `model` query parameter. Send the example events after connecting, before your first turn. See the [session schema](#session-schema) and [client events](#client-events) for shared options.
+
+### OpenAI GPT-Realtime 2.1
+
+Use `openai/gpt-realtime-2.1` with an existing OpenAI Realtime client. See the [Python quickstart](#quickstart).
+
+* **Protocol:** OpenAI Realtime, relayed unchanged. Requires `session.type: "realtime"` and rejects the OpenAI Realtime beta field names with `unknown_parameter`.
+* **Input and output:** audio, text, and `input_image` parts in `conversation.item.create`. Replies in audio or text.
+* **Per-response options:** `response.create` applies `instructions`, `tools`, and `output_modalities`.
+* **Function calling:** supported, in `session.update` and per response.
+* **Caller transcripts:** any non-null `audio.input.transcription` is refused with `unsupported_option` during the alpha.
+* **Billing:** per text, audio, and image token.
+
+### xAI Grok Voice
+
+Use `x-ai/grok-voice` for spoken responses with transcripts.
+
+* **Protocol:** xAI's OpenAI-compatible API. Accepts the beta field names upstream.
+* **Input and output:** audio and text in, audio out with transcripts. `output_modalities: ["text"]` is ignored.
+* **Per-response options:** `response.create` applies `instructions` but ignores `tools` and `output_modalities`, so declare tools in `session.update`.
+* **Function calling:** tool definitions are relayed to xAI unchanged.
+* **Caller transcripts:** supported, but a transcription setting that names a `model` is refused.
+* **Billing:** per minute of session time.
+
+> [accordion] Set instructions for Grok Voice
+>
+> ```json theme={null}
+> {
+>   "type": "session.update",
+>   "session": { "type": "realtime", "instructions": "Reply in one sentence." }
+> }
+> ```
+
+### ElevenLabs Realtime v1 Mini
+
+Use `elevenlabs/realtime-v1-mini` for a voice conversation with semantic turn detection. To read a script, use [Eleven v3](tts.md#elevenlabs-eleven-v3).
+
+* **Protocol:** OpenAI Realtime. Rejects the beta field names with `unknown_parameter`.
+* **Input and output:** audio and text in, audio or text out.
+* **Turn detection:** `server_vad` maps to ElevenLabs' semantic turn detection. Voice activity settings are fixed once audio starts; later changes return `session_option_ignored`.
+* **Per-response options:** ignores per-response `instructions`, `tools`, and `output_modalities`; configure them in `session.update`.
+* **Function calling:** tool definitions are relayed to ElevenLabs unchanged.
+* **Caller transcripts:** supported, but a transcription setting that names a `model` is refused.
+* **Billing:** per minute of session time.
+
+> [accordion] Enable semantic turn detection on Realtime v1 Mini
+>
+> ```json theme={null}
+> {
+>   "type": "session.update",
+>   "session": {
+>     "type": "realtime",
+>     "audio": { "input": { "turn_detection": { "type": "server_vad" } } }
+>   }
+> }
+> ```
+
+### Qwen Audio 3.1 Realtime Plus and Flash
+
+Use `qwen/qwen-audio-3.1-realtime-plus` or the lower-cost `qwen/qwen-audio-3.1-realtime-flash` for audio or text conversations.
+
+* **Protocol:** Alibaba Model Studio (Singapore). Send GA field names; OpenRouter adds the beta session fields Model Studio applies. An explicit beta `modalities` or `turn_detection` takes precedence over its GA field.
+* **Input and output:** audio and text in, audio or text out.
+* **Function calling:** tool definitions are relayed to Alibaba unchanged. `session.enable_search` ends the session with `client_frame_rejected`.
+* **Caller transcripts:** any non-null `audio.input.transcription` is refused during the alpha.
+* **Billing:** per text and audio token.
+
+> [accordion] Ask Qwen for text replies
+>
+> ```json theme={null}
+> {
+>   "type": "session.update",
+>   "session": { "type": "realtime", "output_modalities": ["text"] }
+> }
+> ```
+
+### Google Gemini Live
+
+Send audio, text, images, or video to `google/gemini-3.8-live` or `google/gemini-live-1` for a spoken reply.
+
+* **Protocol:** OpenAI Realtime, translated to Gemini Live. `gemini-live-1` is Google's generally available Live model and behaves the same as Gemini 3.8 Live.
+* **Configure once:** send `session.update` before any other client event. A later update returns `session_already_configured`.
+* **Input and output:** audio (`audio/pcm` only), text, inline images, and video frames in. Replies only in audio, always 24 kHz PCM, without output transcripts during the alpha. `output_modalities: ["text"]` returns `unsupported_option`.
+* **Turns and interruptions:** always interrupts on speech. `response.cancel`, `conversation.item.truncate`, `.retrieve`, `.delete`, and `output_audio_buffer.clear` are not supported. `input_audio_buffer.commit` also starts the response.
+* **Per-response options:** `response.create` applies only `instructions`, sent as a user message.
+* **Function calling:** up to 128 tools, declared in the first `session.update`, with `tool_choice` `auto` or `none`. `response.tools` is refused.
+* **Caller transcripts:** any non-null `audio.input.transcription` is refused during the alpha.
+* **Ignored fields:** `max_output_tokens`, `temperature`, `noise_reduction`, `audio.output.format`, and turn detection tuning.
+* **Billing:** per token, as Google counts them. Video frames count as image input tokens.
+
+> [accordion] Enable manual turns on Gemini Live
+>
+> ```json theme={null}
+> {
+>   "type": "session.update",
+>   "session": {
+>     "type": "realtime",
+>     "audio": { "input": { "turn_detection": null } }
+>   }
+> }
+> ```
+
+### Google Gemini Live Duplex 1
+
+Use `google/gemini-live-duplex-1` to share video while you and the model speak at the same time.
+
+* **Protocol:** OpenAI Realtime, translated to Google's Live Interactions API. Full duplex: listens and speaks at the same time.
+* **Configure once:** the first `session.update`, or your first audio or video frame, configures the connection.
+* **Input and output:** audio (`audio/pcm`, 8 to 48 kHz) and video frames in. Replies in 24 kHz audio with output transcripts. No text or image turns.
+* **Thinking level:** `reasoning.effort` set to `low`, `medium` (default), or `high`.
+* **Turns:** the model takes turns itself and turn detection is always on.
+* **Function calling:** supported, with `tool_choice` `auto` or `none`. The model continues on its own after you return results.
+* **Caller transcripts:** on by default; set `audio.input.transcription` to `null` to turn them off.
+* **Billing:** per minute of session time, at a higher rate while video is on, plus text input, cached input, and output tokens.
+
+> [accordion] Set the thinking level on Gemini Live Duplex
+>
+> ```json theme={null}
+> {
+>   "type": "session.update",
+>   "session": { "type": "realtime", "reasoning": { "effort": "low" } }
+> }
+> ```
+
+See [Gemini Live Duplex](#gemini-live-duplex) for the video frame example and turn behavior.
+
+### Microsoft Azure Realtime and Realtime Flash 1
+
+Choose `microsoft/azure-realtime` for image input or `microsoft/realtime-flash-1` for lower latency.
+
+* **Protocol:** OpenAI Realtime, translated to Azure Voice Live. Fields Voice Live has no equivalent for end the session with `client_frame_rejected`.
+* **Voices:** `azure-realtime` takes its own native voices, such as `ava`. `realtime-flash-1` is the lower-latency model and takes standard Azure voice names, such as `en-US-AvaNeural`.
+* **Input and output:** audio and text in, plus images on `azure-realtime`. Replies in audio or text.
+* **Unsupported fields:** `audio.output.speed` is refused with `unsupported_option`.
+* **Function calling:** supported.
+* **Caller transcripts:** any non-null `audio.input.transcription` is refused during the alpha.
+* **Billing:** per text and audio token.
+
+> [accordion] Choose a voice on Azure Realtime
+>
+> For Realtime Flash 1, replace `ava` with `en-US-AvaNeural`.
+>
+> ```json theme={null}
+> {
+>   "type": "session.update",
+>   "session": {
+>     "type": "realtime",
+>     "audio": { "output": { "voice": "ava" } }
+>   }
+> }
+> ```
+
+### Meta Muse Realtime Voice 1.0
+
+Use `meta/muse-realtime-voice-1.0` for speech-to-speech conversations with transcripts.
+
+* **Protocol:** OpenAI Realtime, translated to Meta's realtime API.
+* **Configure once:** the first `session.update` configures the connection. If your first accepted event is audio, a commit, a conversation item, `response.create`, or `response.cancel`, or you send nothing for 25 seconds, the session starts with defaults. `conversation.item.truncate`, `input_audio_buffer.clear`, and rejected events leave the session unconfigured, so a later `session.update` still applies.
+* **Input and output:** audio only, as PCM16 at 24 kHz. Replies in audio with an output transcript. Text instructions go in `system` or `developer` messages; user messages return `unsupported_item`.
+* **Turn detection:** server VAD `silence_duration_ms` rounds up to 200, 400, 600, 800, or 1,000 ms.
+* **Turns and interruptions:** `conversation.item.truncate` is a no-op because Meta trims interrupted replies itself. `.retrieve`, `.delete`, and `output_audio_buffer.clear` return `unsupported_event`.
+* **Per-response options:** ignored, each named in a `session_option_ignored` error.
+* **Function calling:** not supported; `session.tools` is refused with `unsupported_option`.
+* **Caller transcripts:** set `audio.input.transcription` to `{}` in the first `session.update`.
+* **Billing:** per minute of session time, including silence.
+
+> [accordion] Enable caller transcripts on Muse
+>
+> ```json theme={null}
+> {
+>   "type": "session.update",
+>   "session": {
+>     "type": "realtime",
+>     "audio": { "input": { "transcription": {} } }
+>   }
+> }
+> ```
+
+### OpenAI GPT-Live 1 and 1.2
+
+Use `openai/gpt-live-1` or `openai/gpt-live-1.2` for full-duplex audio and text conversations.
+
+* **Protocol:** GPT-Live (native). Starts with `session.start` and uses its own audio events, so the shared session schema and client events do not apply.
+* **Speaking eagerness:** set `session.speech_eagerness` to `low`, `medium` (default), or `high`.
+* **Video:** GPT-Live 1.2 supports video only over WebRTC on OpenAI, so it is not available over this endpoint.
+* **Keepalive:** no `openrouter.keepalive` events; keep the socket busy yourself if a proxy closes idle connections.
+* **Billing:** per minute, from when the provider acknowledges `session.start`.
+
+> [accordion] Set speaking eagerness on GPT-Live
+>
+> ```json theme={null}
+> {
+>   "type": "session.start",
+>   "session": { "speech_eagerness": "low" }
+> }
+> ```
+
+### ElevenLabs Scribe
+
+Transcribe live audio with `elevenlabs/scribe-v2-realtime` or `elevenlabs/scribe-v3-live`.
+
+* **Protocol:** ElevenLabs Scribe (native). Speech-to-text only.
+* **Configuration:** ElevenLabs query parameters such as `audio_format`, `language_code`, and `commit_strategy`. `keyterms`, `transcript_edit`, `token`, and `enable_logging` are refused, and `update_keyterms` frames end the session.
+* **Input and output:** audio in as `input_audio_chunk` frames, transcripts out.
+* **Keepalive:** no `openrouter.keepalive` events.
+* **Billing:** per session-hour from connect, including time with no audio.
+
+> [accordion] Connect to Scribe v3 Live with English audio
+>
+> Pass the language in the WebSocket URL and your API key in the [authorization header](#authentication).
+>
+> ```text theme={null}
+> wss://openrouter.ai/api/alpha/realtime?model=elevenlabs/scribe-v3-live&language_code=en
+> ```
+
+## Discover capabilities with the API
+
+Use `GET /api/alpha/realtime/models` to list the realtime models available to your key. For one model, use `GET /api/alpha/realtime/models/{author}/{slug}`. The response follows the [Models API](../models.md) V2 shape. Check `input_modalities` for video or image input and each endpoint's `event_schema` for the events your client sends.
+
+Check the [model notes](#capabilities-by-model) for session limits. For example, Gemini Live can list `text` in `output_modalities` even though it rejects text-only replies. ElevenLabs Realtime accepts caller transcription without a model name even when the catalog omits that setting. The response also omits cancellation, truncation, and mid-session update support.
+
+```bash title="List realtime models" theme={null}
+curl https://openrouter.ai/api/alpha/realtime/models \
+  -H "Authorization: Bearer $OPENROUTER_API_KEY"
+```
+
+```json title="Response (shortened)" theme={null}
+{
+  "data": [
+    {
+      "id": "meta/muse-realtime-voice-1.0",
+      "input_modalities": [
+        { "type": "audio", "supported_inputs": { "formats": { "type": "enum", "values": ["audio/pcm"] } } }
+      ],
+      "output_modalities": [
+        {
+          "type": "audio",
+          "supported_parameters": {
+            "output_modalities": { "type": "array", "max_items": 1, "items": { "type": "enum", "values": ["audio"] } }
+          }
+        }
+      ],
+      "endpoints": [
+        { "provider_slug": "meta", "protocol": "meta_realtime", "event_schema": "openai_realtime" }
+      ]
+    }
+  ]
+}
+```
+
+To find models by feature, filter the list. For example, models that accept video input:
+
+```bash title="Models with video input" theme={null}
+curl -fsS https://openrouter.ai/api/alpha/realtime/models \
+  -H "Authorization: Bearer $OPENROUTER_API_KEY" \
+  | jq -r '.data[] | select(any(.input_modalities[]; .type == "video")) | .id'
+```
+
 ## Authentication
 
 Send your API key as `Authorization: Bearer <key>`. For server-to-server clients, pass the key directly on the WebSocket upgrade request.
@@ -89,11 +431,13 @@ Connections are server-side only for now: browser client secrets are not availab
 3. **Converse.** Stream audio, create conversation items, and request responses. OpenRouter relays provider events back to you.
 4. **Close.** Either side can close. OpenRouter bills the session and releases the hold.
 
-On OpenAI Realtime, xAI, ElevenLabs Realtime, Qwen, Azure Voice Live, and Gemini Live, a quiet session receives an `openrouter.keepalive` event every 30 seconds so proxies do not drop it. Keepalives do not count as activity: a session with no client or provider events for 5 minutes still ends with `idle_timeout`. GPT-Live, ElevenLabs Scribe, and Inworld sessions do not get it, so keep those sockets busy yourself if a proxy closes idle connections. Ignore events whose type you do not recognize.
+On OpenAI Realtime, xAI, ElevenLabs Realtime, Qwen, Azure Voice Live, Gemini Live, and Meta, a quiet session receives an `openrouter.keepalive` event every 30 seconds so proxies do not drop it. Keepalives do not count as activity: a session with no client or provider events for 5 minutes still ends with `idle_timeout`. GPT-Live and ElevenLabs Scribe sessions do not get it, so keep those sockets busy yourself if a proxy closes idle connections. Ignore events whose type you do not recognize.
 
 ## Session schema
 
-OpenRouter owns one flat session schema, based on the OpenAI Realtime GA `session.update`. It applies to the OpenAI Realtime protocols (OpenAI Realtime, xAI, ElevenLabs Realtime, Qwen, Azure Voice Live, and Gemini Live): send the same fields to each, and OpenRouter translates them for Gemini Live, Azure Voice Live, and Qwen. There are no provider-specific passthrough options. GPT-Live, ElevenLabs Scribe, and Inworld are native for now: GPT-Live starts with `session.start` and uses its own audio events, Scribe takes its settings as connection parameters and exchanges its own frames, and Inworld STT and TTS exchange Inworld's own streaming frames, so the schema and client events below do not apply to them.
+OpenRouter owns one flat session schema, based on the OpenAI Realtime GA `session.update`. It applies to the OpenAI Realtime protocols (OpenAI Realtime, xAI, ElevenLabs Realtime, Qwen, Azure Voice Live, Gemini Live, and Meta): send the same fields to each, and OpenRouter translates them for Gemini Live, Azure Voice Live, Qwen, and Meta. There are no provider-specific passthrough options. GPT-Live and ElevenLabs Scribe are native for now: GPT-Live starts with `session.start` and uses its own audio events, and Scribe takes its settings as connection parameters and exchanges its own frames, so the schema and client events below do not apply to them.
+
+The schema below is shared. For how each model differs, see [Capabilities by model](#capabilities-by-model).
 
 | Field | Type | Description |
 | - | - | - |
@@ -127,16 +471,18 @@ Some unsupported fields are not reported yet: on Gemini Live, for example, `max_
 
 ## Client events
 
+Per-model differences are also collected under [Capabilities by model](#capabilities-by-model).
+
 | Event | Purpose |
 | - | - |
-| `session.update` | Configure the session. On Gemini Live, send it before any other client event (audio, conversation items, or `response.create`): any of those sent first locks in the defaults, and a later update returns `session_already_configured`, so changing settings needs a new connection. |
+| `session.update` | Configure the session. On Gemini Live, send it before any other client event (audio, conversation items, or `response.create`): any of those sent first locks in the defaults, and a later update returns `session_already_configured`, so changing settings needs a new connection. Meta works the same way: the first `session.update` configures the whole connection, a later one returns `session_already_configured`, and if your first accepted event is audio, a commit, a conversation item, `response.create`, or `response.cancel`, or you send nothing for 25 seconds, the session starts with defaults. `conversation.item.truncate`, `input_audio_buffer.clear`, and rejected events leave the session unconfigured, so a `session.update` after them still applies. |
 | `input_audio_buffer.append` | Send a base64 audio chunk. |
-| `input_audio_buffer.commit` / `.clear` | End or discard the buffered turn when turn detection is off. On Gemini Live, `.commit` also starts the response, so do not follow it with `response.create`, and `.clear` does nothing because appended audio is already streamed upstream. |
-| `conversation.item.create` | Add a text message, audio message, or function call output. `input_image` parts work only on models whose `input_modalities` in `GET /api/alpha/realtime/models` include `image`. Other models refuse the item with `unsupported_option` (`error.param` is `item.content.input_image`) and the session stays open. On Gemini Live, message content is limited to text and inline images; `function_call_output` items are also supported. |
-| `conversation.item.retrieve` / `.truncate` / `.delete` | Inspect or edit conversation history. Not supported on Gemini Live. |
-| `response.create` | Ask the model to respond, optionally with per-response `instructions`, `tools`, or `output_modalities`. All three work on `openai/gpt-realtime-2.1`. `x-ai/grok-voice` applies `instructions` but ignores `tools` and `output_modalities` (declare `tools` in `session.update`). `elevenlabs/realtime-v1-mini` ignores per-response `instructions`, `tools`, and `output_modalities` (configure them in `session.update`). Gemini Live applies only `instructions`, and sends them as a user message rather than overriding the system instructions for that turn. |
+| `input_audio_buffer.commit` / `.clear` | End or discard the buffered turn when turn detection is off. On Gemini Live, `.commit` also starts the response, so do not follow it with `response.create`, and `.clear` does nothing because appended audio is already streamed upstream. On Meta, `.clear` with turn detection off returns `unsupported_event`, because the buffered audio stays in the next committed turn. |
+| `conversation.item.create` | Add a text message, audio message, or function call output. `input_image` parts work only on models whose `input_modalities` in `GET /api/alpha/realtime/models` include `image`. Other models refuse the item with `unsupported_option` (`error.param` is `item.content.input_image`) and the session stays open. On Gemini Live, message content is limited to text and inline images; `function_call_output` items are also supported. Meta accepts only `system` and `developer` text messages, which it applies as instructions; user messages and other items return `unsupported_item`, so send user input as audio. |
+| `conversation.item.retrieve` / `.truncate` / `.delete` | Inspect or edit conversation history. Not supported on Gemini Live. Meta trims an interrupted reply itself, so `.truncate` is a no-op: the `audio_end_ms` you send is ignored and no `conversation.item.truncated` confirmation is sent. `.retrieve` and `.delete` return `unsupported_event`. |
+| `response.create` | Ask the model to respond, optionally with per-response `instructions`, `tools`, or `output_modalities`. All three work on `openai/gpt-realtime-2.1`. `x-ai/grok-voice` applies `instructions` but ignores `tools` and `output_modalities` (declare `tools` in `session.update`). `elevenlabs/realtime-v1-mini` ignores per-response `instructions`, `tools`, and `output_modalities` (configure them in `session.update`). Gemini Live applies only `instructions`, and sends them as a user message rather than overriding the system instructions for that turn. Meta ignores every per-response option and names each one in a `session_option_ignored` error; a `response.output_modalities` without `audio` is refused. |
 | `response.cancel` | Stop the current response. Not supported on Gemini Live; send new audio to interrupt. |
-| `output_audio_buffer.clear` | Drop output audio queued on the server after an interruption. It does not touch audio your client already received, so also stop playback and clear your own local audio queue. Gemini Live returns `unsupported_event`. |
+| `output_audio_buffer.clear` | Drop output audio queued on the server after an interruption. It does not touch audio your client already received, so also stop playback and clear your own local audio queue. Gemini Live and Meta return `unsupported_event`. |
 
 ## Interruptions
 
@@ -211,14 +557,15 @@ Gemini Live sends `response.function_call_arguments.done` without argument delta
 | `elevenlabs/realtime-v1-mini` | Tool definitions are relayed to ElevenLabs unchanged. |
 | `qwen/qwen-audio-3.1-realtime-plus`, `qwen/qwen-audio-3.1-realtime-flash` | Tool definitions are relayed to Alibaba unchanged. |
 | `google/gemini-3.8-live`, `google/gemini-live-1` | Supported in the initial session setup; sending tool results resumes the model response. |
-| `openai/gpt-live-1` | Uses GPT-Live's native protocol, not the events above. |
+| `google/gemini-live-duplex-1` | Declare tools in the initial session setup. The model continues automatically after you return results. |
+| `openai/gpt-live-1`, `openai/gpt-live-1.2` | GPT-Live uses its own protocol and doesn't support these function tools. |
 | `microsoft/azure-realtime`, `microsoft/realtime-flash-1` | Supported. |
-| `elevenlabs/scribe-v2-realtime`, `elevenlabs/scribe-v3-live`, `inworld-ai/inworld-stt-1` | Not applicable: speech-to-text only. |
-| `inworld-ai/inworld-tts-2`, `inworld-ai/inworld-tts-2-flash` | Not applicable: text-to-speech only. |
+| `meta/muse-realtime-voice-1.0` | Not supported: `session.tools` is refused with `unsupported_option`. |
+| `elevenlabs/scribe-v2-realtime`, `elevenlabs/scribe-v3-live` | Not applicable: speech-to-text only. |
 
 ## Errors and close codes
 
-On every protocol except ElevenLabs Scribe and Inworld, errors arrive as OpenAI Realtime `error` events. Errors OpenRouter generates have a stable `error.code`; errors forwarded from the provider can carry the provider's own code, or none, so do not require one. `retryable` says whether the same request, or a new session for a session-ending error, can succeed unchanged. Scribe sessions get Scribe's own error messages, plus a `{"message_type": "error"}` frame naming the option when OpenRouter rejects a client frame. Inworld sessions get Inworld-shaped `{"error": {"code": ..., "message": ...}}` frames. A rejected client frame ends the session with a `code` 3 error that has no `contextId` and a message naming the reason. Other TTS errors leave the connection open: errors with a `contextId` (for example, text sent to a canceled context, or an unsupported sample rate on `create`) apply only to that context, and a `code` 9 error without one means a frame that omitted `contextId` could not pick a single open context.
+On every protocol in this guide except ElevenLabs Scribe, errors arrive as OpenAI Realtime `error` events. Errors OpenRouter generates have a stable `error.code`; errors forwarded from the provider can carry the provider's own code, or none, so do not require one. `retryable` says whether the same request, or a new session for a session-ending error, can succeed unchanged. Scribe sessions get Scribe's own error messages, plus a `{"message_type": "error"}` frame naming the option when OpenRouter rejects a client frame.
 
 Non-fatal errors leave the session open: keep reading events after one. `error.param` names the field an option error is about, and `error.event_id` echoes the `event_id` of the client event that caused it, when you sent one. Malformed JSON and a client that sends faster than the provider accepts still end the session.
 
@@ -271,7 +618,7 @@ The following non-blocking workspace features are also not supported on realtime
 
 ## Billing
 
-Each session is billed from the usage its provider reports, at the endpoint's published prices. Token-priced models charge separately for audio and text input and output tokens, image or video input where the model accepts it, and cached input tokens; session-priced models charge for connection time at the endpoint's published unit (per minute on GPT-Live, xAI, and ElevenLabs Realtime; per hour on ElevenLabs Scribe). Inworld STT charges per hour of audio you send, including silence, rounded up to whole seconds; Inworld TTS charges per character Inworld reports synthesizing. Long sessions are billed in checkpoints as they run. When a session priced by duration ends without the provider reporting its length, for example after a dropped connection, OpenRouter bills the elapsed time it measured. On GPT-Live that time starts when the provider acknowledges `session.start`, not when the socket opens. Each session appears in your activity with the model and provider.
+Each session is billed from the usage its provider reports, at the endpoint's published prices. Token-priced models charge separately for audio and text input and output tokens, image or video input where the model accepts it, and cached input tokens; session-priced models charge for connection time at the endpoint's published unit (per minute on GPT-Live, xAI, ElevenLabs Realtime, and Meta; per hour on ElevenLabs Scribe). Long sessions are billed in checkpoints as they run. When a session priced by duration ends without the provider reporting its length, for example after a dropped connection, OpenRouter bills the elapsed time it measured. On GPT-Live that time starts when the provider acknowledges `session.start`, not when the socket opens. Each session appears in your activity with the model and provider.
 
 On Gemini Live, usage is Google's own count. `google/gemini-3.8-live` reports 222 audio input tokens per turn even when you send no audio, and those tokens are billed as audio input. Video frames are counted as image input tokens, and Google samples video at up to one frame per second, so frames sent faster than that may not be counted or seen by the model. Send frames at most once per second. Image token counts also differ by model: in our tests, the same small image cost about 266 image input tokens on `google/gemini-3.8-live` and about 1,064 on `google/gemini-live-1`. OpenRouter bills the counts Google reports and does not adjust them.
 
@@ -282,35 +629,3 @@ On Gemini Live, usage is Google's own count. `google/gemini-3.8-live` reports 22
 Unless your account is exempt from spend holds (for example, an account billed in arrears), OpenRouter reserves $0.50 of your balance for each session before it opens the provider socket. The hold is not a charge: you pay only for the usage the provider reports, and the hold is released when the session closes. Holds for all your open sessions, plus spend from recent sessions that has not settled yet, must fit within half your balance, up to $100, so each concurrent session needs about $1 of balance. A connect right after a busy session closes can therefore still return 402 until that session's spend settles. For example, a $10 balance can open up to 10 sessions at once, subject to the [concurrent session limit](#limits). When the holds do not fit, the connect returns 402 before the WebSocket opens.
 
 The reservation stays the same size while a session is active. Usage is billed against your balance at each checkpoint as the session runs, so a busy session spends down your balance without growing its hold, and the hold only covers usage since the last checkpoint. When a matching credit pool covers part of the reservation and runs low mid-session, the share held against your balance grows to make up the difference; if your balance cannot cover that larger hold or the session's usage, the session closes with `1008` (`budget_exhausted`). The hold is renewed at each checkpoint; if it has expired, the session closes with `1008` (`reservation_expired`).
-
-## Supported models
-
-| Model | Protocol you speak | Output | Notes |
-| - | - | - | - |
-| `openai/gpt-realtime-2.1` | OpenAI Realtime | Audio, text | Relayed unchanged. |
-| `x-ai/grok-voice` | OpenAI Realtime | Audio | xAI's OpenAI-compatible API. Audio replies include transcripts; `output_modalities: ["text"]` is ignored. |
-| `elevenlabs/realtime-v1-mini` | OpenAI Realtime | Audio, text | `server_vad` is mapped to ElevenLabs' semantic turn detection. |
-| `qwen/qwen-audio-3.1-realtime-plus` | OpenAI Realtime | Audio, text | Alibaba Model Studio (Singapore). Send GA field names: OpenRouter adds the beta session fields Model Studio applies and relays its events under the GA names. Billed per text and audio token. |
-| `qwen/qwen-audio-3.1-realtime-flash` | OpenAI Realtime | Audio, text | Lower-cost Qwen model; same behavior as Plus. |
-| `google/gemini-3.8-live` | OpenAI Realtime | Audio | Translated to Gemini Live. Fields Gemini has no equivalent for are not applied. Text-only output is not supported (`output_modalities: ["text"]` is refused with an error and the session stays open), and audio replies do not include output transcripts during the alpha. |
-| `google/gemini-live-1` | OpenAI Realtime | Audio | Google's generally available Live model, translated to Gemini Live; same behavior as Gemini 3.8 Live. |
-| `google/gemini-live-duplex-1` | OpenAI Realtime | Audio | Full-duplex model on Google's Live Interactions API, with audio and video input and a configurable thinking level. See [Gemini Live Duplex](#gemini-live-duplex). |
-| `microsoft/azure-realtime` | OpenAI Realtime | Audio, text | Microsoft's speech-to-speech model on Azure Voice Live, with its own native voices such as `ava`. Translated to Voice Live; fields it has no equivalent for end the session with `client_frame_rejected`. |
-| `microsoft/realtime-flash-1` | OpenAI Realtime | Audio, text | Microsoft's lower-latency model on Azure Voice Live. Takes standard Azure voice names such as `en-US-AvaNeural`, not Azure Realtime's native voices; otherwise same behavior as Azure Realtime. |
-| `openai/gpt-live-1` | GPT-Live (native) | Audio, text | Starts with `session.start` instead of `session.update`. |
-| `elevenlabs/scribe-v2-realtime` | ElevenLabs Scribe (native) | Transcripts | Speech-to-text only. Send audio as `input_audio_chunk` frames and configure the session with ElevenLabs' query parameters such as `audio_format`, `language_code`, and `commit_strategy`. `keyterms`, `transcript_edit`, `token`, and `enable_logging` are refused, and `update_keyterms` frames end the session. Billed per session-hour from connect, including time with no audio. |
-| `elevenlabs/scribe-v3-live` | ElevenLabs Scribe (native) | Transcripts | Same protocol and options as Scribe v2 Realtime. |
-| `inworld-ai/inworld-stt-1` | Inworld STT (native) | Transcripts | Speech-to-text only, with interim and final transcripts and speech start and stop events. Send a `transcribeConfig` frame first (`audioEncoding: "LINEAR16"`, mono, 8-48 kHz, `audioProtocol` defaults to `"JSON"`), then audio as `audioChunk` JSON frames, or as binary frames if you set `audioProtocol: "BINARY"` (a frame that does not match the selected mode ends the session), and `closeStream` to finish. OpenRouter sets `modelId` to the endpoint's model; voice profiles, diarization, and connection query parameters other than `model` and `provider` are refused. Billed per hour of audio sent, including silence, rounded up to whole seconds. |
-| `inworld-ai/inworld-tts-2` | Inworld TTS (native) | Audio | Text-to-speech only. Open a context with `create` (an Inworld system `voiceId`, optional `audioConfig` with `LINEAR16`, `PCM`, `MP3`, or `OGG_OPUS`), then stream `sendText`, `flushContext`, `updateConfig`, `closeContext`, and `cancelContext` frames. Up to 4 open contexts per connection (a fifth `create` ends the session) and 2,000 UTF-16 code units (JavaScript string length) per `sendText`. Custom or cloned voices, pronunciation dictionaries, and connection query parameters other than `model` and `provider` are refused, and OpenRouter sets `modelId` to the endpoint's model. Billed per character synthesized; if you cancel or disconnect before Inworld reports usage, text already submitted for synthesis is billed by its length; text still buffered in the context (not yet flushed) is not. |
-| `inworld-ai/inworld-tts-2-flash` | Inworld TTS (native) | Audio | Lower-cost, lower-latency TTS-2; same protocol and limits, except `deliveryMode` is refused. |
-
-## Choosing a model
-
-* **Lowest friction with existing OpenAI Realtime clients:** `openai/gpt-realtime-2.1`.
-* **Function calling in a voice agent:** `openai/gpt-realtime-2.1`; see [Tools and function calling](#tools-and-function-calling).
-* **Live transcription without a spoken reply:** `elevenlabs/scribe-v2-realtime`, `elevenlabs/scribe-v3-live`, or `inworld-ai/inworld-stt-1`.
-* **Streaming text-to-speech from your own text:** `inworld-ai/inworld-tts-2`, or `inworld-ai/inworld-tts-2-flash` for lower cost.
-* **Natural, overlapping conversation or live video:** `google/gemini-live-duplex-1`.
-* **Predictable cost for long sessions:** a session-priced model; token-priced models cost more when the conversation is dense.
-
-Compare voices, languages, and prices on each model's page before you choose, since they differ by provider.

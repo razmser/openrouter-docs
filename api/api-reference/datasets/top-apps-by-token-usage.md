@@ -147,6 +147,11 @@ tags:
     name: STT
     x-displayName: Transcriptions
   - description: >-
+      Copy sampled workspace traffic to a pinned endpoint or BYOK key.
+      Enterprise private beta. Requires an organization management key with
+      shadow rule, private endpoint and BYOK access.
+    name: Shadow Routing
+  - description: >-
       System One endpoints for models such as Jev, compatible with the TypeSafe
       SDKs. See https://openrouter.ai/docs/guides/community/typesafe-sdk.
     name: SystemOne

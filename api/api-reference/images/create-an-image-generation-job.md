@@ -123,6 +123,11 @@ tags:
     name: STT
     x-displayName: Transcriptions
   - description: >-
+      Copy sampled workspace traffic to a pinned endpoint or BYOK key.
+      Enterprise private beta. Requires an organization management key with
+      shadow rule, private endpoint and BYOK access.
+    name: Shadow Routing
+  - description: >-
       System One endpoints for models such as Jev, compatible with the TypeSafe
       SDKs. See https://openrouter.ai/docs/guides/community/typesafe-sdk.
     name: SystemOne
@@ -378,6 +383,19 @@ components:
             animations.
           example: 100
           type: integer
+        image_edit_details:
+          description: >-
+            Provider edit state from a previous image response
+            (`data[].image_edit_details`), passed back unchanged together with
+            that image in `input_references` to continue editing it. Forwarded
+            only to the provider named by its `format` (OpenAI gpt-image
+            `encrypted_edit_state`, Gemini `thoughtSignature`) and ignored by
+            other providers. For Gemini, put that image first in
+            `input_references`.
+          items:
+            $ref: '#/components/schemas/ImageEditDetail'
+          maxItems: 1
+          type: array
         input_references:
           description: >-
             Reference images to guide image-to-image generation, as base64 data
@@ -829,6 +847,39 @@ components:
             - 'null'
       required:
         - error
+      type: object
+    ImageEditDetail:
+      description: >-
+        Encrypted provider state for continuing an edit of a generated image,
+        such as OpenAI gpt-image `encrypted_edit_state` or the Gemini image
+        `thoughtSignature`.
+      example:
+        data: gAAAAABo...
+        format: openai-images-v1
+        id: 6e9cd392-c86f-4fa9-92b4-b415e67cdb2a
+        type: image_edit.encrypted
+      properties:
+        data:
+          description: Opaque provider state. Pass it back unchanged.
+          type: string
+        format:
+          enum:
+            - openai-images-v1
+            - google-gemini-v1
+          type: string
+        id:
+          description: >-
+            Provider identifier of the generation the state belongs to, when it
+            returns one.
+          type: string
+        type:
+          enum:
+            - image_edit.encrypted
+          type: string
+      required:
+        - type
+        - format
+        - data
       type: object
     ContentPartImage:
       example:

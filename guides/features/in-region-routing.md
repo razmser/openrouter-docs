@@ -195,7 +195,7 @@ On a regional domain, OpenRouter filters the candidate endpoints for your reques
 Two categories of endpoints are always excluded from regional routing even if the model is otherwise available:
 
 * **Global / cross-region deployments.** Provider deployments that can process requests in any region (for example, Bedrock `global.` cross-region inference profiles or Vertex `global` locations) do not guarantee residency and are not eligible. For a Bedrock BYOK key on a regional domain, models invoked through a cross-region profile are sent the matching geographic profile (`us.` or `eu.`) instead. Models invoked by foundation model ID, and OpenAI models served through the Bedrock Runtime OpenAI-compatible API, are not rewritten; see [Choosing a Cross-Region Inference Profile](../overview/auth/byok.md#choosing-a-cross-region-inference-profile).
-* **Multi-model routers.** Router-type models are excluded from regional model lists, except on the US domain when OpenRouter runs the Auto Router's decision model in the US. EU model lists still exclude these routers.
+* **Multi-model routers.** The US model list and `region=us` filter include `openrouter/auto`, `openrouter/auto-beta`, and `openrouter/auto-code` when each router can run its decision model in the US. EU model lists still exclude these routers.
 
 ### Regional Endpoints on the Global Domain
 
@@ -273,7 +273,7 @@ A regional request is admitted by its hostname and any guardrail `allowed_data_r
 * **Other server tools with out-of-region infrastructure**, including [files](https://openrouter.ai/docs/guides/features/server-tools/files.md), [image generation](server-tools/image-generation.md), [Fusion](server-tools/fusion.md), [shell](server-tools/shell.md), and sandboxed [bash](server-tools/bash.md) (`engine: "openrouter"`). Server tools that execute entirely in-region ([tool search](server-tools/tool-search.md), [apply patch](server-tools/apply-patch.md), [datetime](server-tools/datetime.md), [advisor](server-tools/advisor.md), [subagent](server-tools/subagent.md), [search models](server-tools/search-models.md), and client-side bash) remain available.
 * **PDF parsing engines other than `native` in the EU.** On `eu.openrouter.ai`, [PDF inputs](../overview/multimodal/pdfs.md) require the `native` engine. On `us.openrouter.ai`, `native` and `mistral-ocr` are available. `cloudflare-ai` runs on the global endpoint only. An unavailable engine returns a `400` error.
 * **Batch API.** The [Batch API](../../batch-quickstart.md) currently runs on US-based storage and queueing infrastructure and does not yet support regional data residency. Submit batch requests through the global endpoint at `openrouter.ai`.
-* **Multi-model routers**, except for the Auto Router on `us.openrouter.ai` when OpenRouter runs its decision model in the US.
+* **Multi-model routers**, except for `openrouter/auto`, `openrouter/auto-beta`, and `openrouter/auto-code` on `us.openrouter.ai` when their decision models can run in the US.
 
 Zero Data Retention ([ZDR](zdr.md)) enforcement and [data collection controls](../privacy/provider-logging.md) work normally with in-region routing and are commonly combined with it. See [Sovereign AI](sovereign-ai.md) for how these features compose.
 

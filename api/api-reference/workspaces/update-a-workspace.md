@@ -123,6 +123,11 @@ tags:
     name: STT
     x-displayName: Transcriptions
   - description: >-
+      Copy sampled workspace traffic to a pinned endpoint or BYOK key.
+      Enterprise private beta. Requires an organization management key with
+      shadow rule, private endpoint and BYOK access.
+    name: Shadow Routing
+  - description: >-
       System One endpoints for models such as Jev, compatible with the TypeSafe
       SDKs. See https://openrouter.ai/docs/guides/community/typesafe-sdk.
     name: SystemOne
@@ -370,6 +375,21 @@ components:
           maxLength: 100
           minLength: 1
           type: string
+        shadow_api_key_hash:
+          description: >-
+            Enterprise private beta. The API key (`hash` from `/api/v1/keys`)
+            the workspace's shadow copies run as and bill to. Use a live key
+            owned by this workspace, not by a member. Returned to API key
+            readers with workspace settings access or organization-wide shadow
+            rule and API key read access. `null` when unset or deleted. Omit to
+            keep it; `null` clears it. Changing it needs a management key
+            granted `shadow_rules:write`. Setting one is refused in a workspace
+            whose mode removes shadow traffic, such as HIPAA.
+          example: null
+          pattern: ^[a-f0-9]{64}$
+          type:
+            - string
+            - 'null'
         slug:
           description: >-
             New URL-friendly slug (lowercase alphanumeric segments separated by
@@ -682,6 +702,17 @@ components:
           description: Name of the workspace
           example: Production
           type: string
+        shadow_api_key_hash:
+          description: >-
+            Enterprise private beta. The API key (`hash` from `/api/v1/keys`)
+            the workspace's shadow copies run as and bill to. Use a live key
+            owned by this workspace, not by a member. Returned to API key
+            readers with workspace settings access or organization-wide shadow
+            rule and API key read access. `null` when unset or deleted.
+          example: null
+          type:
+            - string
+            - 'null'
         slug:
           description: URL-friendly slug for the workspace
           example: production

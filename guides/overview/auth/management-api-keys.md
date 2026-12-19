@@ -559,6 +559,17 @@ The following documented routes reject regular API keys and must be called with 
 | `POST` | `/api/v1/scim/sync-jobs` | [Start a SCIM directory sync](../../../api/api-reference/scim/start-a-scim-directory-sync.md) |
 | `GET` | `/api/v1/scim/sync-jobs/{id}` | [Get SCIM directory sync status](../../../api/api-reference/scim/get-scim-directory-sync-status.md) |
 
+### Shadow Routing
+
+| Method | Route | Reference |
+| - | - | - |
+| `GET` | `/api/v1/routing/shadow-rules` | [List shadow rules](../../../api/api-reference/shadow-routing/list-shadow-rules.md) |
+| `POST` | `/api/v1/routing/shadow-rules` | [Create a shadow rule](../../../api/api-reference/shadow-routing/create-a-shadow-rule.md) |
+| `GET` | `/api/v1/routing/shadow-rules/{id}` | [Get a shadow rule](../../../api/api-reference/shadow-routing/get-a-shadow-rule.md) |
+| `DELETE` | `/api/v1/routing/shadow-rules/{id}` | [Delete a shadow rule](../../../api/api-reference/shadow-routing/delete-a-shadow-rule.md) |
+| `PATCH` | `/api/v1/routing/shadow-rules/{id}` | [Update a shadow rule](../../../api/api-reference/shadow-routing/update-a-shadow-rule.md) |
+| `GET` | `/api/v1/routing/shadow-rules/targets` | [List shadow rule targets](../../../api/api-reference/shadow-routing/list-shadow-rule-targets.md) |
+
 ### Workspaces
 
 | Method | Route | Reference |
